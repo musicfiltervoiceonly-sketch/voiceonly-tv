@@ -33,14 +33,28 @@ final class LinkAuth {
 
     static synchronized byte[] load(Context c) throws IOException {
         File f = new File(c.getFilesDir(), "link.key");
-        if (!f.exists()) {
+        byte[] loaded = null;
+        if (f.exists()) {
+            try {
+                String raw = new String(Files.readAllBytes(f.toPath()), StandardCharsets.US_ASCII).trim();
+                if (raw.length() == 64 && raw.matches("[0-9a-fA-F]+")) {
+                    byte[] decoded = fromHex(raw);
+                    if (decoded.length == 32) loaded = decoded;
+                }
+            } catch (Exception ignored) { }
+        }
+        if (loaded == null) {
             byte[] k = new byte[32];
             RNG.nextBytes(k);
             File tmp = new File(c.getFilesDir(), "link.key.tmp");
             Files.write(tmp.toPath(), hex(k).getBytes(StandardCharsets.US_ASCII));
-            if (!tmp.renameTo(f)) throw new IOException("cannot save link key");
+            if (!tmp.renameTo(f)) {
+                tmp.delete();
+                throw new IOException("cannot save link key");
+            }
+            loaded = k;
         }
-        key = fromHex(new String(Files.readAllBytes(f.toPath()), StandardCharsets.US_ASCII).trim());
+        key = loaded;
         return key;
     }
 
@@ -58,9 +72,11 @@ final class LinkAuth {
 
     static boolean asHelper(BufferedReader in, OutputStream o, byte[] k) throws IOException {
         String l = in.readLine();
-        if (l == null || !l.startsWith("hi ") || l.length() < 3 + 32) return false;
+        if (l == null || !l.startsWith("hi ")) return false;
+        String nonce = l.substring(3).trim();
+        if (nonce.length() < 32) return false;
         String mine = nonce();
-        send(o, "auth " + mac(k, "helper:" + l.substring(3).trim()) + " " + mine);
+        send(o, "auth " + mac(k, "helper:" + nonce) + " " + mine);
         l = in.readLine();
         return l != null && same(l, "auth " + mac(k, "app:" + mine));
     }

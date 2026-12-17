@@ -24,9 +24,7 @@ public class KeeperJob extends JobService {
             jobFinished(p, false);
             return false;
         }
-        boolean isBoot = getSharedPreferences("switch", MODE_PRIVATE).getBoolean("boot_recovery", false);
-        if (isBoot) getSharedPreferences("switch", MODE_PRIVATE).edit().putBoolean("boot_recovery", false).apply();
-        Keeper.ensure(this, false, isBoot, () -> jobFinished(p, false));
+        Keeper.ensure(this, false, () -> jobFinished(p, false));
         return true;
     }
 

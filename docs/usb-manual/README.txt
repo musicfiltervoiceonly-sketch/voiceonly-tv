@@ -1,21 +1,21 @@
 ================================================================
-  فلتر الموسيقى للتلفزيون (Voice Only TV v2.0)
+  فلتر الموسيقى للتلفزيون (Voice Only TV v2.1)
   دليل التثبيت السهل — بدون كمبيوتر (Google TV / Android TV)
 ================================================================
 
 محتويات الفلاش:
-  - VoiceOnly-TV-v2.0.apk     ← التطبيق الرئيسي (ثبّت هذا الملف)
+  - VoiceOnly-TV-v2.1.apk     ← التطبيق الرئيسي (ثبّت هذا الملف)
   - MANUAL-AR.pdf             ← الدليل السهل بالعربية (صفحتان فقط)
   - MANUAL-EN.pdf             ← Easy English Guide (2 pages)
   - SHA256SUMS.txt            ← بصمة التحقق من سلامة الملف
 
 ----------------------------------------------------------------
 [العربية — 4 خطوات سهلة]
-* عندك النسخة القديمة؟ لا تحذفها! فقط اضغط على VoiceOnly-TV-v2.0.apk واختر «تحديث».
+* عندك النسخة القديمة؟ لا تحذفها! فقط اضغط على VoiceOnly-TV-v2.1.apk واختر «تحديث».
 
 1. وصّل الفلاش بالتلفزيون ← افتح مدير الملفات (أو حمّل File Manager+ أو X-plore
    مجانًا من متجر التلفزيون) ← وافق على «الوصول لكل الملفات» ← اضغط على
-   VoiceOnly-TV-v2.0.apk وثبّته (اسمح بالتثبيت إن طلب منك).
+   VoiceOnly-TV-v2.1.apk وثبّته (اسمح بالتثبيت إن طلب منك).
 
 2. افتح تطبيق «فلتر الموسيقى» ← اضغط «تجهيز الفلتر على هذا التلفزيون» ←
    «افتح إعدادات التلفزيون الآن» ← اختر «حول / لمحة» ← اضغط OK سبع مرات
@@ -34,11 +34,11 @@
 ----------------------------------------------------------------
 [English — 4 Easy Steps]
 * Already have the older version? Do NOT uninstall it — just click
-  VoiceOnly-TV-v2.0.apk and choose "Update".
+  VoiceOnly-TV-v2.1.apk and choose "Update".
 
 1. Plug the USB into your TV -> open a File Manager (or install "File Manager+"
    or "X-plore" free from your TV's App Store) -> allow "All files access" ->
-   click VoiceOnly-TV-v2.0.apk and install (allow unknown apps if asked).
+   click VoiceOnly-TV-v2.1.apk and install (allow unknown apps if asked).
 
 2. Open "Voice Only" -> "Set Up on This TV" -> "Open TV Settings Now" ->
    "About" -> press OK 7 times on "Build".

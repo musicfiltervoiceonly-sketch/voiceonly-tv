@@ -1,0 +1,83 @@
+/* ==========================================================================
+ * Music Filter (Voice Only TV) — Brand & Editorial Palette Tokens
+ * --------------------------------------------------------------------------
+ * Derived from official #02 Roman · Walnut (Espresso & Forged Gold) mark.
+ * Design system follows 3 principles:
+ *   1. Three overlapping Z-planes for depth (Back Type -> Subject -> Foreground)
+ *   2. Ink & Paper + ONE Signal Color (Forged Gold strictly means "Tap This")
+ *   3. Extreme typographic scale (Huge editorial display + crisp tiny micro-type)
+ * ========================================================================== */
+
+:root {
+  /* ONE Signal Color — Forged Gold strictly means "Tap This" */
+  --signal: #e3b352;
+  --signal-rgb: 227, 179, 82;
+  --signal-light: #f4d284;
+  --signal-deep: #ba8525;
+  --signal-ink: #160e07;
+
+  /* Backward-compatible semantic aliases (harmonized to Ink & Paper + Gold) */
+  --brand-primary: var(--signal);
+  --brand-primary-rgb: var(--signal-rgb);
+  --brand-primary-ink: var(--signal-ink);
+
+  --brand-secondary: #d6be94;          /* Warm Sandstone (quiet ink, never competes) */
+  --brand-secondary-rgb: 214, 190, 148;
+  --brand-secondary-light: #ecd9b5;
+
+  --brand-warm: #b57b4a;               /* Muted Walnut Amber for Before-music waveform */
+  --brand-warm-rgb: 181, 123, 74;
+  --brand-warm-ink: #160e07;
+
+  --brand-danger: #c86452;             /* Restrained Terracotta for non-Android notice */
+  --brand-danger-rgb: 200, 100, 82;
+
+  /* Espresso & Walnut Paper Hierarchy */
+  --bg-void: #0a0705;
+  --bg: #110c08;                       /* Primary Espresso Paper */
+  --bg-elev: #19120d;                  /* Elevated Walnut Paper */
+  --card: rgba(27, 20, 14, 0.86);
+  --card-hover: rgba(36, 27, 19, 0.94);
+  --card-solid: #1b140e;
+  --surface-inset: rgba(11, 8, 5, 0.78);
+
+  /* Editorial Hairline Rules */
+  --border: rgba(214, 190, 148, 0.14);
+  --border-strong: rgba(227, 179, 82, 0.28);
+  --border-specular: rgba(250, 240, 220, 0.20);
+
+  /* Parchment Ink Scale */
+  --text: #faf0dc;                     /* Primary Parchment Ivory */
+  --muted: #bca88a;                    /* Warm Sandstone */
+  --subtle: #82705a;                   /* Quiet Walnut Bronze */
+
+  /* Derived Soft Tints (Used by audio visualizer & checker verdicts) */
+  --accent: var(--signal);
+  --accent-soft: rgba(var(--signal-rgb), 0.13);
+  --green: var(--signal);              /* Active Voice Only waveform = Forged Gold */
+  --green-soft: rgba(var(--signal-rgb), 0.14);
+  --amber: var(--brand-warm);          /* Original + Music waveform = Muted Terracotta */
+  --amber-soft: rgba(var(--brand-warm-rgb), 0.16);
+  --coral: var(--brand-danger);
+  --coral-soft: rgba(var(--brand-danger-rgb), 0.15);
+
+  /* Classic Editorial Typography (100% local / zero third-party font requests) */
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --font-ar-display: "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Noto Sans Arabic", Georgia, serif;
+  --font-ur-display: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", "Geeza Pro", Georgia, serif;
+  --font-cjk-display: "Songti SC", "Hiragino Mincho ProN", "Noto Serif CJK SC", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic", "PingFang SC", "Hiragino Sans", "Malgun Gothic", "Noto Sans Devanagari", "Noto Sans Bengali", "Helvetica Neue", Tahoma, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Geometry & Motion */
+  --radius-xl: 24px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --maxw: 1120px;
+  --ease-tv: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Brand Logo Slot Geometry */
+  --logo-size: 38px;
+  --logo-radius: 10px;
+}

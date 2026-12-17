@@ -33,8 +33,11 @@ final class Updater {
     private static final String TAG = FilterService.TAG;
     static final String DEFAULT_MANIFEST_URL = "https://musicfilter.org/latest.json";
     private static final int TIMEOUT_MS = 10_000;
+    private static final int APK_READ_TIMEOUT_MS = 30_000;
     private static final long MAX_MANIFEST_BYTES = 64 * 1024;
     private static final long MAX_APK_BYTES = 100L * 1024 * 1024;
+
+    enum InstallResult { LAUNCHED, NEEDS_PERMISSION, NO_HANDLER, NO_FILE }
 
     static final class Release {
         final long versionCode;
@@ -81,9 +84,9 @@ final class Updater {
     static String currentVersionName(Context c) {
         try {
             PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            return pi.versionName != null ? pi.versionName : "2.0";
+            return pi.versionName != null ? pi.versionName : "2.1";
         } catch (Throwable t) {
-            return "2.0";
+            return "2.1";
         }
     }
 
@@ -117,8 +120,8 @@ final class Updater {
         int minSdk = o.optInt("minSdk", 29);
         String apkUrl = o.getString("apkUrl").trim();
         String sha = o.getString("sha256").trim().toLowerCase(Locale.US);
-        String notesEn = o.optString("notesEn", "");
-        String notesAr = o.optString("notesAr", notesEn);
+        String notesEn = o.isNull("notesEn") ? "" : o.optString("notesEn", "");
+        String notesAr = o.isNull("notesAr") ? notesEn : o.optString("notesAr", notesEn);
         if (!isAllowedUrl(apkUrl)) throw new IOException("insecure APK URL rejected");
         if (!sha.matches("[0-9a-f]{64}")) throw new IOException("invalid SHA-256 in update manifest");
         return new Release(vc, vn, minSdk, apkUrl, sha, notesEn, notesAr);
@@ -140,6 +143,7 @@ final class Updater {
                     return;
                 }
                 if (rel.versionCode <= cur) {
+                    try { UpdateFileProvider.apkFile(app).delete(); } catch (Throwable ignored) { }
                     cb.onUpToDate(currentVersionName(app));
                 } else {
                     cb.onUpdateAvailable(rel);
@@ -165,7 +169,7 @@ final class Updater {
             target.delete();
             HttpURLConnection conn = null;
             try {
-                conn = openFollowingRedirects(rel.apkUrl);
+                conn = openFollowingRedirects(rel.apkUrl, APK_READ_TIMEOUT_MS);
                 long total = conn.getContentLengthLong();
                 if (total > MAX_APK_BYTES) throw new IOException("APK exceeds size limit");
                 MessageDigest sha = MessageDigest.getInstance("SHA-256");
@@ -214,23 +218,49 @@ final class Updater {
 
     /**
      * Invokes Android's package installer on the verified APK.
-     * Returns false (and opens Unknown App Sources settings) if permission must be granted first.
+     * Returns {@link InstallResult#NEEDS_PERMISSION} (opening Unknown App Sources / Security settings)
+     * when install permission must be granted first, {@link InstallResult#NO_HANDLER} if no settings
+     * or installer Activity exists, or {@link InstallResult#NO_FILE} if the APK file is missing.
      */
-    static boolean installVerifiedApk(Activity activity) {
-        File f = UpdateFileProvider.apkFile(activity);
-        if (!f.isFile()) return false;
+    static InstallResult installVerifiedApkResult(Activity activity, File apkFile) {
+        File f = apkFile != null ? apkFile : UpdateFileProvider.apkFile(activity);
+        if (!f.isFile()) return InstallResult.NO_FILE;
         if (!activity.getPackageManager().canRequestPackageInstalls()) {
-            Intent perm = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:" + activity.getPackageName()));
-            perm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            activity.startActivity(perm);
-            return false;
+            Uri pkgUri = Uri.parse("package:" + activity.getPackageName());
+            Intent[] fallbacks = {
+                new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pkgUri),
+                new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+                new Intent(Settings.ACTION_SECURITY_SETTINGS),
+                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri),
+                new Intent(Settings.ACTION_SETTINGS)
+            };
+            for (Intent perm : fallbacks) {
+                try {
+                    perm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(perm);
+                    return InstallResult.NEEDS_PERMISSION;
+                } catch (Throwable ignored) { }
+            }
+            return InstallResult.NO_HANDLER;
         }
         Intent install = new Intent(Intent.ACTION_VIEW);
         install.setDataAndType(UpdateFileProvider.CONTENT_URI, "application/vnd.android.package-archive");
         install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-        activity.startActivity(install);
-        return true;
+        try {
+            activity.startActivity(install);
+            return InstallResult.LAUNCHED;
+        } catch (Throwable t) {
+            Log.w(TAG, "package installer unavailable: " + t);
+            return InstallResult.NO_HANDLER;
+        }
+    }
+
+    static boolean installVerifiedApk(Activity activity, File apkFile) {
+        return installVerifiedApkResult(activity, apkFile) == InstallResult.LAUNCHED;
+    }
+
+    static boolean installVerifiedApk(Activity activity) {
+        return installVerifiedApk(activity, UpdateFileProvider.apkFile(activity));
     }
 
     /** Computes file SHA-256 and verifies constant-time equality with expected 64-hex digest. */
@@ -245,7 +275,7 @@ final class Updater {
     }
 
     private static byte[] httpGetBytes(String urlStr, long maxBytes) throws IOException {
-        HttpURLConnection conn = openFollowingRedirects(urlStr);
+        HttpURLConnection conn = openFollowingRedirects(urlStr, TIMEOUT_MS);
         try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             byte[] buf = new byte[4096];
             long total = 0;
@@ -260,21 +290,26 @@ final class Updater {
         }
     }
 
-    private static HttpURLConnection openFollowingRedirects(String urlStr) throws IOException {
+    private static HttpURLConnection openFollowingRedirects(String urlStr, int readTimeoutMs) throws IOException {
         String current = urlStr;
-        for (int hops = 0; hops < 4; hops++) {
+        for (int hops = 0; hops < 8; hops++) {
             if (!isAllowedUrl(current)) throw new IOException("disallowed URL: " + current);
-            HttpURLConnection c = (HttpURLConnection) new URL(current).openConnection();
+            URL curUrl = new URL(current);
+            HttpURLConnection c = (HttpURLConnection) curUrl.openConnection();
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(TIMEOUT_MS);
-            c.setReadTimeout(TIMEOUT_MS);
+            c.setReadTimeout(readTimeoutMs);
             c.setRequestProperty("User-Agent", "VoiceOnly-TV/2.0");
             int code = c.getResponseCode();
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 String loc = c.getHeaderField("Location");
                 c.disconnect();
                 if (loc == null || loc.isEmpty()) throw new IOException("empty redirect");
-                current = new URL(new URL(current), loc).toString();
+                URL nextUrl = new URL(curUrl, loc);
+                if ("https".equalsIgnoreCase(curUrl.getProtocol()) && !"https".equalsIgnoreCase(nextUrl.getProtocol())) {
+                    throw new IOException("HTTPS to non-HTTPS redirect rejected");
+                }
+                current = nextUrl.toString();
                 continue;
             }
             if (code != 200) {

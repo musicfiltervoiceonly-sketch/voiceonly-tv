@@ -3,108 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-ar="سياسة الخصوصية — فلتر الموسيقى للتلفزيون" data-en="Privacy Policy — Voice Only TV">Privacy Policy — Voice Only TV</title>
-<meta name="description" content="Voice Only TV processes audio 100% locally on your TV with zero recording, zero cloud uploads, zero accounts, zero ads, and full network &amp; permission transparency.">
-<meta name="theme-color" content="#08090d">
+<title data-i18n="privacy.title">Privacy Policy — Music Filter TV</title>
+<meta name="description" content="Music Filter TV processes audio 100% locally on your TV with zero recording, zero cloud uploads, zero accounts, zero ads, and full network &amp; permission transparency.">
+<meta name="theme-color" content="#110c08">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="canonical" href="https://musicfilter.org/privacy/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Voice Only TV">
-<meta property="og:title" content="Privacy Policy — Voice Only TV">
+<meta property="og:site_name" content="Music Filter TV">
+<meta property="og:title" content="Privacy Policy — Music Filter TV">
 <meta property="og:description" content="100% on-device TV audio processing. Zero recording, zero cloud audio, zero ads, and full transparency.">
 <meta property="og:url" content="https://musicfilter.org/privacy/">
 <meta property="og:image" content="https://musicfilter.org/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../brand.css">
 <link rel="stylesheet" href="../styles.css">
 <script src="../config.js"></script>
 <script src="../i18n.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#main-content">
-  <span class="ar-only">تجاوز إلى المحتوى الرئيسي</span>
-  <span class="en-only">Skip to main content</span>
-</a>
+<a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
 
 <nav class="nav" aria-label="Primary">
   <div class="nav-inner">
-    <a class="brand" href="../">
-      <span class="brand-dot" aria-hidden="true">V</span>
-      <span class="ar-only">فلتر الموسيقى</span>
-      <span class="en-only">Voice Only</span>
-    </a>
-    <div class="nav-links">
-      <a href="../#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
-      <a href="../#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
-      <a href="../#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
-      <a href="../#faq"><span class="ar-only">الأسئلة الشائعة</span><span class="en-only">FAQ</span></a>
-      <a href="../install/"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
-      <a class="active" aria-current="page" href="./"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+    <div class="nav-links nav-links-start">
+      <a href="../#download" data-i18n="nav.download">Download</a>
+      <a href="../#checker" data-i18n="nav.checker">TV Checker</a>
+      <a href="../install/" data-i18n="nav.install">Install Guide</a>
     </div>
-    <button class="lang-btn" type="button" data-lang-toggle>العربية</button>
+
+    <a class="brand" href="../">
+      <span class="brand-logo-slot" aria-hidden="true">
+        <img src="../logo.svg" alt="" width="38" height="38">
+      </span>
+      <span class="brand-name-wrap">
+        <span class="brand-title" data-i18n="brand.name">Music Filter</span>
+        <span class="brand-tag">TV</span>
+      </span>
+    </a>
+
+    <div class="nav-end">
+      <div class="nav-links nav-links-end">
+        <a class="active" aria-current="page" href="./" data-i18n="nav.privacy">Privacy</a>
+        <a href="../licenses/" data-i18n="nav.licenses">Licenses</a>
+      </div>
+    </div>
   </div>
 </nav>
 
-<main id="main-content" class="container" tabindex="-1" style="padding-top:34px;max-width:860px">
-  <div class="callout ok" style="margin-top:0">
-    <h1 style="margin:0 0 8px;text-align:start;font-size:clamp(24px,3.8vw,34px)">
-      <span class="ar-only">ضمان الخصوصية: معالجة محلية 100% على التلفزيون</span>
-      <span class="en-only">Privacy Guarantee: 100% On-Device Processing</span>
-    </h1>
-    <p style="margin:0;color:var(--text)">
-      <span class="ar-only">لا يتم تسجيل أو حفظ أو إرسال أي صوت خارج التلفزيون مطلقًا. لا حسابات، لا إعلانات، لا تتبّع، ولا اتصالات إنترنت في الخلفية.</span>
-      <span class="en-only">Zero audio is ever recorded, saved, or sent off your TV. No accounts, no ads, no analytics, and zero background internet connections.</span>
-    </p>
-  </div>
+<div class="lang-strip" role="navigation" aria-label="Select language" data-lang-strip></div>
 
-  <div class="card">
-    <div class="ar-only">
-      <h2 style="margin-top:0">كيف يتعامل «فلتر الموسيقى» (<code>org.voiceonly.tv</code>) مع بياناتك</h2>
-      <ul class="step-list">
-        <li><strong>لا تسجيل ولا رفع للصوت ولا فتح للميكروفون:</strong> تتم معالجة الصوت الملتقط عبر واجهة أندرويد الرسمية <code>AudioPlaybackCapture</code> داخل الذاكرة المؤقتة (RAM) إطارًا تلو الآخر (16 مللي ثانية) بواسطة نموذج الذكاء الاصطناعي المحلي ويُحذف فور تشغيله. لا يفتح التطبيق ميكروفون التلفزيون أو الريموت أبدًا (صلاحية <code>RECORD_AUDIO</code> و<code>FOREGROUND_SERVICE_MICROPHONE</code> مطلوبة فقط لأن Android 11+ يكتم التقاط صوت التطبيقات في الخلفية بدونها).</li>
-        <li><strong>لا تصوير للشاشة:</strong> رغم أن نظام أندرويد يربط إذن التقاط الصوت بإطار <code>MediaProjection</code>، فإن التطبيق لا ينشئ أي شاشة افتراضية ولا يقرأ أي بكسل من شاشة التلفزيون مطلقًا.</li>
-        <li><strong>لا حسابات ولا إعلانات ولا تتبّع:</strong> لا يطلب التطبيق تسجيل دخول، ولا يجمع معرّفات الجهاز، ولا يحتوي على أي حزم تحليلات أو إعلانات أو تقارير أعطال تلقائية.</li>
-        <li><strong>الإنترنت والشبكة بشفافية كاملة:</strong>
-          <ul>
-            <li><em>التحقق من التحديثات (<code>REQUEST_INSTALL_PACKAGES</code>):</em> لا يتصل التطبيق بالإنترنت إطلاقًا إلا عند ضغطك يدويًا على «التحقق من التحديثات» لجلب <code>latest.json</code> عبر HTTPS والتحقق من بصمة SHA-256 قبل التثبيت.</li>
-            <li><em>اقتران QR عبر الهاتف (Android TV 11–16):</em> عند فتح شاشة الاقتران فقط يشغّل التطبيق خادم HTTP محليًا مؤقتًا داخل شبكة منزلك (المنفذ <code>47815</code> برمز أمان عشوائي 128-بت ويقبل POST فقط ويُغلق تلقائيًا عند النجاح أو الخروج أو بعد 5 دقائق) ولا يغادر أي رمز شبكتك المنزلية.</li>
-            <li><em>المنافذ الداخلية على التلفزيون نفسه فقط (<code>127.0.0.1</code>):</em> رابط المساعد المحلي الموثّق بـ HMAC-SHA256 (<code>127.0.0.1:47812</code>) ومنفذ قراءة تأخير الصوت فقط للتزامن المحلي (<code>127.0.0.1:47816</code>).</li>
-          </ul>
-        </li>
-        <li><strong>أوامر ADB المحلية والحذف الآمن (<code>REQUEST_DELETE_PACKAGES</code>):</strong> بعد موافقتك لمرة واحدة على تصحيح الأخطاء المحلي، يمنح التطبيق نفسه صلاحيات <code>PROJECT_MEDIA</code> و<code>RECORD_AUDIO</code> و<code>APP_AUTO_START</code> واستثناء الخمول (<code>deviceidle whitelist</code>) — وفي وضع الاقتران اللاسلكي فقط يمنح <code>WRITE_SECURE_SETTINGS</code> ويحفظ قيمة <code>adb_allowed_connection_time</code> السابقة قبل ضبطها على <code>0</code> لعدم انتهاء الاقتران كل 7 أيام. وعند استخدام «الحذف الآمن» يُوقف المساعدين، ويحذف جميع الملفات المؤقتة، ويزيل استثناء الخمول، ويُعيد <code>adb_allowed_connection_time</code> إلى قيمته الأصلية.</li>
-        <li><strong>احترام حماية الحقوق (DRM):</strong> التطبيقات التي تمنع التقاط الصوت (مثل Netflix وShahid وDisney+) لا يتم تجاوزها؛ يتنحّى الفلتر تلقائيًا.</li>
-        <li><strong>ملفات محلية تُحذف عند الإزالة:</strong> تُخزَّن تفضيلات اللغة ونتيجة فحص السرعة ومفتاح ADB المحلي في مساحة التطبيق الخاصة فقط وتُمسح بالكامل عند إلغاء التثبيت.</li>
-      </ul>
+<main id="main-content" class="container container-narrow" tabindex="-1">
+  <header class="page-hero">
+    <div class="breadcrumb">
+      <a href="../" data-i18n="nav.home">Home</a>
+      <span aria-hidden="true">/</span>
+      <span data-i18n="nav.privacy">Privacy</span>
     </div>
+  </header>
 
-    <div class="en-only">
-      <h2 style="margin-top:0">How Voice Only (<code>org.voiceonly.tv</code>) Handles Data</h2>
-      <ul class="step-list">
-        <li><strong>No audio recording, upload, or microphone access:</strong> Media audio captured through Android's standard <code>AudioPlaybackCapture</code> API is processed transiently in RAM frame-by-frame (16 ms frames) by the on-device neural model and discarded immediately after playback. Voice Only <strong>never opens your TV or remote microphone</strong> (<code>RECORD_AUDIO</code> and <code>FOREGROUND_SERVICE_MICROPHONE</code> are declared solely because Android 11+ silences background playback capture without them).</li>
-        <li><strong>No screen capture or video access:</strong> Although Android groups audio playback capture under the <code>MediaProjection</code> permission framework, Voice Only never creates a <code>VirtualDisplay</code> and never reads a single pixel of your screen.</li>
-        <li><strong>No accounts, ads, analytics, or telemetry:</strong> Zero sign-in, zero device fingerprinting, zero third-party ad/tracking SDKs, and zero background crash reporting.</li>
-        <li><strong>Zero background internet access (full network &amp; port disclosure):</strong>
-          <ul>
-            <li><em>Manual "Check for Updates" (<code>REQUEST_INSTALL_PACKAGES</code>):</em> Only when you explicitly press Check for Updates does the app fetch <code>latest.json</code> over HTTPS and verify the APK's SHA-256 hash before invoking Android's installer.</li>
-            <li><em>Temporary Phone QR Pairing (Android TV 11–16):</em> Only while the pairing screen is open does the app run a local-LAN HTTP server (port <code>47815</code>, 128-bit random token, POST-only <code>/pair</code>, closes on success, exit, or 5-minute timeout) so your phone on the same Wi-Fi can send the 6-digit pairing code. Nothing leaves your home network.</li>
-            <li><em>Loopback-only IPC (<code>127.0.0.1</code>):</em> Mutual HMAC-SHA256 helper link (<code>127.0.0.1:47812</code>) and read-only local lip-sync delay status (<code>127.0.0.1:47816</code>, reporting <code>on &lt;ms&gt;</code> or <code>off</code>).</li>
-          </ul>
-        </li>
-        <li><strong>Transparent local ADB commands &amp; Safe Uninstall (<code>REQUEST_DELETE_PACKAGES</code>):</strong> After you explicitly approve local debugging, Voice Only grants itself <code>PROJECT_MEDIA</code>, <code>RECORD_AUDIO</code>, <code>APP_AUTO_START</code>, and Doze exemption (<code>dumpsys deviceidle whitelist +org.voiceonly.tv</code>) — and on Route B (Wireless Debugging) only, grants <code>WRITE_SECURE_SETTINGS</code> and saves your prior <code>adb_allowed_connection_time</code> before setting it to <code>0</code> so local pairing doesn't expire every 7 days. <strong>Uninstall Safely</strong> stops all helpers, wipes <code>/data/local/tmp/voiceonly-*</code>, removes the Doze exemption, restores any saved <code>adb_allowed_connection_time</code>, and opens Android's uninstaller.</li>
-        <li><strong>Respects DRM:</strong> Apps that set <code>ALLOW_CAPTURE_BY_NONE</code> (Netflix, Disney+, Shahid, etc.) are never bypassed; Voice Only steps aside automatically.</li>
-        <li><strong>Local-only storage:</strong> Language choice, CPU benchmark mode, opt-in Low-RAM toggle, and your TV's local ADB keypair live exclusively in app-private storage and are wiped on uninstall.</li>
-      </ul>
+  <section class="card privacy-hero-card" style="padding:28px">
+    <div class="pill-row" style="justify-content:flex-start;margin-bottom:14px">
+      <span class="pill green"><span class="pill-dot" aria-hidden="true"></span><span data-i18n="privacy.badge">Verified On-Device Architecture</span></span>
     </div>
-  </div>
+    <h1 style="margin:0 0 10px;text-align:start;font-size:clamp(25px,3.8vw,36px)" data-i18n="privacy.h1">Privacy Guarantee: 100% On-Device Processing</h1>
+    <p style="margin:0;color:var(--muted);font-size:16px" data-i18n="privacy.lead">Zero audio is ever recorded, saved, or sent off your TV. No accounts, no ads, no analytics, and zero background internet connections.</p>
+
+    <div class="privacy-pillars" aria-label="Privacy summary">
+      <div class="privacy-pillar">
+        <strong>0 B</strong>
+        <span data-i18n="privacy.p1">Cloud Audio</span>
+      </div>
+      <div class="privacy-pillar">
+        <strong>0</strong>
+        <span data-i18n="privacy.p2">Mic Access</span>
+      </div>
+      <div class="privacy-pillar">
+        <strong>0 px</strong>
+        <span data-i18n="privacy.p3">Screen Pixels</span>
+      </div>
+      <div class="privacy-pillar">
+        <strong>0</strong>
+        <span data-i18n="privacy.p4">Ads or Trackers</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="padding:28px">
+    <h2 style="margin:0 0 18px;font-size:clamp(20px,2.8vw,26px)" data-i18n-html="privacy.h2Html">How Music Filter (<code>org.voiceonly.tv</code>) Handles Data</h2>
+    <ul class="disclosure-list">
+      <li data-i18n-html="privacy.item1Html"><strong>No audio recording, upload, or microphone access:</strong> Media audio captured through Android's standard <code>AudioPlaybackCapture</code> API is processed transiently in RAM frame-by-frame (16 ms frames) by the on-device neural model and discarded immediately after playback. Music Filter <strong>never opens your TV or remote microphone</strong> (<code>RECORD_AUDIO</code> and <code>FOREGROUND_SERVICE_MICROPHONE</code> are declared solely because Android 11+ silences background playback capture without them).</li>
+      <li data-i18n-html="privacy.item2Html"><strong>No screen capture or video access:</strong> Although Android groups audio playback capture under the <code>MediaProjection</code> permission framework, Music Filter never creates a <code>VirtualDisplay</code> and never reads a single pixel of your screen.</li>
+      <li data-i18n-html="privacy.item3Html"><strong>No accounts, ads, analytics, or telemetry:</strong> Zero sign-in, zero device fingerprinting, zero third-party ad/tracking SDKs, and zero background crash reporting.</li>
+      <li data-i18n-html="privacy.item4Html"><strong>Zero background internet access (full network &amp; port disclosure):</strong><ul><li><em>Manual "Check for Updates" (<code>REQUEST_INSTALL_PACKAGES</code>):</em> Only when you explicitly press Check for Updates does the app fetch <code>latest.json</code> over HTTPS and verify the APK's SHA-256 hash before invoking Android's installer.</li><li><em>Temporary Phone QR Pairing (Android TV 11–16):</em> Only while the pairing screen is open does the app run a local-LAN HTTP server (port <code>47815</code>, 128-bit random token, POST-only <code>/pair</code>, closes on success, exit, or 5-minute timeout) so your phone on the same Wi-Fi can send the 6-digit pairing code. Nothing leaves your home network.</li><li><em>Loopback-only IPC (<code>127.0.0.1</code>):</em> Mutual HMAC-SHA256 helper link (<code>127.0.0.1:47812</code>) and read-only local lip-sync delay status (<code>127.0.0.1:47816</code>, reporting <code>on &lt;ms&gt;</code> or <code>off</code>).</li></ul></li>
+      <li data-i18n-html="privacy.item5Html"><strong>Transparent local ADB commands &amp; Safe Uninstall (<code>REQUEST_DELETE_PACKAGES</code>):</strong> After you explicitly approve local debugging, Music Filter grants itself <code>PROJECT_MEDIA</code>, <code>RECORD_AUDIO</code>, <code>APP_AUTO_START</code>, and Doze exemption (<code>dumpsys deviceidle whitelist +org.voiceonly.tv</code>) — and on Route B (Wireless Debugging) only, grants <code>WRITE_SECURE_SETTINGS</code> and saves your prior <code>adb_allowed_connection_time</code> before setting it to <code>0</code> so local pairing doesn't expire every 7 days. <strong>Uninstall Safely</strong> stops all helpers, wipes <code>/data/local/tmp/voiceonly-*</code>, removes the Doze exemption, restores any saved <code>adb_allowed_connection_time</code>, and opens Android's uninstaller.</li>
+      <li data-i18n-html="privacy.item6Html"><strong>Respects DRM:</strong> Apps that set <code>ALLOW_CAPTURE_BY_NONE</code> (Netflix, Disney+, Shahid, etc.) are never bypassed; Music Filter steps aside automatically.</li>
+      <li data-i18n-html="privacy.item7Html"><strong>Local-only storage:</strong> Language choice, CPU benchmark mode, opt-in Low-RAM toggle, and your TV's local ADB keypair live exclusively in app-private storage and are wiped on uninstall.</li>
+    </ul>
+  </section>
 </main>
 
 <footer>
   <div class="container footer-grid">
-    <span><span class="ar-only">فلتر الموسيقى للتلفزيون — MIT</span><span class="en-only">Voice Only TV — MIT License</span></span>
+    <div class="footer-brand-row" style="margin-bottom:0">
+      <span class="brand-logo-slot" style="--logo-size:28px;--logo-radius:8px" aria-hidden="true">
+        <img src="../logo.svg" alt="" width="28" height="28">
+      </span>
+      <span data-i18n="brand.footerShort">Music Filter TV — MIT License</span>
+    </div>
     <div class="footer-links">
-      <a href="../"><span class="ar-only">الرئيسية</span><span class="en-only">Home</span></a>
-      <a href="../install/"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install</span></a>
-      <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+      <a href="../" data-i18n="nav.home">Home</a>
+      <a href="../install/" data-i18n="footer.install">Install</a>
+      <a href="../licenses/" data-i18n="nav.licenses">Licenses</a>
     </div>
   </div>
 </footer>

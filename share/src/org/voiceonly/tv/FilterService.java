@@ -13,9 +13,6 @@ import android.os.IBinder;
 import android.util.Log;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
 
 /** Runs the filter while it is on. */
 public class FilterService extends Service {
@@ -53,32 +50,65 @@ public class FilterService extends Service {
 
     @Override public IBinder onBind(Intent i) { return null; }
 
+    private void enterForeground(boolean includeMic) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel("f", "Voice Only", NotificationManager.IMPORTANCE_LOW));
+        Notification notif = new Notification.Builder(this, "f").setContentTitle("Voice Only is on")
+                .setSmallIcon(android.R.drawable.ic_media_play).build();
+        int fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
+        if (includeMic && android.os.Build.VERSION.SDK_INT >= 30
+                && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                   == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try {
+                startForeground(1, notif, fgsType | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+                return;
+            } catch (SecurityException se) {
+                Log.w(TAG, "FGS microphone type rejected, retrying mediaProjection only: " + se.getMessage());
+            }
+        }
+        startForeground(1, notif, fgsType);
+    }
+
     @Override public int onStartCommand(Intent intent, int flags, int id) {
         if (intent == null || "stop".equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
         if ("hush".equals(intent.getAction())) {
             if (filter != null) {
                 filter.hushKeepDown = intent.getBooleanExtra("keepdown", false);
                 filter.hush = intent.getBooleanExtra("on", true);
+            } else if (worker == null) {
+                stopSelf();
             }
             return START_NOT_STICKY;
         }
-        if (worker != null && worker.isAlive()) return START_NOT_STICKY;
-        if (intent.getParcelableExtra("data") == null) {
-            if (worker == null) stopSelf();
+        if (worker != null && worker.isAlive()) {
+            StartActivity.notifyForegroundStarted();
             return START_NOT_STICKY;
         }
-        NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("f", "Voice Only", NotificationManager.IMPORTANCE_LOW));
-        int fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
-        if (android.os.Build.VERSION.SDK_INT >= 30
-                && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
-                   == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            fgsType |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+        Intent data = intent.getParcelableExtra("data");
+        if (data == null) {
+            try { enterForeground(false); } catch (Throwable ignored) { }
+            StartActivity.notifyForegroundStarted();
+            stopSelf();
+            return START_NOT_STICKY;
         }
-        startForeground(1, new Notification.Builder(this, "f").setContentTitle("Voice Only is on")
-                .setSmallIcon(android.R.drawable.ic_media_play).build(), fgsType);
+        try {
+            enterForeground(true);
+        } catch (Throwable t) {
+            Log.e(TAG, "startForeground failed", t);
+            StartActivity.notifyForegroundStarted();
+            Keeper.status = "Can't start: " + t.getMessage();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        StartActivity.notifyForegroundStarted();
         MediaProjection mp = ((MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE))
-                .getMediaProjection(intent.getIntExtra("code", 0), intent.getParcelableExtra("data"));
+                .getMediaProjection(intent.getIntExtra("code", 0), data);
+        if (mp == null) {
+            Log.e(TAG, "getMediaProjection returned null");
+            Keeper.status = "The TV refused audio capture. Run set-up again.";
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         projection = mp;
         stopping = false;
         mp.registerCallback(new MediaProjection.Callback() {
@@ -104,22 +134,26 @@ public class FilterService extends Service {
         Filter f;
         try {
             if (stopping) return;
-            if (SelfCheck.isHardwareBlocked(this)) {
-                throw new IllegalStateException("TV hardware is not compatible (run Hardware Self-Check for details)");
+            SelfCheck.Result sc = SelfCheck.ensureCompleted(this);
+            if (stopping) return;
+            if (!sc.isCompatible() || SelfCheck.isHardwareBlocked(this)) {
+                throw new IllegalStateException(sc.isSlowBlocked()
+                        ? "TV processor is too slow for real-time filtering"
+                        : "TV hardware is not compatible (run Hardware Self-Check for details)");
             }
             LinkAuth.load(this);
-            File m = model();
+            File m = model(sc);
             if (stopping) return;
             f = new Filter(this, mp, m);
             if (stopping) {
                 f.close();
                 return;
             }
-        } catch (Exception e) {
+        } catch (Throwable e) {
             Log.e(TAG, "cannot start", e);
             Keeper.status = "Can't start: " + e.getMessage();
             active = false;
-            mp.stop();
+            try { mp.stop(); } catch (Throwable ignored) { }
             stopSelf();
             return;
         }
@@ -134,7 +168,13 @@ public class FilterService extends Service {
             }
         }, 1500);
         handler.postDelayed(watch, 30_000);
-        rounds(f);
+        try {
+            rounds(f);
+        } finally {
+            filter = null;
+            if (currentFilter == f) currentFilter = null;
+            f.close();
+        }
     }
 
     /** Filters in rounds: a soundbar/speaker change or the TV sleeping ends a round with normal sound. */
@@ -166,7 +206,7 @@ public class FilterService extends Service {
         stopSelf();
         if (requestFreshProjection && Keeper.isOn(this)) {
             final android.content.Context app = getApplicationContext();
-            new Handler(getMainLooper()).postDelayed(() -> Keeper.ensure(app, false, null), 600);
+            new Handler(getMainLooper()).postDelayed(() -> Keeper.ensure(app, false, true, null), 600);
         }
     }
 
@@ -176,22 +216,22 @@ public class FilterService extends Service {
         stopping = true;
         active = false;
         currentFilter = null;
-        if (handler != null) handler.removeCallbacks(watch);
+        if (handler != null) handler.removeCallbacksAndMessages(null);
         Filter f = filter;
         if (f != null) f.stop();
-        if (worker != null) try { worker.join(2000); } catch (InterruptedException ignored) {}
-        f = filter;
-        if (f != null && (worker == null || !worker.isAlive())) f.close();
-        if (projection != null) projection.stop();
+        if (worker != null) {
+            worker.interrupt();
+            try { worker.join(2000); } catch (InterruptedException ignored) {}
+        }
+        if (projection != null) try { projection.stop(); } catch (Throwable ignored) {}
         if (!Keeper.isOn(this)) Keeper.status = "Off";
         super.onDestroy();
     }
 
-    /** Automatically picks Low-Latency K=1 on fast TVs (< 10.5 ms p95), Lite K=4 (<= 14 ms), or fail-safely blocks. */
-    private File model() throws Exception {
+    /** Automatically picks Low-Latency K=1 on fast TVs (< 10.5 ms), Lite K=4 (<= 14 ms), or fail-safely blocks. */
+    private File model(SelfCheck.Result r) throws Exception {
         File k1 = SelfCheck.extractAsset(this, "gtcrn_k1.onnx");
         File k4 = SelfCheck.extractAsset(this, "gtcrn_simple.onnx");
-        SelfCheck.Result r = SelfCheck.ensureCompleted(this);
         if (!r.isCompatible()) {
             throw new IllegalStateException(r.isSlowBlocked()
                     ? "TV processor is too slow for real-time filtering"

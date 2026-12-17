@@ -29,7 +29,7 @@ This document records **every** dataset, build-time audio tool, licence, officia
 | `rirs` | OpenSLR SLR28 — RIRS_NOISES (Room Impulse Responses only; noise recordings excluded) | **Apache 2.0** | https://www.openslr.org/28 |
 | `tools` | Build-time MIDI Synthesis Tools: FluidSynth v2.6.4 (LGPL-2.1 CLI, not linked into app) + FluidR3_GM.sf2 (MIT, Frank Wen / Debian `fluid-soundfont-gm`) | **MIT / LGPL-2.1 (tool)** | https://deb.debian.org/debian/pool/main/f/fluid-soundfont/ |
 | `vocadito` | Vocadito — Multi-Language Solo Singing Voice Dataset (Bittner et al., Zenodo 10.5281/zenodo.5578807) | **CC BY 4.0** | https://zenodo.org/records/5578807 |
-| `vocalset` | VocalSet v1.2 — Studio Solo Singing Voice (Wilkins et al., Zenodo 10.5281/zenodo.1442513) | **CC BY 4.0** | https://zenodo.org/records/1442513 |
+| `vocalset` | VocalSet v1.1 — Studio Solo Singing Voice (Wilkins et al., Zenodo 10.5281/zenodo.1442513) | **CC BY 4.0** | https://zenodo.org/records/1442513 |
 | `waivops_edm` | WaivOps EDM-HSE — Studio-Mastered Electronic / House Loops (Zenodo 10.5281/zenodo.13769544) | **CC BY 4.0** | https://zenodo.org/records/13769544 |
 | `procedural_dsp` | Original procedural multi-genre & Maqam MIDI composer rendered with `FluidR3_GM.sf2` (MIT) + pure NumPy/SciPy analog/FM/electronic DSP synthesizer | **MIT / Original** | Procedural offline synthesis |
 

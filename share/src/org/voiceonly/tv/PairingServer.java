@@ -1,13 +1,19 @@
 package org.voiceonly.tv;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
+import android.os.Build;
 import android.util.Log;
 
-import java.io.BufferedReader;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -18,11 +24,13 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -46,16 +54,20 @@ final class PairingServer implements java.io.Closeable {
     }
 
     private final Context app;
-    private final Callback callback;
+    private volatile Callback callback;
     private final String token;
     private final ServerSocket server;
     private final int listenPort;
-    private final String lanIp;
+    private volatile String lanIp;
     private volatile boolean running = true;
     private volatile String discoveredHost = "127.0.0.1";
     private volatile int discoveredPort;
     private NsdManager nsd;
     private NsdManager.DiscoveryListener nsdListener;
+    private final List<NsdManager.ServiceInfoCallback> api34Callbacks = new ArrayList<>();
+    private final ExecutorService nsdExec = Build.VERSION.SDK_INT >= 34 ? Executors.newSingleThreadExecutor() : null;
+    private final ArrayDeque<NsdServiceInfo> resolveQueue = new ArrayDeque<>();
+    private boolean resolving;
     private Thread acceptThread;
     private final ExecutorService pool = Executors.newFixedThreadPool(4);
 
@@ -71,11 +83,22 @@ final class PairingServer implements java.io.Closeable {
         }
         this.server = ss;
         this.listenPort = ss.getLocalPort();
-        this.lanIp = findLanIpv4();
+        this.lanIp = findLanIpv4(this.app);
+    }
+
+    void setCallback(Callback cb) {
+        this.callback = cb;
+    }
+
+    String refreshLanIp() {
+        String ip = findLanIpv4(app);
+        this.lanIp = ip;
+        return ip;
     }
 
     String pairingUrl() {
-        String ip = lanIp != null ? lanIp : "127.0.0.1";
+        String ip = lanIp;
+        if (ip == null || ip.isEmpty()) return null;
         return "http://" + ip + ":" + listenPort + "/?t=" + token;
     }
 
@@ -110,37 +133,85 @@ final class PairingServer implements java.io.Closeable {
         acceptThread.start();
     }
 
+    private void onResolvedPairing(NsdServiceInfo si) {
+        if (!running || si == null) return;
+        int p = si.getPort();
+        if (p <= 0) return;
+        String ip = AdbTlsClient.pickLocalHost(si, AdbTlsClient.ownAddresses());
+        if (ip != null) {
+            discoveredHost = ip;
+            discoveredPort = p;
+            Log.i(TAG, "mDNS pairing port detected: " + ip + ":" + p);
+            Callback cb = callback;
+            if (cb != null) cb.onPairingPortSeen(p);
+        }
+    }
+
+    private void drainResolveQueue() {
+        NsdServiceInfo next;
+        synchronized (resolveQueue) {
+            if (!running || resolving) return;
+            next = resolveQueue.poll();
+            if (next == null) return;
+            resolving = true;
+        }
+        try {
+            nsd.resolveService(next, new NsdManager.ResolveListener() {
+                @Override public void onResolveFailed(NsdServiceInfo si, int err) {
+                    synchronized (resolveQueue) { resolving = false; }
+                    drainResolveQueue();
+                }
+
+                @Override public void onServiceResolved(NsdServiceInfo si) {
+                    try {
+                        onResolvedPairing(si);
+                    } finally {
+                        synchronized (resolveQueue) { resolving = false; }
+                        drainResolveQueue();
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+            synchronized (resolveQueue) { resolving = false; }
+            drainResolveQueue();
+        }
+    }
+
     private void startNsdWatch() {
         try {
             nsd = (NsdManager) app.getSystemService(Context.NSD_SERVICE);
             if (nsd == null) return;
-            final Set<String> own = AdbTlsClient.ownAddresses();
             nsdListener = new NsdManager.DiscoveryListener() {
                 @Override public void onStartDiscoveryFailed(String t, int err) {}
                 @Override public void onStopDiscoveryFailed(String t, int err) {}
                 @Override public void onDiscoveryStarted(String t) {}
                 @Override public void onDiscoveryStopped(String t) {}
-                @Override public void onServiceLost(NsdServiceInfo info) {}
+                @Override public void onServiceLost(NsdServiceInfo info) {
+                    discoveredPort = 0;
+                    Callback cb = callback;
+                    if (cb != null) cb.onPairingPortSeen(0);
+                }
                 @Override public void onServiceFound(NsdServiceInfo info) {
                     if (!running) return;
-                    try {
-                        nsd.resolveService(info, new NsdManager.ResolveListener() {
-                            @Override public void onResolveFailed(NsdServiceInfo si, int err) {}
-                            @Override public void onServiceResolved(NsdServiceInfo si) {
-                                InetAddress a = si.getHost();
-                                int p = si.getPort();
-                                if (a == null || p <= 0) return;
-                                String ip = a.getHostAddress();
-                                if (ip != null && ip.indexOf('%') >= 0) ip = ip.substring(0, ip.indexOf('%'));
-                                if (ip != null && own.contains(ip)) {
-                                    discoveredHost = ip;
-                                    discoveredPort = p;
-                                    Log.i(TAG, "mDNS pairing port detected: " + ip + ":" + p);
-                                    if (callback != null) callback.onPairingPortSeen(p);
+                    if (Build.VERSION.SDK_INT >= 34 && nsdExec != null) {
+                        try {
+                            NsdManager.ServiceInfoCallback cb = new NsdManager.ServiceInfoCallback() {
+                                @Override public void onServiceInfoCallbackRegistrationFailed(int err) {}
+                                @Override public void onServiceUpdated(NsdServiceInfo si) { onResolvedPairing(si); }
+                                @Override public void onServiceLost() {
+                                    discoveredPort = 0;
+                                    Callback c = callback;
+                                    if (c != null) c.onPairingPortSeen(0);
                                 }
-                            }
-                        });
-                    } catch (Throwable ignored) { }
+                                @Override public void onServiceInfoCallbackUnregistered() {}
+                            };
+                            synchronized (api34Callbacks) { api34Callbacks.add(cb); }
+                            nsd.registerServiceInfoCallback(info, nsdExec, cb);
+                        } catch (Throwable ignored) { }
+                        return;
+                    }
+                    synchronized (resolveQueue) { resolveQueue.add(info); }
+                    drainResolveQueue();
                 }
             };
             nsd.discoverServices(AdbTlsClient.TYPE_PAIRING, NsdManager.PROTOCOL_DNS_SD, nsdListener);
@@ -149,11 +220,23 @@ final class PairingServer implements java.io.Closeable {
         }
     }
 
-    /** Executes SPAKE2 pairing using the provided 6-digit code and optional port override. */
+    /** Executes SPAKE2 pairing using the provided 6-digit code and optional port override, notifying callback on success. */
     String attemptPair(String code, int manualPort) {
-        String cleanCode = code == null ? "" : code.replaceAll("[^0-9]", "");
+        String err = doPair(code, manualPort);
+        if (err == null) {
+            Callback cb = callback;
+            if (cb != null) cb.onPairingSuccess();
+        }
+        return err;
+    }
+
+    private String doPair(String code, int manualPort) {
+        String cleanCode = normalizeDigits(code).replaceAll("[^0-9]", "");
         if (cleanCode.length() != 6) {
             return "Please enter the exact 6-digit pairing code shown on your TV.";
+        }
+        if (manualPort < 0 || manualPort > 65535) {
+            return "Invalid port number (must be 1–65535).";
         }
         int port = manualPort > 0 ? manualPort : discoveredPort;
         String host = discoveredHost != null ? discoveredHost : "127.0.0.1";
@@ -169,27 +252,65 @@ final class PairingServer implements java.io.Closeable {
         if (port <= 0) {
             return "Pairing dialog not detected yet. Keep TV on \"Pair device with pairing code\" (or enter the 5-digit Port shown on TV).";
         }
-        // Try loopback first, then the TV's own resolved local IP
+        Exception lastErr = tryPairHosts(host, port, cleanCode);
+        if (lastErr == null) return null;
+
+        // If connection was refused on a cached mDNS port, clear and re-discover once.
+        if (manualPort <= 0 && lastErr instanceof java.net.ConnectException) {
+            int stalePort = port;
+            discoveredPort = 0;
+            java.util.Set<Integer> skip = new java.util.HashSet<>();
+            skip.add(stalePort);
+            AdbTlsClient.Endpoint ep = AdbTlsClient.discoverLocalService(app, AdbTlsClient.TYPE_PAIRING, 3_000, skip);
+            if (ep != null && ep.port > 0) {
+                discoveredHost = ep.host;
+                discoveredPort = ep.port;
+                lastErr = tryPairHosts(ep.host, ep.port, cleanCode);
+                if (lastErr == null) return null;
+            }
+        }
+        return "Pairing failed: " + lastErr.getMessage();
+    }
+
+    /** Tries loopback then local IP only on transport connect failures (never double-attempts SPAKE2 on wrong PIN). */
+    private Exception tryPairHosts(String host, int port, String cleanCode) {
         Exception lastErr = null;
         String[] hosts = "127.0.0.1".equals(host) ? new String[]{"127.0.0.1"} : new String[]{"127.0.0.1", host};
         for (String h : hosts) {
             try {
                 AdbTlsClient.pair(app.getFilesDir(), h, port, cleanCode);
-                if (callback != null) callback.onPairingSuccess();
-                return null; // success
+                return null;
             } catch (Exception e) {
                 lastErr = e;
                 Log.w(TAG, "pair on " + h + ":" + port + " failed: " + e);
+                if (!(e instanceof java.net.ConnectException || e instanceof java.net.NoRouteToHostException)) {
+                    break; // Connected & TLS/SPAKE2 rejected (e.g. wrong PIN) — do not double-attempt
+                }
             }
         }
-        return "Pairing failed: " + (lastErr != null ? lastErr.getMessage() : "unknown error");
+        return lastErr;
+    }
+
+    private static String readHeaderLine(BufferedInputStream in, int maxLen) throws IOException {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream(128);
+        int b;
+        boolean gotAny = false;
+        while ((b = in.read()) >= 0) {
+            gotAny = true;
+            if (b == '\n') break;
+            if (b == '\r') continue;
+            if (buf.size() >= maxLen) return null;
+            buf.write(b);
+        }
+        if (!gotAny) return null;
+        return new String(buf.toByteArray(), StandardCharsets.ISO_8859_1);
     }
 
     private void handle(Socket sock) {
         try (Socket s = sock) {
             s.setSoTimeout(5_000);
-            BufferedReader r = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-            String reqLine = r.readLine();
+            BufferedInputStream in = new BufferedInputStream(s.getInputStream());
+            String reqLine = readHeaderLine(in, 4096);
             if (reqLine == null) return;
             String[] parts = reqLine.split(" ");
             if (parts.length < 2) return;
@@ -197,8 +318,14 @@ final class PairingServer implements java.io.Closeable {
             String target = parts[1];
             int contentLen = 0;
             int headerCount = 0;
-            for (String line; (line = r.readLine()) != null && !line.isEmpty(); ) {
-                if (++headerCount > 32 || line.length() > 4096) {
+            while (true) {
+                String line = readHeaderLine(in, 4096);
+                if (line == null) {
+                    sendHtml(s.getOutputStream(), "431 Request Header Fields Too Large", "<h1>431</h1>");
+                    return;
+                }
+                if (line.isEmpty()) break;
+                if (++headerCount > 32) {
                     sendHtml(s.getOutputStream(), "431 Request Header Fields Too Large", "<h1>431</h1>");
                     return;
                 }
@@ -213,14 +340,14 @@ final class PairingServer implements java.io.Closeable {
             if (q >= 0) { path = target.substring(0, q); query = target.substring(q + 1); }
             Map<String, String> params = parseQuery(query);
             if ("POST".equalsIgnoreCase(method) && contentLen > 0 && contentLen <= 4096) {
-                char[] body = new char[contentLen];
+                byte[] body = new byte[contentLen];
                 int off = 0;
                 while (off < contentLen) {
-                    int n = r.read(body, off, contentLen - off);
+                    int n = in.read(body, off, contentLen - off);
                     if (n < 0) break;
                     off += n;
                 }
-                params.putAll(parseQuery(new String(body, 0, off)));
+                params.putAll(parseQuery(new String(body, 0, off, StandardCharsets.UTF_8)));
             }
             if (!sameToken(token, params.get("t"))) {
                 sendHtml(s.getOutputStream(), "403 Forbidden", "<h1>403 — Invalid Pairing Link</h1><p>Please re-scan the QR code on your TV.</p>");
@@ -233,16 +360,33 @@ final class PairingServer implements java.io.Closeable {
                 }
                 String code = params.get("code");
                 int port = 0;
-                try {
-                    String ps = params.get("port");
-                    if (ps != null && !ps.trim().isEmpty()) port = Integer.parseInt(ps.trim());
-                } catch (NumberFormatException ignored) {}
-                if (callback != null) callback.onStatusText("Pairing with code…");
-                String err = attemptPair(code, port);
+                String psRaw = params.get("port");
+                if (psRaw != null && !psRaw.trim().isEmpty()) {
+                    String psNorm = normalizeDigits(psRaw).trim();
+                    try {
+                        port = Integer.parseInt(psNorm);
+                    } catch (NumberFormatException e) {
+                        port = -1;
+                    }
+                    if (port < 1 || port > 65535) {
+                        String err = "Invalid port number (must be 1–65535).";
+                        Callback cb = callback;
+                        if (cb != null) cb.onStatusText(err);
+                        sendHtml(s.getOutputStream(), "200 OK", renderFormHtml(err));
+                        return;
+                    }
+                }
+                Callback cb = callback;
+                if (cb != null) cb.onStatusText("Pairing with code…");
+                String err = doPair(code, port);
                 if (err == null) {
+                    // Flush HTTP 200 HTML response to phone BEFORE notifying callback (which stops the server).
                     sendHtml(s.getOutputStream(), "200 OK", renderSuccessHtml());
+                    Callback doneCb = callback;
+                    if (doneCb != null) doneCb.onPairingSuccess();
                 } else {
-                    if (callback != null) callback.onStatusText(err);
+                    Callback errCb = callback;
+                    if (errCb != null) errCb.onStatusText(err);
                     sendHtml(s.getOutputStream(), "200 OK", renderFormHtml(err));
                 }
                 return;
@@ -258,28 +402,29 @@ final class PairingServer implements java.io.Closeable {
                 : "<div class='note'>افتح على التلفزيون: خيارات المطوّرين ← تصحيح الأخطاء اللاسلكي ← <b>إقران الجهاز برمز الإقران</b> وأبقِ النافذة مفتوحة.<br>Keep TV open on <b>Wireless Debugging → Pair device with pairing code</b>.</div>";
         String errBox = error == null ? "" : "<div class='err'>" + escHtml(error) + "</div>";
         return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-                + "<title>Voice Only — TV Pairing</title><style>"
-                + "body{margin:0;padding:20px;background:#0b0c10;color:#f5f5f7;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;}"
-                + ".card{max-width:440px;margin:0 auto;background:#1c1c1e;border:1px solid #333;border-radius:18px;padding:24px;}"
-                + "h1{margin:0 0 6px;font-size:22px;} .sub{color:#98989d;font-size:14px;margin-bottom:16px;}"
-                + ".ok{background:#123822;border:1px solid #34c759;color:#b8f5c8;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;}"
-                + ".note{background:#182436;border:1px solid #0a84ff;color:#cfe4ff;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;line-height:1.5;}"
-                + ".err{background:#3a1616;border:1px solid #ff453a;color:#ffd0cd;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;}"
-                + "label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px;}"
+                + "<title>Music Filter — TV Pairing</title><style>"
+                + "body{margin:0;padding:20px;background:#110c08;color:#faf0dc;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;}"
+                + ".card{max-width:440px;margin:0 auto;background:#1b140e;border:1px solid rgba(214,190,148,0.22);border-radius:18px;padding:24px;}"
+                + "h1{margin:0 0 6px;font-size:23px;font-family:Georgia,serif;color:#faf0dc;} .sub{color:#bca88a;font-size:13px;margin-bottom:16px;}"
+                + ".ok{background:rgba(227,179,82,0.14);border:1px solid rgba(227,179,82,0.45);color:#f4d284;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;}"
+                + ".note{background:rgba(181,123,74,0.14);border:1px solid rgba(181,123,74,0.4);color:#ecd9b5;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;line-height:1.5;}"
+                + ".err{background:rgba(200,100,82,0.16);border:1px solid #c86452;color:#ffd5cd;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;}"
+                + "label{display:block;font-size:13px;font-weight:600;color:#d6be94;margin:12px 0 6px;}"
                 + "input{width:100%;box-sizing:border-box;padding:14px;font-size:24px;letter-spacing:4px;text-align:center;"
-                + "border-radius:12px;border:1px solid #444;background:#0f1014;color:#fff;}"
+                + "border-radius:12px;border:1px solid rgba(214,190,148,0.28);background:#0c0805;color:#faf0dc;}"
+                + "input:focus{outline:2px solid #e3b352;border-color:#e3b352;}"
                 + "input.port{font-size:18px;letter-spacing:1px;}"
-                + "button{width:100%;margin-top:18px;padding:15px;font-size:17px;font-weight:700;border:0;border-radius:12px;"
-                + "background:#34c759;color:#08140c;cursor:pointer;}"
+                + "button{width:100%;margin-top:18px;padding:15px;font-size:16px;font-weight:700;border:0;border-radius:12px;"
+                + "background:#e3b352;color:#160e07;cursor:pointer;}"
                 + "</style></head><body><div class='card'>"
-                + "<h1>فلتر الموسيقى · Voice Only</h1>"
+                + "<h1>فلتر الموسيقى · Music Filter</h1>"
                 + "<div class='sub'>الاقتران اللاسلكي بالتلفزيون · TV Wireless Debugging Pairing</div>"
                 + portHint + errBox
                 + "<form method='POST' action='/pair?t=" + token + "'>"
                 + "<label>رمز الإقران (6 أرقام) · 6-Digit Pairing Code</label>"
-                + "<input name='code' inputmode='numeric' pattern='[0-9]{6}' maxlength='6' placeholder='123456' required autofocus>"
+                + "<input name='code' inputmode='numeric' maxlength='12' placeholder='123456' required autofocus>"
                 + "<label>المنفذ (اختياري) · Port (optional" + (port > 0 ? ", auto: " + port : "") + ")</label>"
-                + "<input class='port' name='port' inputmode='numeric' maxlength='5' placeholder='" + (port > 0 ? String.valueOf(port) : "e.g. 37123") + "'>"
+                + "<input class='port' name='port' inputmode='numeric' maxlength='8' placeholder='" + (port > 0 ? String.valueOf(port) : "e.g. 37123") + "'>"
                 + "<button type='submit'>إقران التلفزيون الآن · Pair TV Now</button>"
                 + "</form></div></body></html>";
     }
@@ -287,13 +432,13 @@ final class PairingServer implements java.io.Closeable {
     private static String renderSuccessHtml() {
         return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<title>Paired!</title><style>"
-                + "body{margin:0;padding:24px;background:#0b0c10;color:#f5f5f7;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;}"
-                + ".card{max-width:420px;margin:40px auto;background:#1c1c1e;border:1px solid #34c759;border-radius:18px;padding:28px;}"
-                + "h1{color:#34c759;font-size:26px;margin:0 0 10px;} p{color:#d1d1d6;line-height:1.6;}"
+                + "body{margin:0;padding:24px;background:#110c08;color:#faf0dc;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;}"
+                + ".card{max-width:420px;margin:40px auto;background:#1b140e;border:1px solid #e3b352;border-radius:18px;padding:28px;}"
+                + "h1{color:#e3b352;font-family:Georgia,serif;font-size:26px;margin:0 0 10px;} p{color:#bca88a;line-height:1.6;}"
                 + "</style></head><body><div class='card'>"
                 + "<h1>✓ تم الاقتران بنجاح! · Paired!</h1>"
-                + "<p>تم ربط فلتر الموسيقى بتلفزيونك بنجاح. يمكنك إغلاق هذه الصفحة والعودة لتطبيق <b>Voice Only</b> على التلفزيون.</p>"
-                + "<p>Voice Only is now paired with your TV. You can close this page and return to the app on your TV.</p>"
+                + "<p>تم ربط فلتر الموسيقى بتلفزيونك بنجاح. يمكنك إغلاق هذه الصفحة والعودة لتطبيق <b>فلتر الموسيقى</b> على التلفزيون.</p>"
+                + "<p>Music Filter is now paired with your TV. You can close this page and return to the app on your TV.</p>"
                 + "</div></body></html>";
     }
 
@@ -324,6 +469,18 @@ final class PairingServer implements java.io.Closeable {
         return m;
     }
 
+    static String normalizeDigits(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '\u0660' && c <= '\u0669') sb.append((char) ('0' + (c - '\u0660')));
+            else if (c >= '\u06F0' && c <= '\u06F9') sb.append((char) ('0' + (c - '\u06F0')));
+            else sb.append(c);
+        }
+        return sb.toString();
+    }
+
     private static String escHtml(String s) {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
                 .replace("\"", "&quot;").replace("'", "&#39;");
@@ -343,14 +500,60 @@ final class PairingServer implements java.io.Closeable {
         return sb.toString();
     }
 
-    /** Returns the TV's primary active non-loopback IPv4 LAN address (wlan0/eth0), or null if offline. */
+    private static boolean isTunnelInterface(String name) {
+        if (name == null) return false;
+        String n = name.toLowerCase(Locale.US);
+        return n.startsWith("tun") || n.startsWith("tap") || n.startsWith("wg")
+                || n.startsWith("p2p") || n.startsWith("ppp") || n.startsWith("rmnet") || n.startsWith("lo");
+    }
+
+    private static String pickIpv4FromLinkProperties(LinkProperties lp) {
+        if (lp == null || isTunnelInterface(lp.getInterfaceName())) return null;
+        String fallback = null;
+        for (LinkAddress la : lp.getLinkAddresses()) {
+            InetAddress a = la.getAddress();
+            if (!(a instanceof Inet4Address) || a.isLoopbackAddress() || a.isLinkLocalAddress()) continue;
+            String ip = a.getHostAddress();
+            if (a.isSiteLocalAddress()) return ip;
+            if (fallback == null) fallback = ip;
+        }
+        return fallback;
+    }
+
+    /** Returns the TV's primary active non-VPN IPv4 LAN address (wlan0/eth0), or null if offline. */
+    static String findLanIpv4(Context ctx) {
+        if (ctx != null) {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm != null) {
+                    Network active = cm.getActiveNetwork();
+                    if (active != null) {
+                        NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+                        if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                            String ip = pickIpv4FromLinkProperties(cm.getLinkProperties(active));
+                            if (ip != null) return ip;
+                        }
+                    }
+                    for (Network net : cm.getAllNetworks()) {
+                        NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                        if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue;
+                        String ip = pickIpv4FromLinkProperties(cm.getLinkProperties(net));
+                        if (ip != null) return ip;
+                    }
+                }
+            } catch (Throwable ignored) { }
+        }
+        return findLanIpv4();
+    }
+
+    /** Returns the TV's primary active non-loopback, non-VPN IPv4 LAN address, or null if offline. */
     static String findLanIpv4() {
         String fallback = null;
         try {
             Enumeration<NetworkInterface> nics = NetworkInterface.getNetworkInterfaces();
             while (nics != null && nics.hasMoreElements()) {
                 NetworkInterface nic = nics.nextElement();
-                if (!nic.isUp() || nic.isLoopback() || nic.isVirtual()) continue;
+                if (!nic.isUp() || nic.isLoopback() || nic.isVirtual() || isTunnelInterface(nic.getName())) continue;
                 Enumeration<InetAddress> addrs = nic.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress a = addrs.nextElement();
@@ -370,6 +573,15 @@ final class PairingServer implements java.io.Closeable {
             try { nsd.stopServiceDiscovery(nsdListener); } catch (Throwable ignored) { }
             nsdListener = null;
         }
+        if (Build.VERSION.SDK_INT >= 34 && nsd != null) {
+            synchronized (api34Callbacks) {
+                for (NsdManager.ServiceInfoCallback cb : api34Callbacks) {
+                    try { nsd.unregisterServiceInfoCallback(cb); } catch (Throwable ignored) { }
+                }
+                api34Callbacks.clear();
+            }
+        }
+        if (nsdExec != null) nsdExec.shutdownNow();
         try { server.close(); } catch (Throwable ignored) { }
         pool.shutdownNow();
     }

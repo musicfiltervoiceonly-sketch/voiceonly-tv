@@ -3,7 +3,7 @@ package org.voiceonly.tv;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Typeface;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -18,39 +18,45 @@ import java.io.File;
 import java.util.Locale;
 
 /**
- * Hardware Check, Manual SHA-256 Updates, Low-RAM Guard, Licenses & Safe Uninstall screen for Voice Only.
- * Focused strictly on audio filter reliability, transparency, zero background pings, and clean removal.
+ * Hardware Check, Manual SHA-256 Updates, Low-RAM Guard, Licenses & Safe Uninstall screen
+ * (Espresso & Forged Gold 3-plane layout).
  */
 public class AdvancedActivity extends Activity {
+    private static final String PREF_VOICEONLY = "voiceonly";
+    private static final String KEY_VERIFIED_VC = "verified_apk_vc";
+    private static final String KEY_VERIFIED_SHA = "verified_apk_sha";
+
     private TvOsUi.MetricCard memoryCard;
     private TvOsUi.SettingRow selfCheckRow;
     private TvOsUi.SettingRow updateRow;
     private TvOsUi.SettingRow lowRamRow;
     private TvOsUi.SettingRow creditsRow;
     private TvOsUi.SettingRow uninstallRow;
+    private AlertDialog activeDialog;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean firstRender = true;
     private boolean uninstalling;
     private boolean updating;
     private Updater.Release readyRelease;
     private final Runnable refresh = new Runnable() {
-        @Override public void run() { show(false); ui.postDelayed(this, 1000); }
+        @Override public void run() {
+            if (isFinishing() || isDestroyed()) return;
+            show(false);
+            ui.postDelayed(this, 1000);
+        }
     };
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         int dir = TvOsUi.layoutDir(this);
 
-        FrameLayout outer = new FrameLayout(this);
-        outer.setBackground(TvOsUi.obsidianBg());
-        outer.setLayoutDirection(dir);
-
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
 
         FrameLayout wrap = new FrameLayout(this);
-        int padH = TvOsUi.dp(this, 44), padV = TvOsUi.dp(this, 18);
+        int colW = TvOsUi.contentWidthPx(this, 780, 24);
+        int padH = TvOsUi.dp(this, 24), padV = TvOsUi.dp(this, 16);
         wrap.setPadding(padH, padV, padH, padV);
 
         LinearLayout col = new LinearLayout(this);
@@ -59,38 +65,36 @@ public class AdvancedActivity extends Activity {
         col.setClipChildren(false);
         col.setClipToPadding(false);
         wrap.addView(col, new FrameLayout.LayoutParams(
-                TvOsUi.dp(this, 760), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+                colW, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
-        // ---- Header ----
-        TextView title = new TextView(this);
-        title.setText(Lang.t(this, "الإعدادات، التراخيص والحذف الآمن", "Settings, Licenses & Safe Uninstall"));
-        title.setTextSize(23);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        title.setTextColor(TvOsUi.TEXT_PRIMARY);
-        title.setTextDirection(TvOsUi.textDir(this));
-        col.addView(title);
+        // ---- Plane 2: Editorial Header ----
+        col.addView(TvOsUi.eyebrow(this,
+                Lang.t(this, "الفحص · التحديثات · الخصوصية · الحذف الآمن", "Diagnostics · Updates · Privacy"),
+                true));
+        col.addView(TvOsUi.editorialTitle(this,
+                Lang.t(this, "الإعدادات، التراخيص والحذف الآمن", "Settings, Licenses & Safe Uninstall"), 25));
 
         TextView about = new TextView(this);
         about.setText(Lang.t(this,
-                "خيارات استقرار الفلتر على التلفزيونات ذات الذاكرة المحدودة، التراخيص المفتوحة، والحذف النظيف",
-                "Low-RAM stability option for 1.5–2 GB TVs, open-source licenses, privacy info, and clean uninstall"));
-        about.setTextSize(13);
+                "فحص توافق التلفزيون، التحديثات اليدوية، خيار استقرار الذاكرة المحدودة، التراخيص المفتوحة، والحذف النظيف",
+                "Silent hardware check, manual SHA-256 updates, low-RAM stability, open-source licenses & clean uninstall"));
+        about.setTextSize(12.5f);
         about.setTextColor(TvOsUi.TEXT_SECONDARY);
         about.setTextDirection(TvOsUi.textDir(this));
-        LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(-1, -2);
-        aLp.bottomMargin = TvOsUi.dp(this, 12);
-        col.addView(about, aLp);
+        col.addView(about);
 
-        // ---- RAM Card ----
+        col.addView(TvOsUi.hairlineRule(this, 8));
+
+        // ---- Plane 3: Live RAM Card & Action Dock ----
         memoryCard = new TvOsUi.MetricCard(this, Lang.t(this, "ذاكرة التلفزيون الحرة (RAM)", "Available TV Memory (RAM)"));
         LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(-1, -2);
         mLp.bottomMargin = TvOsUi.dp(this, 10);
         col.addView(memoryCard, mLp);
 
-        int gap = TvOsUi.dp(this, 8);
+        int gap = TvOsUi.dp(this, 7);
 
         selfCheckRow = new TvOsUi.SettingRow(this,
-                Lang.t(this, "فحص التلفزيون وتجربة الفلتر (5 ثوانٍ)", "TV Hardware Self-Check & 5 s Sound Test"),
+                Lang.t(this, "فحص توافق وسرعة التلفزيون", "TV Hardware Self-Check"),
                 "", false, false);
         selfCheckRow.setOnClickListener(v -> startActivity(new Intent(this, SelfCheckActivity.class)));
         col.addView(selfCheckRow, rowLp(gap));
@@ -108,7 +112,10 @@ public class AdvancedActivity extends Activity {
                 "", true, false);
         lowRamRow.setOnClickListener(v -> {
             Keeper.setLowRamGuardEnabled(this, !Keeper.isLowRamGuardEnabled(this));
-            Keeper.ensure(this, false, () -> ui.post(() -> show(false)));
+            Keeper.ensure(this, false, () -> ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                show(false);
+            }));
             show(true);
         });
         col.addView(lowRamRow, rowLp(gap));
@@ -130,24 +137,76 @@ public class AdvancedActivity extends Activity {
         col.addView(uninstallRow, rowLp(0));
 
         scroll.addView(wrap);
-        outer.addView(scroll);
-        setContentView(outer);
+        setContentView(TvOsUi.stageRoot(this, Lang.t(this, "النظام", "SYSTEM"), scroll));
 
         show(false);
         selfCheckRow.requestFocus();
     }
 
+    private void dismissActiveDialog() {
+        if (activeDialog != null) {
+            try { activeDialog.dismiss(); } catch (Throwable ignored) { }
+            activeDialog = null;
+        }
+    }
+
+    private void clearVerifiedApkMeta() {
+        getApplicationContext().getSharedPreferences(PREF_VOICEONLY, MODE_PRIVATE).edit()
+                .remove(KEY_VERIFIED_VC)
+                .remove(KEY_VERIFIED_SHA)
+                .apply();
+    }
+
     private void onUpdateClicked() {
         if (updating) return;
-        if (readyRelease != null && UpdateFileProvider.apkFile(this).isFile()) {
-            launchInstaller();
+        File cachedApk = UpdateFileProvider.apkFile(this);
+        if (readyRelease != null && cachedApk.isFile()) {
+            launchInstaller(cachedApk);
             return;
         }
+        SharedPreferences sp = getSharedPreferences(PREF_VOICEONLY, MODE_PRIVATE);
+        long savedVc = sp.getLong(KEY_VERIFIED_VC, 0L);
+        String savedSha = sp.getString(KEY_VERIFIED_SHA, "");
+        long curVc = Updater.currentVersionCode(this);
+        if (cachedApk.isFile() && savedVc > curVc && savedSha != null && savedSha.length() == 64) {
+            updating = true;
+            updateRow.setSubtitleText(Lang.t(this,
+                    "جاري التحقق من التحديث المحفوظ…",
+                    "Verifying downloaded update…"));
+            new Thread(() -> {
+                boolean ok = false;
+                try {
+                    ok = Updater.verifySha256(cachedApk, savedSha);
+                } catch (Throwable ignored) { }
+                final boolean verified = ok;
+                ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    updating = false;
+                    if (verified) {
+                        launchInstaller(cachedApk);
+                    } else {
+                        cachedApk.delete();
+                        clearVerifiedApkMeta();
+                        startUpdateCheck();
+                    }
+                });
+            }, "updater-reverify").start();
+            return;
+        }
+        if (savedVc > 0 && savedVc <= curVc) {
+            cachedApk.delete();
+            clearVerifiedApkMeta();
+        }
+        startUpdateCheck();
+    }
+
+    private void startUpdateCheck() {
         updating = true;
         updateRow.setSubtitleText(Lang.t(this, "جاري التحقق من وجود إصدار جديد…", "Checking for updates…"));
         Updater.check(this, new Updater.CheckCallback() {
             @Override public void onUpToDate(String currentName) {
                 ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     updating = false;
                     updateRow.setSubtitleText(Lang.t(AdvancedActivity.this,
                             "✓ لديك أحدث إصدار بالفعل (v" + currentName + ")",
@@ -157,6 +216,7 @@ public class AdvancedActivity extends Activity {
 
             @Override public void onUpdateAvailable(Updater.Release rel) {
                 ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     updating = false;
                     updateRow.setSubtitleText(Lang.t(AdvancedActivity.this,
                             "يتوفر إصدار جديد v" + rel.versionName + " — اضغط للتنزيل والتثبيت",
@@ -167,6 +227,7 @@ public class AdvancedActivity extends Activity {
 
             @Override public void onError(String message) {
                 ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     updating = false;
                     updateRow.setSubtitleText(message);
                 });
@@ -175,8 +236,10 @@ public class AdvancedActivity extends Activity {
     }
 
     private void showUpdateDialog(Updater.Release rel) {
+        if (isFinishing() || isDestroyed()) return;
+        dismissActiveDialog();
         String notes = Lang.isArabic(this) ? rel.notesAr : rel.notesEn;
-        new AlertDialog.Builder(this)
+        activeDialog = TvOsUi.dialogBuilder(this)
                 .setTitle(Lang.t(this, "تحديث متاح — الإصدار v" + rel.versionName, "Update Available — v" + rel.versionName))
                 .setMessage((notes != null && !notes.isEmpty() ? notes + "\n\n" : "")
                         + Lang.t(this,
@@ -185,15 +248,18 @@ public class AdvancedActivity extends Activity {
                 .setPositiveButton(Lang.t(this, "تنزيل وتثبيت", "Download & Install"), (d, w) -> startDownload(rel))
                 .setNegativeButton(Lang.t(this, "لاحقًا", "Later"), null)
                 .show();
+        TvOsUi.applyDialogDirection(activeDialog, this);
     }
 
     private void startDownload(Updater.Release rel) {
         updating = true;
         readyRelease = null;
+        clearVerifiedApkMeta();
         updateRow.setSubtitleText(Lang.t(this, "جاري التنزيل (0%)…", "Downloading update (0%)…"));
         Updater.downloadAndVerify(this, rel, new Updater.DownloadCallback() {
             @Override public void onProgress(int percent, long got, long total) {
                 ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     if (percent >= 0) {
                         updateRow.setSubtitleText(Lang.t(AdvancedActivity.this,
                                 "جاري التنزيل والتحقق (" + percent + "%)…",
@@ -207,15 +273,21 @@ public class AdvancedActivity extends Activity {
             }
 
             @Override public void onVerified(File apkFile) {
+                getApplicationContext().getSharedPreferences(PREF_VOICEONLY, MODE_PRIVATE).edit()
+                        .putLong(KEY_VERIFIED_VC, rel.versionCode)
+                        .putString(KEY_VERIFIED_SHA, rel.sha256)
+                        .commit();
                 ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     updating = false;
                     readyRelease = rel;
-                    launchInstaller();
+                    launchInstaller(apkFile);
                 });
             }
 
             @Override public void onError(String message) {
                 ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     updating = false;
                     readyRelease = null;
                     updateRow.setSubtitleText(message);
@@ -224,21 +296,39 @@ public class AdvancedActivity extends Activity {
         });
     }
 
-    private void launchInstaller() {
-        if (Updater.installVerifiedApk(this)) {
-            updateRow.setSubtitleText(Lang.t(this,
-                    "✓ تم التحقق من SHA-256 — اختر «تحديث / Update» في نافذة أندرويد",
-                    "✓ SHA-256 verified — choose Update in Android's installer dialog"));
-        } else {
-            updateRow.setSubtitleText(Lang.t(this,
-                    "فعّل «السماح من هذا المصدر» لتطبيق فلتر الموسيقى ثم ارجع واضغط هنا للتثبيت",
-                    "Enable \"Allow from this source\" for Voice Only, press Back, then click here to install"));
+    private void launchInstaller(File apkFile) {
+        Updater.InstallResult res = Updater.installVerifiedApkResult(this, apkFile);
+        switch (res) {
+            case LAUNCHED:
+                updateRow.setSubtitleText(Lang.t(this,
+                        "✓ تم التحقق من SHA-256 — اختر «تحديث / Update» في نافذة أندرويد",
+                        "✓ SHA-256 verified — choose Update in Android's installer dialog"));
+                break;
+            case NEEDS_PERMISSION:
+                updateRow.setSubtitleText(Lang.t(this,
+                        "فعّل «السماح من هذا المصدر» لتطبيق فلتر الموسيقى ثم ارجع واضغط هنا للتثبيت",
+                        "Enable \"Allow from this source\" for Voice Only, press Back, then click here to install"));
+                break;
+            case NO_HANDLER:
+                updateRow.setSubtitleText(Lang.t(this,
+                        "هذا التلفزيون لا يدعم تثبيت APK من داخل التطبيق — ثبّت التحديث عبر USB أو الكمبيوتر",
+                        "This TV cannot launch an APK installer — please install the update via USB or ADB"));
+                break;
+            case NO_FILE:
+            default:
+                readyRelease = null;
+                clearVerifiedApkMeta();
+                updateRow.setSubtitleText(Lang.t(this,
+                        "ملف التحديث غير موجود — اضغط OK مرة أخرى لإعادة التحقق والتنزيل",
+                        "Update file is no longer cached — press OK again to check and download"));
+                break;
         }
     }
 
     private void confirmCleanUninstall() {
-        if (uninstalling) return;
-        new AlertDialog.Builder(this)
+        if (uninstalling || isFinishing() || isDestroyed()) return;
+        dismissActiveDialog();
+        activeDialog = TvOsUi.dialogBuilder(this)
                 .setTitle(Lang.t(this, "حذف التطبيق بأمان؟", "Uninstall Safely?"))
                 .setMessage(Lang.t(this,
                         "سيتم قبل الحذف:\n"
@@ -252,6 +342,7 @@ public class AdvancedActivity extends Activity {
                 .setPositiveButton(Lang.t(this, "نعم، إيقاف وحذف", "Clean Up & Uninstall"), (d, w) -> runCleanUninstall())
                 .setNegativeButton(Lang.t(this, "إلغاء", "Cancel"), null)
                 .show();
+        TvOsUi.applyDialogDirection(activeDialog, this);
     }
 
     private void runCleanUninstall() {
@@ -261,6 +352,7 @@ public class AdvancedActivity extends Activity {
                 "جاري إيقاف الفلتر وتنظيف الملفات المؤقتة…",
                 "Stopping filter and cleaning temporary files…"));
         Keeper.prepareCleanUninstall(this, () -> ui.post(() -> {
+            if (isFinishing() || isDestroyed()) return;
             uninstalling = false;
             try {
                 Intent del = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName()));
@@ -280,7 +372,7 @@ public class AdvancedActivity extends Activity {
 
         long[] m = MainActivity.memory();
         long tot = Keeper.totalRamMb();
-        int memColor = m[0] >= 250 ? TvOsUi.APPLE_GREEN : m[0] >= 120 ? TvOsUi.APPLE_AMBER : TvOsUi.APPLE_RED;
+        int memColor = m[0] >= 250 ? TvOsUi.STATE_ACTIVE : m[0] >= 120 ? TvOsUi.STATE_WARN : TvOsUi.STATE_DANGER;
         String totStr = tot > 0 ? " / " + tot + " MB" : "";
         memoryCard.setData(memColor,
                 Lang.t(this, m[0] + " MB متاحة" + totStr, m[0] + " MB usable" + totStr),
@@ -290,17 +382,17 @@ public class AdvancedActivity extends Activity {
         SelfCheck.Result sc = SelfCheck.loadCached(this);
         if (!sc.completed) {
             selfCheckRow.setSubtitleText(Lang.t(this,
-                    "تحقق من API ≥ 29 و DynamicsProcessing وسرعة المعالج (5 ثوانٍ) وجرّب المقطع الصوتي",
-                    "Check API >= 29, DynamicsProcessing HAL, 5 s CPU benchmark & play built-in audio demo"));
+                    "تحقق صامت من API ≥ 29 و DynamicsProcessing وسرعة المعالج (5 ثوانٍ)",
+                    "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark"));
         } else if (SelfCheck.MODE_K1.equals(sc.mode)) {
             selfCheckRow.setSubtitleText(String.format(Locale.US,
-                    Lang.t(this, "✓ متوافق — وضع منخفض التأخير K=1 (%.1f ms) · اضغط لتجربة المقطع (5 ثوانٍ)",
-                            "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for 5 s audio demo"),
+                    Lang.t(this, "✓ متوافق — وضع منخفض التأخير K=1 (%.1f ms) · اضغط لعرض التقرير الكامل",
+                            "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report"),
                     sc.k1P95Ms));
         } else if (SelfCheck.MODE_K4.equals(sc.mode)) {
             selfCheckRow.setSubtitleText(String.format(Locale.US,
-                    Lang.t(this, "✓ متوافق — الوضع الخفيف K=4 (%.1f ms/خطوة) · اضغط لتجربة المقطع (5 ثوانٍ)",
-                            "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for 5 s audio demo"),
+                    Lang.t(this, "✓ متوافق — الوضع الخفيف K=4 (%.1f ms/خطوة) · اضغط لعرض التقرير الكامل",
+                            "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report"),
                     sc.k4P95Ms));
         } else {
             selfCheckRow.setSubtitleText(Lang.t(this,
@@ -339,5 +431,11 @@ public class AdvancedActivity extends Activity {
     @Override protected void onPause() {
         ui.removeCallbacks(refresh);
         super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        dismissActiveDialog();
+        ui.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 }

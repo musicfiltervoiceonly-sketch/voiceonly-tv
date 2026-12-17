@@ -5,8 +5,13 @@
 # "./build.sh newkey" makes that key once. Never commit or print it.
 set -euo pipefail
 cd "$(dirname "$0")"
-SDK="$HOME/Android/Sdk"; BT="$SDK/build-tools/36.0.0"; JAR="$SDK/platforms/android-37.0/android.jar"
-export JAVA_HOME="$HOME/Android/jdk-21"; export PATH="$JAVA_HOME/bin:$PATH"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
+BT="$SDK/build-tools/36.0.0"
+JAR="$SDK/platforms/android-37.0/android.jar"
+if [ -z "${JAVA_HOME:-}" ] && [ -d "$HOME/Android/jdk-21" ]; then
+    export JAVA_HOME="$HOME/Android/jdk-21"
+fi
+[ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
 PROPS="${VOICEONLY_SIGNING:-$HOME/.config/voiceonly/signing.properties}"
 prop() { grep "^$1=" "$PROPS" | cut -d= -f2-; }
 
@@ -25,7 +30,11 @@ fi
 
 # Public-release safety guard: fail immediately if personal info or policy-risky strings slip into share/ or public docs.
 FORBIDDEN='192\.168\.|com\.android\.vending|SYSTEM_ALERT_WINDOW|location_mode|ble_scan_always_enabled|wm_set_resumed_activity'
-if grep -rnI -iE "$FORBIDDEN" src assets AndroidManifest.xml res README.md ../docs/usb-manual ../DATA.md; then
+GUARD_PATHS=(src assets AndroidManifest.xml res README.md)
+for p in PUBLIC_README.md ../PRIVACY.md ../SECURITY.md ../THIRD_PARTY_NOTICES.md ../DATA.md ../docs/usb-manual ../docs/tv-compatibility-matrix.md ../website; do
+    [ -e "$p" ] && GUARD_PATHS+=("$p")
+done
+if grep -rnI -iE "$FORBIDDEN" "${GUARD_PATHS[@]}"; then
     echo "ERROR: forbidden personal/policy string found in share/ or public docs — aborting build." >&2
     exit 1
 fi
@@ -33,15 +42,17 @@ fi
 rm -rf build && mkdir -p build/classes build/dex build/res
 "$BT/aapt2" compile --dir res -o build/res/res.zip
 "$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest AndroidManifest.xml -A assets build/res/res.zip
-javac -source 8 -target 8 -nowarn -Xlint:-options -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -cp ../ort/aar/classes.jar -d build/classes $(find src -name '*.java')
-"$BT/d8" --min-api 29 --lib "$JAR" --output build/dex $(find build/classes -name '*.class') ../ort/aar/classes.jar
+mapfile -d '' JAVA_SRCS < <(find src -name '*.java' -print0)
+javac -source 8 -target 8 -nowarn -Xlint:-options -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -cp ../ort/aar/classes.jar -d build/classes "${JAVA_SRCS[@]}"
+mapfile -d '' CLASS_FILES < <(find build/classes -name '*.class' -print0)
+"$BT/d8" --min-api 29 --lib "$JAR" --output build/dex "${CLASS_FILES[@]}" ../ort/aar/classes.jar
 (cd build/dex && zip -q ../unsigned.apk classes.dex)
 for abi in armeabi-v7a arm64-v8a x86_64; do
     [ -d ../ort/aar/jni/$abi ] || continue
     mkdir -p build/lib/lib/$abi && cp ../ort/aar/jni/$abi/*.so build/lib/lib/$abi/
 done
 (cd build/lib && zip -q -r ../unsigned.apk lib)
-"$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
+"$BT/zipalign" -P 16 -f 4 build/unsigned.apk build/aligned.apk
 "$BT/apksigner" sign --ks "$(prop storeFile)" --ks-key-alias "$(prop keyAlias)" \
     --ks-pass "pass:$(prop storePassword)" --key-pass "pass:$(prop keyPassword)" \
     --out voiceonly.apk build/aligned.apk

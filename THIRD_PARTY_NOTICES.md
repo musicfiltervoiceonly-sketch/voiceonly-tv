@@ -100,7 +100,7 @@ SOFTWARE.
 ### 1.3 FluidR3_GM SoundFont (`fluid-soundfont-gm` 3.1-5.3)
 
 - **License:** MIT License
-- **Usage:** Used offline to synthesize instrumental audio for training (`clean_v5_75k`), the bundled 5-second on-TV demo (`share/assets/test_clip.pcm`), and the 15-second website Before/After demo (`website/audio/demo-{before,after}.mp3`).
+- **Usage:** Used offline during model training (`clean_v5_75k`) to synthesize instrumental training audio (no audio clips are bundled in the app or website).
 
 ```text
 MIT License
@@ -128,14 +128,14 @@ SOFTWARE.
 
 ---
 
-## 2. Training & Demo Audio Datasets (CC BY 4.0, CC0 1.0, Apache 2.0)
+## 2. Training Audio Datasets (CC BY 4.0, CC0 1.0, Apache 2.0)
 
 All training datasets were resampled to 16 kHz mono, silence-trimmed, normalized, and synthetically mixed/augmented to train the `clean_v5_75k` weights from scratch (no raw audio recordings from CC BY / Apache datasets are redistributed in the APK).
 
 | Dataset | Creators / Attribution | License & URI | Source |
 |---|---|---|---|
 | **LibriSpeech (SLR12)** | Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur | CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ | https://www.openslr.org/12 |
-| **Mozilla Common Voice 17.0 (Arabic)** | Mozilla Foundation & contributors (also used in `test_clip.pcm` and `website/audio/`) | CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/ | https://commonvoice.mozilla.org |
+| **Mozilla Common Voice 17.0 (Arabic)** | Mozilla Foundation & contributors | CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/ | https://commonvoice.mozilla.org |
 | **Google FLEURS (Arabic)** | Alexis Conneau et al., Google Research | CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ | https://huggingface.co/datasets/google/fleurs |
 | **MBZUAI ClArTTS** | Ajinkya Kulkarni et al., MBZUAI | CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ | https://huggingface.co/datasets/MBZUAI/ClArTTS |
 | **VocalSet 1.1 / 1.2** | Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo | CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ | https://zenodo.org/records/1442513 |

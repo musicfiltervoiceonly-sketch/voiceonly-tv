@@ -75,7 +75,7 @@ final class AdbTlsClient {
 
     // ------------------------------------------------------------------ Self-signed X.509v3 cert (pure Java DER)
 
-    static X509Certificate loadOrMakeCert(File dir, KeyPair pair) throws IOException, GeneralSecurityException {
+    static synchronized X509Certificate loadOrMakeCert(File dir, KeyPair pair) throws IOException, GeneralSecurityException {
         File f = new File(dir, "adb_tls.cer");
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         if (f.isFile()) {
@@ -89,8 +89,17 @@ final class AdbTlsClient {
         byte[] der = buildSelfSignedX509Der(pair);
         X509Certificate cert = (X509Certificate) cf.generateCertificate(new ByteArrayInputStream(der));
         dir.mkdirs();
-        try (FileOutputStream out = new FileOutputStream(f)) {
+        File tmp = new File(dir, "adb_tls.cer.tmp");
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(der);
+            out.getFD().sync();
+        } catch (IOException e) {
+            tmp.delete();
+            throw e;
+        }
+        if (!tmp.renameTo(f)) {
+            tmp.delete();
+            throw new IOException("cannot finalize adb_tls.cer");
         }
         return cert;
     }
@@ -211,14 +220,21 @@ final class AdbTlsClient {
     }
 
     static SSLSocket upgradeToTls13(Socket plain, File dir, String host, int port) throws IOException, GeneralSecurityException {
-        SSLContext ctx = createSslContext(dir);
-        SSLSocket ssl = (SSLSocket) ctx.getSocketFactory().createSocket(plain, host, port, true);
-        ssl.setUseClientMode(true);
+        SSLSocket ssl = null;
         try {
-            ssl.setEnabledProtocols(new String[]{"TLSv1.3"});
-        } catch (IllegalArgumentException ignored) { /* keep provider default if TLSv1.3 label differs */ }
-        ssl.startHandshake();
-        return ssl;
+            SSLContext ctx = createSslContext(dir);
+            ssl = (SSLSocket) ctx.getSocketFactory().createSocket(plain, host, port, true);
+            ssl.setUseClientMode(true);
+            try {
+                ssl.setEnabledProtocols(new String[]{"TLSv1.3"});
+            } catch (IllegalArgumentException ignored) { /* keep provider default if TLSv1.3 label differs */ }
+            ssl.startHandshake();
+            return ssl;
+        } catch (Throwable t) {
+            if (ssl != null) try { ssl.close(); } catch (Throwable ignored) { }
+            else try { plain.close(); } catch (Throwable ignored) { }
+            throw t;
+        }
     }
 
     private static byte[] exportKeyingMaterial(SSLSocket ssl) throws IOException {
@@ -253,9 +269,14 @@ final class AdbTlsClient {
         byte[] adbPub = AdbClient.androidPublicKey((RSAPublicKey) pair.getPublic());
 
         Socket raw = new Socket();
-        raw.connect(new InetSocketAddress(host, port), 5_000);
-        raw.setTcpNoDelay(true);
-        raw.setSoTimeout(10_000);
+        try {
+            raw.connect(new InetSocketAddress(host, port), 5_000);
+            raw.setTcpNoDelay(true);
+            raw.setSoTimeout(10_000);
+        } catch (Throwable t) {
+            try { raw.close(); } catch (Throwable ignored) { }
+            throw t;
+        }
         try (SSLSocket ssl = upgradeToTls13(raw, dir, host, port)) {
             byte[] exported = exportKeyingMaterial(ssl);
             byte[] codeBytes = code.getBytes(StandardCharsets.UTF_8);
@@ -324,7 +345,13 @@ final class AdbTlsClient {
 
     // ------------------------------------------------------------------ Local-only address & NsdManager discovery
 
-    /** Returns all local IP addresses assigned to this TV (loopback + active wlan/eth interfaces). */
+    static String stripScope(String ip) {
+        if (ip == null) return null;
+        int pct = ip.indexOf('%');
+        return pct >= 0 ? ip.substring(0, pct) : ip;
+    }
+
+    /** Returns all local IP addresses assigned to this TV (loopback + active wlan/eth interfaces, scope stripped). */
     static Set<String> ownAddresses() {
         Set<String> own = new HashSet<>();
         own.add("127.0.0.1");
@@ -335,12 +362,8 @@ final class AdbTlsClient {
                 NetworkInterface nic = nics.nextElement();
                 Enumeration<InetAddress> addrs = nic.getInetAddresses();
                 while (addrs.hasMoreElements()) {
-                    String ip = addrs.nextElement().getHostAddress();
-                    if (ip != null) {
-                        int pct = ip.indexOf('%');
-                        if (pct >= 0) ip = ip.substring(0, pct);
-                        own.add(ip);
-                    }
+                    String ip = stripScope(addrs.nextElement().getHostAddress());
+                    if (ip != null) own.add(ip);
                 }
             }
         } catch (Throwable ignored) { }
@@ -350,8 +373,35 @@ final class AdbTlsClient {
     /** True strictly for loopback or one of THIS TV's own network interface addresses. */
     static boolean isLocalAddress(String host) {
         if (host == null || host.isEmpty()) return false;
-        if ("127.0.0.1".equals(host) || "::1".equals(host) || "localhost".equals(host)) return true;
-        return ownAddresses().contains(host);
+        String stripped = stripScope(host);
+        if ("127.0.0.1".equals(stripped) || "::1".equals(stripped) || "localhost".equals(stripped)) return true;
+        return ownAddresses().contains(stripped);
+    }
+
+    /** Picks a local address matching {@code own} from {@code si}, preferring IPv4 and preserving IPv6 scope IDs. */
+    static String pickLocalHost(NsdServiceInfo si, Set<String> own) {
+        if (si == null) return null;
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                java.util.List<InetAddress> addrs = si.getHostAddresses();
+                if (addrs != null && !addrs.isEmpty()) {
+                    String firstMatch = null;
+                    for (InetAddress a : addrs) {
+                        if (a == null) continue;
+                        String raw = a.getHostAddress();
+                        if (raw != null && own.contains(stripScope(raw))) {
+                            if (a instanceof java.net.Inet4Address) return raw;
+                            if (firstMatch == null) firstMatch = raw;
+                        }
+                    }
+                    if (firstMatch != null) return firstMatch;
+                }
+            } catch (Throwable ignored) { }
+        }
+        InetAddress addr = si.getHost();
+        if (addr == null) return null;
+        String raw = addr.getHostAddress();
+        return raw != null && own.contains(stripScope(raw)) ? raw : null;
     }
 
     /**
@@ -365,9 +415,50 @@ final class AdbTlsClient {
     static Endpoint discoverLocalService(Context ctx, String serviceType, long timeoutMs, final Set<Integer> skipPorts) {
         final NsdManager nsd = (NsdManager) ctx.getSystemService(Context.NSD_SERVICE);
         if (nsd == null) return null;
-        final Set<String> own = ownAddresses();
         final AtomicReference<Endpoint> found = new AtomicReference<>();
         final CountDownLatch latch = new CountDownLatch(1);
+        final java.util.List<NsdManager.ServiceInfoCallback> api34Callbacks = new java.util.ArrayList<>();
+        final java.util.concurrent.ExecutorService api34Exec = Build.VERSION.SDK_INT >= 34
+                ? java.util.concurrent.Executors.newSingleThreadExecutor() : null;
+        final java.util.ArrayDeque<NsdServiceInfo> resolveQueue = new java.util.ArrayDeque<>();
+        final boolean[] resolving = {false};
+
+        final Runnable[] drainRef = new Runnable[1];
+        drainRef[0] = () -> {
+            NsdServiceInfo next;
+            synchronized (resolveQueue) {
+                if (resolving[0] || found.get() != null) return;
+                next = resolveQueue.poll();
+                if (next == null) return;
+                resolving[0] = true;
+            }
+            try {
+                nsd.resolveService(next, new NsdManager.ResolveListener() {
+                    @Override public void onResolveFailed(NsdServiceInfo si, int err) {
+                        synchronized (resolveQueue) { resolving[0] = false; }
+                        drainRef[0].run();
+                    }
+
+                    @Override public void onServiceResolved(NsdServiceInfo si) {
+                        try {
+                            int port = si.getPort();
+                            if (port > 0 && (skipPorts == null || !skipPorts.contains(port))) {
+                                String ip = pickLocalHost(si, ownAddresses());
+                                if (ip != null && found.compareAndSet(null, new Endpoint(ip, port))) {
+                                    latch.countDown();
+                                }
+                            }
+                        } finally {
+                            synchronized (resolveQueue) { resolving[0] = false; }
+                            drainRef[0].run();
+                        }
+                    }
+                });
+            } catch (Throwable ignored) {
+                synchronized (resolveQueue) { resolving[0] = false; }
+                drainRef[0].run();
+            }
+        };
 
         NsdManager.DiscoveryListener listener = new NsdManager.DiscoveryListener() {
             @Override public void onStartDiscoveryFailed(String t, int err) { latch.countDown(); }
@@ -378,25 +469,29 @@ final class AdbTlsClient {
 
             @Override public void onServiceFound(NsdServiceInfo info) {
                 if (found.get() != null) return;
-                try {
-                    nsd.resolveService(info, new NsdManager.ResolveListener() {
-                        @Override public void onResolveFailed(NsdServiceInfo si, int err) {}
-                        @Override public void onServiceResolved(NsdServiceInfo si) {
-                            InetAddress addr = si.getHost();
-                            int port = si.getPort();
-                            if (addr == null || port <= 0) return;
-                            if (skipPorts != null && skipPorts.contains(port)) return;
-                            String ip = addr.getHostAddress();
-                            if (ip != null && ip.indexOf('%') >= 0) ip = ip.substring(0, ip.indexOf('%'));
-                            if (ip != null && own.contains(ip)) {
-                                // Prefer connecting via loopback 127.0.0.1 if possible, storing resolved local IP as fallback
-                                if (found.compareAndSet(null, new Endpoint(ip, port))) {
+                if (Build.VERSION.SDK_INT >= 34 && api34Exec != null) {
+                    try {
+                        NsdManager.ServiceInfoCallback cb = new NsdManager.ServiceInfoCallback() {
+                            @Override public void onServiceInfoCallbackRegistrationFailed(int err) {}
+                            @Override public void onServiceUpdated(NsdServiceInfo si) {
+                                int port = si.getPort();
+                                if (port <= 0) return;
+                                if (skipPorts != null && skipPorts.contains(port)) return;
+                                String ip = pickLocalHost(si, ownAddresses());
+                                if (ip != null && found.compareAndSet(null, new Endpoint(ip, port))) {
                                     latch.countDown();
                                 }
                             }
-                        }
-                    });
-                } catch (Throwable ignored) { }
+                            @Override public void onServiceLost() {}
+                            @Override public void onServiceInfoCallbackUnregistered() {}
+                        };
+                        synchronized (api34Callbacks) { api34Callbacks.add(cb); }
+                        nsd.registerServiceInfoCallback(info, api34Exec, cb);
+                    } catch (Throwable ignored) { }
+                    return;
+                }
+                synchronized (resolveQueue) { resolveQueue.add(info); }
+                drainRef[0].run();
             }
         };
 
@@ -407,6 +502,15 @@ final class AdbTlsClient {
             Log.w(TAG, "NSD discover " + serviceType + ": " + t);
         } finally {
             try { nsd.stopServiceDiscovery(listener); } catch (Throwable ignored) { }
+            if (Build.VERSION.SDK_INT >= 34) {
+                synchronized (api34Callbacks) {
+                    for (NsdManager.ServiceInfoCallback cb : api34Callbacks) {
+                        try { nsd.unregisterServiceInfoCallback(cb); } catch (Throwable ignored) { }
+                    }
+                    api34Callbacks.clear();
+                }
+            }
+            if (api34Exec != null) api34Exec.shutdownNow();
         }
         return found.get();
     }

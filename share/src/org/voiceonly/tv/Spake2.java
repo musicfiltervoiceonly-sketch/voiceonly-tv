@@ -239,7 +239,11 @@ final class Spake2 {
         Point qStar = decodePoint(theirMsg);
         Point peersMask = scalarMult(isAlice ? N : M, passwordScalar);
         Point q = add(qStar, negate(peersMask));
-        byte[] dhShared = encodePoint(scalarMult(q, privateKey));
+        Point dhPt = scalarMult(q, privateKey);
+        if (dhPt.X.mod(P).signum() == 0) {
+            throw new GeneralSecurityException("SPAKE2 produced identity point");
+        }
+        byte[] dhShared = encodePoint(dhPt);
 
         MessageDigest sha512 = MessageDigest.getInstance("SHA-512");
         if (isAlice) {

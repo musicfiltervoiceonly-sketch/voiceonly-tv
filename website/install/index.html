@@ -3,202 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-ar="دليل التثبيت والإعداد — فلتر الموسيقى للتلفزيون" data-en="Step-by-Step Install Guide — Voice Only TV">Step-by-Step Install Guide — Voice Only TV</title>
-<meta name="description" content="Install and set up Voice Only TV on Android TV &amp; Google TV (10–16) in under 3 minutes — Downloader, phone transfer, or FAT32 USB, plus Route A and Route B QR Pairing.">
-<meta name="theme-color" content="#08090d">
+<title data-i18n="install.title">Step-by-Step Install Guide — Music Filter TV</title>
+<meta name="description" content="Install and set up Music Filter TV on Android TV &amp; Google TV (10–16) in under 3 minutes — Downloader, phone transfer, or FAT32 USB, plus Route A and Route B QR Pairing.">
+<meta name="theme-color" content="#110c08">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="canonical" href="https://musicfilter.org/install/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Voice Only TV">
-<meta property="og:title" content="Step-by-Step TV Install Guide — Voice Only TV">
-<meta property="og:description" content="Set up Voice Only TV in under 3 minutes on Android TV &amp; Google TV 10–16 with no computer required.">
+<meta property="og:site_name" content="Music Filter TV">
+<meta property="og:title" content="Step-by-Step TV Install Guide — Music Filter TV">
+<meta property="og:description" content="Set up Music Filter TV in under 3 minutes on Android TV &amp; Google TV 10–16 with no computer required.">
 <meta property="og:url" content="https://musicfilter.org/install/">
 <meta property="og:image" content="https://musicfilter.org/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../brand.css">
 <link rel="stylesheet" href="../styles.css">
 <script src="../config.js"></script>
 <script src="../i18n.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#main-content">
-  <span class="ar-only">تجاوز إلى المحتوى الرئيسي</span>
-  <span class="en-only">Skip to main content</span>
-</a>
+<a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
 
 <nav class="nav" aria-label="Primary">
   <div class="nav-inner">
-    <a class="brand" href="../">
-      <span class="brand-dot" aria-hidden="true">V</span>
-      <span class="ar-only">فلتر الموسيقى</span>
-      <span class="en-only">Voice Only</span>
-    </a>
-    <div class="nav-links">
-      <a href="../#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
-      <a href="../#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
-      <a href="../#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
-      <a href="../#faq"><span class="ar-only">الأسئلة الشائعة</span><span class="en-only">FAQ</span></a>
-      <a class="active" aria-current="page" href="./"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
-      <a href="../privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+    <div class="nav-links nav-links-start">
+      <a href="../#download" data-i18n="nav.download">Download</a>
+      <a href="../#checker" data-i18n="nav.checker">TV Checker</a>
+      <a class="active" aria-current="page" href="./" data-i18n="nav.install">Install Guide</a>
     </div>
-    <button class="lang-btn" type="button" data-lang-toggle>العربية</button>
+
+    <a class="brand" href="../">
+      <span class="brand-logo-slot" aria-hidden="true">
+        <img src="../logo.svg" alt="" width="38" height="38">
+      </span>
+      <span class="brand-name-wrap">
+        <span class="brand-title" data-i18n="brand.name">Music Filter</span>
+        <span class="brand-tag">TV</span>
+      </span>
+    </a>
+
+    <div class="nav-end">
+      <div class="nav-links nav-links-end">
+        <a href="../privacy/" data-i18n="nav.privacy">Privacy</a>
+        <a href="../licenses/" data-i18n="nav.licenses">Licenses</a>
+      </div>
+    </div>
   </div>
 </nav>
 
-<main id="main-content" class="container" tabindex="-1" style="padding-top:34px">
-  <div class="section-head">
-    <div class="pill-row" style="margin-bottom:10px">
-      <span class="pill green" data-cfg="version">v2.0</span>
+<div class="lang-strip" role="navigation" aria-label="Select language" data-lang-strip></div>
+
+<main id="main-content" class="container" tabindex="-1">
+  <header class="page-hero">
+    <div class="breadcrumb">
+      <a href="../" data-i18n="nav.home">Home</a>
+      <span aria-hidden="true">/</span>
+      <span data-i18n="nav.install">Install Guide</span>
+    </div>
+    <div class="pill-row" style="justify-content:flex-start;margin-bottom:14px">
+      <span class="pill green"><span class="pill-dot" aria-hidden="true"></span><span data-cfg="version">v2.0</span></span>
       <span class="pill blue">Android TV &amp; Google TV 10–16</span>
     </div>
-    <h1 style="margin:0 0 8px;text-align:start;font-size:clamp(26px,4vw,38px)">
-      <span class="ar-only">دليل التثبيت والإعداد خطوة بخطوة</span>
-      <span class="en-only">Step-by-Step TV Install &amp; Setup Guide</span>
-    </h1>
-    <p class="ar-only">يُعدّ التطبيق مرة واحدة فقط في أقل من 3 دقائق بدون كمبيوتر، وبعدها يعمل تلقائيًا حتى بعد إعادة تشغيل التلفزيون.</p>
-    <p class="en-only">Set up once in under 3 minutes with no computer — afterwards Voice Only starts and recovers automatically after every TV reboot.</p>
-  </div>
+    <h1 data-i18n="install.h1">Step-by-Step TV Install &amp; Setup Guide</h1>
+    <p data-i18n="install.lead">Set up once in under 3 minutes with no computer — afterwards Music Filter starts and recovers automatically after every TV reboot.</p>
+  </header>
 
   <!-- Step 1: Install APK -->
-  <section class="card" style="margin-bottom:18px">
-    <h2 style="margin-top:0"><span class="ar-only">الخطوة 1 — تثبيت التطبيق على التلفزيون</span><span class="en-only">Step 1 — Install the APK on Your TV</span></h2>
+  <section class="card step-card">
+    <div class="step-heading">
+      <span class="step-badge" aria-hidden="true">01</span>
+      <h2 data-i18n="install.s1Title">Step 1 — Install the APK on Your TV</h2>
+    </div>
     <div class="grid-3">
-      <div>
-        <h3 style="margin-top:0;color:var(--green)"><span class="ar-only">أ. بالريموت فقط (Downloader)</span><span class="en-only">A. Remote Only (Downloader)</span></h3>
+      <div class="sub-card">
+        <h3 style="color:var(--green)" data-i18n="install.s1aTitle">A. Remote Only (Downloader)</h3>
         <ol class="step-list">
-          <li class="ar-only">افتح متجر التطبيقات على التلفزيون وثبّت تطبيق <strong>Downloader</strong> (أو أي متصفح للتلفزيون).</li>
-          <li class="en-only">Open your TV's Play Store and install <strong>Downloader</strong> (or any TV browser).</li>
-          <li class="ar-only">اكتب الرابط المباشر <code data-cfg="shortDisplayUrl">musicfilter.org/apk</code> واضغط <strong>Go</strong> (مباشرةً بدون أي وسيط).</li>
-          <li class="en-only">Type <code data-cfg="shortDisplayUrl">musicfilter.org/apk</code> and press <strong>Go</strong> (direct — no third-party shortener).</li>
-          <li class="ar-only">إذا طلب أندرويد <em>«تثبيت تطبيقات غير معروفة»</em>: اختر الإعدادات ← اسمح لـ Downloader ← رجوع ← <strong>تثبيت</strong>.</li>
-          <li class="en-only">If asked about <em>"Install unknown apps"</em>: open Settings → allow Downloader → press Back → <strong>Install</strong>.</li>
+          <li data-i18n-html="install.s1a1Html">Open your TV's Play Store and install <strong>Downloader</strong> (or any TV browser).</li>
+          <li data-i18n-html="install.s1a2Html">Type <code data-cfg="shortDisplayUrl">musicfilter.org/apk</code> and press <strong>Go</strong> (direct — no third-party shortener).</li>
+          <li data-i18n-html="install.s1a3Html">If asked about <em>"Install unknown apps"</em>: open Settings → allow Downloader → press Back → <strong>Install</strong>.</li>
         </ol>
       </div>
-      <div>
-        <h3 style="margin-top:0;color:#64b5ff"><span class="ar-only">ب. من هاتفك (Send Files to TV)</span><span class="en-only">B. From Phone (Send Files to TV)</span></h3>
+      <div class="sub-card">
+        <h3 style="color:var(--brand-secondary-light)" data-i18n="install.s1bTitle">B. From Phone (Send Files to TV)</h3>
         <ol class="step-list">
-          <li class="ar-only">نزّل <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> على هاتفك.</li>
-          <li class="en-only">Download <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> on your phone.</li>
-          <li class="ar-only">أرسله للتلفزيون عبر تطبيق <strong>Send Files to TV</strong> على نفس شبكة Wi-Fi.</li>
-          <li class="en-only">Transfer it to the TV with <strong>Send Files to TV</strong> on the same Wi-Fi.</li>
-          <li class="ar-only">افتحه من <strong dir="ltr">X-plore</strong> أو <strong dir="ltr">File Manager+</strong> واضغط <strong>تثبيت</strong>.</li>
-          <li class="en-only">Open it via <strong>X-plore</strong> or <strong>File Manager+</strong> and press <strong>Install</strong>.</li>
+          <li data-i18n-html="install.s1b1Html">Download <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> on your phone.</li>
+          <li data-i18n-html="install.s1b2Html">Transfer it to the TV with <strong>Send Files to TV</strong> on the same Wi-Fi.</li>
+          <li data-i18n-html="install.s1b3Html">Open it via <strong>X-plore</strong> or <strong>File Manager+</strong> and press <strong>Install</strong>.</li>
         </ol>
       </div>
-      <div>
-        <h3 style="margin-top:0;color:var(--amber)"><span class="ar-only">ج. بفلاش USB (بصيغة FAT32)</span><span class="en-only">C. Offline FAT32 USB Drive</span></h3>
+      <div class="sub-card">
+        <h3 style="color:var(--amber)" data-i18n="install.s1cTitle">C. Offline FAT32 USB Drive</h3>
         <ol class="step-list">
-          <li class="ar-only">هيّئ الفلاش بصيغة <strong>FAT32</strong> (تجنّب <code>exFAT</code> و<code>NTFS</code> لأن كثيرًا من التلفزيونات تخفيها!).</li>
-          <li class="en-only">Format the USB drive as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them!).</li>
-          <li class="ar-only">نزّل <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip">حزمة USB الكاملة (ZIP)</a> وانسخ ملفاتها إلى الفلاش ووصّله بالتلفزيون.</li>
-          <li class="en-only">Download the <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip">full USB Kit (ZIP)</a>, copy its files to the USB stick, and plug it into your TV.</li>
-          <li class="ar-only">افتح <strong dir="ltr">X-plore</strong> أو <strong dir="ltr">File Manager+</strong> (اسمح بالوصول لكل الملفات) ← ثبّت التطبيق.</li>
-          <li class="en-only">Open <strong>X-plore</strong> or <strong>File Manager+</strong> (grant All Files access) → install the APK.</li>
+          <li data-i18n-html="install.s1c1Html">Format the USB drive as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them).</li>
+          <li data-i18n-html="install.s1c2Html">Download the <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip">full USB Kit (ZIP)</a>, copy its files to the USB stick, and plug it into your TV.</li>
+          <li data-i18n-html="install.s1c3Html">Open <strong>X-plore</strong> or <strong>File Manager+</strong> (grant All Files access) → install the APK.</li>
         </ol>
       </div>
     </div>
   </section>
 
   <!-- Step 2: Unlock Developer Options -->
-  <section class="card" style="margin-bottom:18px">
-    <h2 style="margin-top:0"><span class="ar-only">الخطوة 2 — تفعيل «خيارات المطوّر» (مرة واحدة)</span><span class="en-only">Step 2 — Unlock Developer Options (One-Time)</span></h2>
-    <p class="ar-only">افتح <strong>فلتر الموسيقى</strong> — سيجري تلقائيًا فحصًا سريعًا لمدة 5 ثوانٍ للتأكد من توافق التلفزيون واختيار الوضع الأسرع (<code>K=1</code> أو <code>K=4</code>). ثم اضغط <strong>تجهيز الفلتر على هذا التلفزيون ← افتح إعدادات التلفزيون الآن</strong>:</p>
-    <p class="en-only">Open <strong>Voice Only</strong> — it automatically runs a 5-second Hardware Self-Check to pick the fastest mode (<code>K=1</code> or <code>K=4</code>). Then open <strong>Set Up on This TV → Open TV Settings Now</strong>:</p>
+  <section class="card step-card">
+    <div class="step-heading">
+      <span class="step-badge blue" aria-hidden="true">02</span>
+      <h2 data-i18n="install.s2Title">Step 2 — Unlock Developer Options (One-Time)</h2>
+    </div>
+    <p style="color:var(--muted);margin-top:0" data-i18n-html="install.s2IntroHtml">Open <strong>Music Filter</strong> — it automatically runs a 5-second silent Hardware Self-Check to pick the fastest mode (<code>K=1</code> or <code>K=4</code>). Then open <strong>Set Up on This TV → Open TV Settings Now</strong>:</p>
     <ol class="step-list">
-      <li class="ar-only">اذهب إلى <strong>الإعدادات ← النظام (System)</strong> على Google TV، أو <strong>تفضيلات الجهاز (Device Preferences)</strong> على Android TV.</li>
-      <li class="en-only">Go to <strong>Settings → System</strong> (Google TV) or <strong>Device Preferences</strong> (Android TV).</li>
-      <li class="ar-only">اختر <strong>حول / لمحة (About)</strong> ← انزل إلى <strong>رقم الإصدار (Build / Android TV OS build)</strong> واضغط <strong>OK سبع مرات (7×)</strong> حتى تظهر رسالة <em>«أصبحت الآن مطوّر برامج»</em>.</li>
-      <li class="en-only">Select <strong>About</strong> → scroll to <strong>Build / Android TV OS build</strong> and press <strong>OK 7 times</strong> until <em>"You are now a developer"</em> appears.</li>
+      <li data-i18n-html="install.s2Step1Html">Go to <strong>Settings → System</strong> (Google TV) or <strong>Device Preferences</strong> (Android TV).</li>
+      <li data-i18n-html="install.s2Step2Html">Select <strong>About</strong> → scroll to <strong>Build / Android TV OS build</strong> and press <strong>OK 7 times</strong> until <em>"You are now a developer"</em> appears.</li>
     </ol>
   </section>
 
   <!-- Step 3: Route A vs Route B Tabs -->
-  <section class="card" style="margin-bottom:18px" id="routes">
-    <h2 style="margin-top:0"><span class="ar-only">الخطوة 3 — اختر مسار التفعيل حسب إصدار تلفزيونك</span><span class="en-only">Step 3 — Choose Your Activation Route (Android Version)</span></h2>
+  <section class="card step-card" id="routes">
+    <div class="step-heading">
+      <span class="step-badge" aria-hidden="true">03</span>
+      <h2 data-i18n="install.s3Title">Step 3 — Choose Your Activation Route (Android Version)</h2>
+    </div>
     <div class="tabs" role="tablist" aria-label="Android TV activation routes">
-      <button id="tab-route-a" class="tab-btn active" role="tab" aria-selected="true" aria-controls="route-a" tabindex="0" data-tab="route-a" type="button">
-        <span class="ar-only">المسار A — Android TV 10 / 11 / 12 (الأشهر)</span>
-        <span class="en-only">Route A — Android TV 10 / 11 / 12 (Standard)</span>
-      </button>
-      <button id="tab-route-b" class="tab-btn" role="tab" aria-selected="false" aria-controls="route-b" tabindex="-1" data-tab="route-b" type="button">
-        <span class="ar-only">المسار B — Android TV 14 / 15 / 16 (اقتران QR بالهاتف)</span>
-        <span class="en-only">Route B — Android TV 14 / 15 / 16 (Wireless QR Pairing)</span>
-      </button>
+      <button id="tab-route-a" class="tab-btn active" role="tab" aria-selected="true" aria-controls="route-a" tabindex="0" data-tab="route-a" type="button" data-i18n="install.tabA">Route A — Android TV 10 / 11 / 12 (Standard)</button>
+      <button id="tab-route-b" class="tab-btn" role="tab" aria-selected="false" aria-controls="route-b" tabindex="-1" data-tab="route-b" type="button" data-i18n="install.tabB">Route B — Android TV 14 / 15 / 16 (Wireless QR Pairing)</button>
     </div>
 
     <div id="route-a" class="tab-panel active" role="tabpanel" aria-labelledby="tab-route-a" tabindex="0">
-      <p class="ar-only">مناسب لأغلب تلفزيونات <strong>Sony BRAVIA (10/12)</strong> و<strong>TCL (11/12)</strong> و<strong>Skyworth</strong> و<strong>Wansa / Nikai / Haier (11/12)</strong> و<strong>Nvidia Shield</strong> و<strong>EQ KM7 Plus</strong>:</p>
-      <p class="en-only">For most <strong>Sony BRAVIA (10/12)</strong>, <strong>TCL (11/12)</strong>, <strong>Skyworth</strong>, <strong>Wansa / Nikai / Haier (11/12)</strong>, <strong>Nvidia Shield</strong>, and <strong>EQ KM7 Plus</strong> devices:</p>
+      <p style="color:var(--muted)" data-i18n-html="install.routeAIntroHtml">For most <strong>Sony BRAVIA (10/12)</strong>, <strong>TCL (11/12)</strong>, <strong>Skyworth</strong>, <strong>Haier / Sharp / Wansa (11/12)</strong>, <strong>Nvidia Shield</strong>, and <strong>EQ KM7 Plus</strong> devices:</p>
       <ol class="step-list">
-        <li class="ar-only">افتح <strong>خيارات المطوّر (Developer options)</strong> ← فعّل <strong>تصحيح أخطاء USB (USB debugging)</strong> (وفعّل <strong>تصحيح أخطاء الشبكة / Network debugging</strong> إن وجد).</li>
-        <li class="en-only">Open <strong>Developer options</strong> → turn ON <strong>USB debugging</strong> (and <strong>Network debugging</strong> if listed).</li>
-        <li class="ar-only">عُد إلى تطبيق <strong>فلتر الموسيقى</strong> ← فعّل <strong>إزالة الموسيقى من التلفزيون</strong> (أو اضغط <strong>ربط وتشغيل الفلتر الآن</strong>).</li>
-        <li class="en-only">Return to <strong>Voice Only</strong> → toggle <strong>Remove Music from TV</strong> ON (or tap <strong>Connect &amp; Start Filtering</strong>).</li>
-        <li class="ar-only">عندما تظهر نافذة <em>«هل تسمح بتصحيح أخطاء USB؟»</em>: حدّد <strong>«السماح دائمًا من هذا الكمبيوتر»</strong> ثم اضغط <strong>موافق (OK)</strong>.</li>
-        <li class="en-only">When <em>"Allow USB debugging?"</em> appears: tick <strong>"Always allow from this computer"</strong> and press <strong>OK</strong>.</li>
+        <li data-i18n-html="install.routeA1Html">Open <strong>Developer options</strong> → turn ON <strong>USB debugging</strong> (and <strong>Network debugging</strong> if listed).</li>
+        <li data-i18n-html="install.routeA2Html">Return to <strong>Music Filter</strong> → toggle <strong>Remove Music from TV</strong> ON (or tap <strong>Connect &amp; Start Filtering</strong>).</li>
+        <li data-i18n-html="install.routeA3Html">When <em>"Allow USB debugging?"</em> appears: tick <strong>"Always allow from this computer"</strong> and press <strong>OK</strong>.</li>
       </ol>
-      <div class="callout ok">
-        <span class="ar-only"><strong>تم!</strong> سيتصل التطبيق محليًا على <code>127.0.0.1:5555</code> فقط ويبدأ الفلترة فورًا، ويعيد التشغيل تلقائيًا بعد إطفاء التلفزيون.</span>
-        <span class="en-only"><strong>Done!</strong> Voice Only connects strictly to local loopback <code>127.0.0.1:5555</code>, starts filtering immediately, and auto-recovers after reboots.</span>
-      </div>
+      <div class="callout ok" data-i18n-html="install.routeADoneHtml"><strong>Done!</strong> Music Filter connects strictly to local loopback <code>127.0.0.1:5555</code>, starts filtering immediately, and auto-recovers after reboots.</div>
     </div>
 
     <div id="route-b" class="tab-panel" role="tabpanel" aria-labelledby="tab-route-b" tabindex="0" hidden>
-      <p class="ar-only">مناسب لأجهزة <strong>Android TV 14 / 15 / 16</strong> مثل <strong>Xiaomi TV Box S (الجيل 2 و3)</strong> و<strong>Google TV Streamer 4K</strong> و<strong>Chromecast (14)</strong> و<strong>Walmart Onn 4K/Pro/Plus</strong> وتلفزيونات <strong>TCL / Sony / Philips</strong> المحدثة إلى Android 14:</p>
-      <p class="en-only">For <strong>Android TV 14 / 15 / 16</strong> devices including <strong>Xiaomi TV Box S (2nd/3rd Gen)</strong>, <strong>Google TV Streamer 4K</strong>, <strong>Chromecast (Android 14)</strong>, <strong>Walmart Onn 4K/Pro/Plus</strong>, and 2024–2026 Android 14 TVs:</p>
+      <p style="color:var(--muted)" data-i18n-html="install.routeBIntroHtml">For <strong>Android TV 14 / 15 / 16</strong> devices including <strong>Xiaomi TV Box S (2nd/3rd Gen)</strong>, <strong>Google TV Streamer 4K</strong>, <strong>Chromecast (Android 14)</strong>, <strong>Walmart Onn 4K/Pro/Plus</strong>, and 2024–2026 Android 14 TVs:</p>
       <ol class="step-list">
-        <li class="ar-only">في تطبيق <strong>فلتر الموسيقى</strong> افتح <strong>تجهيز الفلتر على هذا التلفزيون ← الاقتران اللاسلكي عبر QR</strong>.</li>
-        <li class="en-only">In <strong>Voice Only</strong>, open <strong>Set Up on This TV → Pair with Wireless Debugging (QR)</strong>.</li>
-        <li class="ar-only">امسح رمز <strong>QR</strong> بكاميرا هاتفك (المتصل بنفس شبكة Wi-Fi المنزلية) لفتح صفحة الإدخال المحلية المؤقتة.</li>
-        <li class="en-only">Scan the <strong>QR code</strong> with your phone (on the same home Wi-Fi) to open the temporary local-LAN pairing page.</li>
-        <li class="ar-only">على التلفزيون اضغط <strong>افتح إعدادات التلفزيون الآن ← خيارات المطوّرين ← فعّل تصحيح الأخطاء اللاسلكي (Wireless debugging)</strong> ← اختر <strong>إقران جهاز باستخدام رمز الإقران (Pair device with pairing code)</strong> و<strong>اترك هذه النافذة مفتوحة على التلفزيون</strong>!</li>
-        <li class="en-only">On your TV, click <strong>Open TV Settings → Developer options → turn ON Wireless debugging → Pair device with pairing code</strong> and <strong>keep that dialog open on the TV</strong>!</li>
-        <li class="ar-only">أدخل الرمز المكوّن من 6 أرقام في هاتفك واضغط <strong>إقران التلفزيون الآن</strong> — سيقترن التطبيق تلقائيًا في الخلفية عبر TLS 1.3 + SPAKE2 ويمنح نفسه إذن الاستعادة التلقائية بعد إعادة التشغيل (<code>WRITE_SECURE_SETTINGS</code>).</li>
-        <li class="en-only">Type the 6-digit code on your phone and tap <strong>Pair TV Now</strong> — Voice Only pairs in the background via TLS 1.3 + SPAKE2 and automatically enables unattended reboot recovery (<code>WRITE_SECURE_SETTINGS</code>).</li>
+        <li data-i18n-html="install.routeB1Html">In <strong>Music Filter</strong>, open <strong>Set Up on This TV → Pair with Wireless Debugging (QR)</strong>.</li>
+        <li data-i18n-html="install.routeB2Html">Scan the <strong>QR code</strong> with your phone (on the same home Wi-Fi) to open the temporary local-LAN pairing page.</li>
+        <li data-i18n-html="install.routeB3Html">On your TV, click <strong>Open TV Settings → Developer options → turn ON Wireless debugging → Pair device with pairing code</strong> and <strong>keep that dialog open on the TV</strong>!</li>
+        <li data-i18n-html="install.routeB4Html">Type the 6-digit code on your phone and tap <strong>Pair TV Now</strong> — Music Filter pairs in the background via TLS 1.3 + SPAKE2 and automatically enables unattended reboot recovery (<code>WRITE_SECURE_SETTINGS</code>).</li>
       </ol>
-      <div class="callout warn">
-        <strong class="ar-only">تنبيه مهم جدًا لمستخدمي سلك الإيثرنت (Ethernet) على Android TV 14+:</strong>
-        <strong class="en-only">Important Android TV 14+ Ethernet Rule:</strong>
-        <span class="ar-only">يُعطّل أندرويد 14 ميزة <em>Wireless Debugging</em> تلقائيًا إذا أطفأت الـ Wi-Fi حتى لو كان سلك الشبكة موصولًا. <strong>اترك زر Wi-Fi مُفعّلًا</strong> في إعدادات الشبكة.</span>
-        <span class="en-only">Android TV 14 disables <em>Wireless Debugging</em> whenever Wi-Fi is switched OFF — even while plugged into Ethernet. <strong>Leave Wi-Fi toggled ON</strong> in TV Network Settings.</span>
-      </div>
+      <div class="callout warn" data-i18n-html="install.routeBEthHtml"><strong>Important Android TV 14+ Ethernet Rule:</strong> Android TV 14 disables <em>Wireless Debugging</em> whenever Wi-Fi is switched OFF — even while plugged into Ethernet. <strong>Leave Wi-Fi toggled ON</strong> in TV Network Settings.</div>
     </div>
 
-    <div class="callout warn" style="margin-bottom:0">
-      <strong class="ar-only">احرص على إبقاء «خيارات المطوّر» مُفعّلة:</strong>
-      <strong class="en-only">Keep "Developer options" turned ON:</strong>
-      <span class="ar-only">إغلاق خيارات المطوّر لاحقًا يُغلق تصحيح الأخطاء تلقائيًا. وإذا لم تظهر نافذة السماح في المسار A، أوقف «تصحيح أخطاء USB» ثم شغّله مجددًا واضغط إعادة المحاولة.</span>
-      <span class="en-only">Switching Developer options OFF later disables debugging automatically. If the "Allow USB debugging" dialog fails to appear on Route A, toggle USB debugging OFF → ON and press Retry.</span>
-    </div>
+    <div class="callout warn" style="margin-bottom:0" data-i18n-html="install.devWarnHtml"><strong>Keep "Developer options" turned ON:</strong> Switching Developer options OFF later disables debugging automatically. If the "Allow USB debugging" dialog fails to appear on Route A, toggle USB debugging OFF → ON and press Retry.</div>
   </section>
 
   <!-- Step 4: Stereo PCM & DRM & Safe Uninstall -->
-  <section class="grid-2">
+  <section class="grid-2" style="padding-top:6px">
     <div class="card">
-      <h2 style="margin-top:0"><span class="ar-only">ضبط الصوت (Stereo PCM) للساوندبار</span><span class="en-only">Soundbar / HDMI-ARC: Use Stereo PCM</span></h2>
-      <p class="ar-only" style="color:var(--muted)">إذا كنت تستخدم ساوندبار أو مسرح منزلي عبر HDMI ARC/eARC أو Optical، اضبط مخرج الصوت في التلفزيون أو صندوق البث على <strong>PCM (Stereo)</strong> بدلًا من Dolby/DTS Passthrough. تمرير الصوت المشفّر (Bitstream) يتجاوز مازج الصوت في أندرويد، لذا لن يتمكن الفلتر من سماعه.</p>
-      <p class="en-only" style="color:var(--muted)">If you use a soundbar or AV receiver over HDMI ARC/eARC or Optical, set Digital Audio Output on your TV/streaming box to <strong>Stereo PCM</strong> instead of Dolby/DTS Passthrough. Raw bitstream bypasses Android's software mixer so <code>AudioPlaybackCapture</code> cannot hear it.</p>
-      <p class="ar-only" style="color:var(--muted);margin-bottom:0"><strong>اختبر الصوت فورًا:</strong> افتح داخل التطبيق <em>فحص التلفزيون وتجربة الفلتر (5 ثوانٍ) ← تجربة الفلتر الآن</em> للتأكد من وضوح الإزالة وعدم وجود تأخير.</p>
-      <p class="en-only" style="color:var(--muted);margin-bottom:0"><strong>Verify immediately:</strong> Run <em>Hardware Self-Check → Test Filter Now (5 s Audio Demo)</em> inside the app to confirm clean filtering on your soundbar.</p>
+      <div class="step-heading">
+        <span class="step-badge blue" aria-hidden="true">04</span>
+        <h2 data-i18n="install.s4Title">Soundbar / HDMI-ARC: Use Stereo PCM</h2>
+      </div>
+      <p style="color:var(--muted)" data-i18n-html="install.s4Body1Html">If you use a soundbar or AV receiver over HDMI ARC/eARC or Optical, set Digital Audio Output on your TV/streaming box to <strong>Stereo PCM</strong> instead of Dolby/DTS Passthrough. Raw bitstream bypasses Android's software mixer so <code>AudioPlaybackCapture</code> cannot hear it.</p>
+      <p style="color:var(--muted);margin-bottom:0" data-i18n-html="install.s4Body2Html"><strong>Verify immediately:</strong> Run <em>Hardware Self-Check</em> inside the app to silently verify Android API, DynamicsProcessing HAL, and TV CPU speed.</p>
     </div>
 
     <div class="card">
-      <h2 style="margin-top:0"><span class="ar-only">التطبيقات المحمية (DRM) وحذف التطبيق بأمان</span><span class="en-only">DRM Apps &amp; Safe Uninstall</span></h2>
-      <p class="ar-only" style="color:var(--muted)">تطبيقات البث المحمية مثل <strong>Netflix</strong> و<strong>Shahid</strong> و<strong>Disney+</strong> و<strong>Apple TV+</strong> تمنع نظام أندرويد من التقاط الصوت (<code>ALLOW_CAPTURE_BY_NONE</code>). لا يحاول فلتر الموسيقى تجاوز ذلك مطلقًا — بل يتنحّى تلقائيًا ويترك الصوت الطبيعي يعمل، ويعود للفلترة فور عودتك ليوتيوب أو غيره.</p>
-      <p class="en-only" style="color:var(--muted)">DRM-protected apps like <strong>Netflix</strong>, <strong>Shahid</strong>, <strong>Disney+</strong>, and <strong>Apple TV+</strong> disallow Android audio capture (<code>ALLOW_CAPTURE_BY_NONE</code>). Voice Only never bypasses DRM — it steps aside automatically for normal audio and resumes seamlessly on YouTube, SmartTube, browsers, and media players.</p>
-      <p class="ar-only" style="color:var(--muted);margin-bottom:0"><strong>حذف التطبيق بأمان:</strong> استخدم زر <em>حذف التطبيق بأمان</em> داخل التطبيق ليوقف الفلتر ويحذف كل ملف مؤقت قبل إلغاء التثبيت.</p>
-      <p class="en-only" style="color:var(--muted);margin-bottom:0"><strong>Clean removal anytime:</strong> Press <em>Uninstall Safely</em> inside Voice Only to stop helpers and wipe all temporary files before uninstalling.</p>
+      <div class="step-heading">
+        <span class="step-badge" aria-hidden="true">✓</span>
+        <h2 data-i18n="install.s5Title">DRM Apps &amp; Safe Uninstall</h2>
+      </div>
+      <p style="color:var(--muted)" data-i18n-html="install.s5Body1Html">DRM-protected apps like <strong>Netflix</strong>, <strong>Shahid</strong>, <strong>Disney+</strong>, and <strong>Apple TV+</strong> disallow Android audio capture (<code>ALLOW_CAPTURE_BY_NONE</code>). Music Filter never bypasses DRM — it steps aside automatically for normal audio and resumes seamlessly on YouTube, SmartTube, browsers, and media players.</p>
+      <p style="color:var(--muted);margin-bottom:0" data-i18n-html="install.s5Body2Html"><strong>Clean removal anytime:</strong> Press <em>Uninstall Safely</em> inside Music Filter to stop helpers and wipe all temporary files before uninstalling.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="container footer-grid">
-    <span><span class="ar-only">فلتر الموسيقى للتلفزيون — MIT</span><span class="en-only">Voice Only TV — MIT License</span></span>
+    <div class="footer-brand-row" style="margin-bottom:0">
+      <span class="brand-logo-slot" style="--logo-size:28px;--logo-radius:8px" aria-hidden="true">
+        <img src="../logo.svg" alt="" width="28" height="28">
+      </span>
+      <span data-i18n="brand.footerShort">Music Filter TV — MIT License</span>
+    </div>
     <div class="footer-links">
-      <a href="../"><span class="ar-only">الرئيسية</span><span class="en-only">Home</span></a>
-      <a href="../privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+      <a href="../" data-i18n="nav.home">Home</a>
+      <a href="../privacy/" data-i18n="nav.privacy">Privacy</a>
+      <a href="../licenses/" data-i18n="nav.licenses">Licenses</a>
     </div>
   </div>
 </footer>
@@ -236,7 +220,16 @@
       }
     });
   });
-  if (location.hash === "#route-b") activate("route-b", false);
+  function syncFromHash() {
+    var hash = location.hash;
+    if (hash === "#route-b" || hash === "#route-a") {
+      activate(hash.slice(1), false);
+      var routesEl = document.getElementById("routes");
+      if (routesEl) routesEl.scrollIntoView({ behavior: "auto" });
+    }
+  }
+  syncFromHash();
+  window.addEventListener("hashchange", syncFromHash);
 })();
 </script>
 </body>

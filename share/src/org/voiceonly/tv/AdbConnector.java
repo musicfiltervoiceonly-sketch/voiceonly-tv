@@ -81,11 +81,15 @@ final class AdbConnector {
         }
 
         java.util.Set<Integer> deadPorts = new java.util.HashSet<>();
+        java.util.Map<Integer, Integer> portFails = new java.util.HashMap<>();
         IOException last = null;
         long deadline = System.currentTimeMillis() + discoverBudgetMs;
         while (true) {
             long rem = deadline - System.currentTimeMillis();
             if (rem <= 0) break;
+            if (hasWriteSecureSettings(app) && isWirelessAdbDisabled(app)) {
+                enableWirelessDebuggingIfPermitted(app);
+            }
             AdbTlsClient.Endpoint ep = AdbTlsClient.discoverLocalService(
                     app, AdbTlsClient.TYPE_CONNECT, Math.min(rem, 4_000L), deadPorts);
             if (ep != null) {
@@ -99,8 +103,14 @@ final class AdbConnector {
                         last = e;
                     }
                 }
-                deadPorts.add(ep.port);
-                Log.i(TAG, "Route B skipping stale/unready port " + ep.port + "; retrying discovery");
+                int fails = (portFails.containsKey(ep.port) ? portFails.get(ep.port) : 0) + 1;
+                portFails.put(ep.port, fails);
+                if (fails >= 2) {
+                    deadPorts.add(ep.port);
+                    Log.i(TAG, "Route B skipping stale/unready port " + ep.port + " after " + fails + " failures");
+                } else {
+                    Log.i(TAG, "Route B port " + ep.port + " failed once; retrying");
+                }
             }
             if (System.currentTimeMillis() + 500 >= deadline) break;
             try { Thread.sleep(1_000L); } catch (InterruptedException ignored) { break; }
@@ -139,6 +149,7 @@ final class AdbConnector {
      */
     static boolean isEthernetWithWifiOff(Context c) {
         if (Build.VERSION.SDK_INT < 30) return false;
+        if (Build.VERSION.SDK_INT < 34 && !isRouteBPaired(c)) return false;
         try {
             ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm == null) return false;

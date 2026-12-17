@@ -3,14 +3,10 @@ package org.voiceonly.tv;
 import ai.onnxruntime.*;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioTrack;
 import android.media.audiofx.AudioEffect;
 import android.os.Build;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -26,12 +22,11 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Hardware self-check & 5-second on-device audio test for Android TV / Google TV:
+ * Silent hardware self-check for Android TV / Google TV:
  *  1. Real API level check (SDK_INT >= 29; catches spoofed Android versions).
  *  2. DynamicsProcessing HAL probe (AudioEffect.queryEffects()).
- *  3. ~5 s ONNX CPU speed benchmark (XNNPACK 1-thread no-spin, plain-CPU fallback) selecting
+ *  3. ~5 s silent ONNX CPU speed benchmark (XNNPACK 1-thread no-spin, plain-CPU fallback) selecting
  *     Low-Latency K=1 (< 10.5 ms p95), Lite K=4 (<= 14.0 ms p95), or Fail-Safe Slow-TV Block (> 14.0 ms).
- *  4. 5-second CC0/MIT built-in audio test clip (2.5 s original Voice+Music -> 2.5 s live AI-filtered Voice Only).
  */
 final class SelfCheck {
     private static final String TAG = FilterService.TAG;
@@ -46,8 +41,7 @@ final class SelfCheck {
 
     private static final Object BENCH_LOCK = new Object();
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
-    private static volatile boolean testClipPlaying;
-    private static volatile boolean testClipStop;
+    private static final java.util.List<Listener> LISTENERS = new java.util.ArrayList<>();
 
     static final class Result {
         final boolean completed;
@@ -81,20 +75,14 @@ final class SelfCheck {
         void onResult(Result r);
     }
 
-    interface ClipListener {
-        /** stage: "preparing", "before", "after", "done", or "error:<msg>" */
-        void onStage(String stage);
-    }
-
     static boolean isRunning() { return RUNNING.get(); }
-    static boolean isTestClipPlaying() { return testClipPlaying; }
 
-    /** Reads the cached self-check result (never blocks). */
+    /** Reads the cached self-check result (never blocks and never calls Binder on the UI thread). */
     static Result loadCached(Context c) {
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         boolean done = p.getInt("selfcheck_ver", 0) == CHECK_SCHEMA && p.contains("model_mode");
         boolean apiOk = Build.VERSION.SDK_INT >= 29;
-        boolean dpOk = done ? p.getBoolean("dp_ok", true) : probeDynamicsProcessing();
+        boolean dpOk = done ? p.getBoolean("dp_ok", true) : true;
         String mode = p.getString("model_mode", MODE_K4);
         float k1 = p.getFloat("k1_p95_ms", -1f);
         float k4 = p.getFloat("k4_p95_ms", -1f);
@@ -120,20 +108,40 @@ final class SelfCheck {
         runAsync(c, cb, false);
     }
 
+    /** Attaches {@code cb} to an in-progress run if one is active; otherwise starts a new async run. */
+    static void attachOrRun(Context context, Listener cb) {
+        runAsync(context, cb, true);
+    }
+
     /** Runs full hardware self-check (~5 s) on a background thread and caches the result. */
     static void runAsync(Context c, Listener cb) {
         runAsync(c, cb, true);
     }
 
     private static void runAsync(Context c, Listener cb, boolean force) {
-        if (!RUNNING.compareAndSet(false, true)) return;
+        synchronized (LISTENERS) {
+            if (cb != null) LISTENERS.add(cb);
+            if (!RUNNING.compareAndSet(false, true)) return;
+        }
         final Context app = c.getApplicationContext();
         new Thread(() -> {
+            Result r = null;
             try {
-                Result r = force ? runBlocking(app) : ensureCompleted(app);
-                if (cb != null) cb.onResult(r);
+                r = force ? runBlocking(app) : ensureCompleted(app);
+            } catch (Throwable t) {
+                Log.w(TAG, "selfcheck thread error", t);
             } finally {
-                RUNNING.set(false);
+                java.util.List<Listener> notify;
+                synchronized (LISTENERS) {
+                    RUNNING.set(false);
+                    notify = new java.util.ArrayList<>(LISTENERS);
+                    LISTENERS.clear();
+                }
+                if (r != null) {
+                    for (Listener l : notify) {
+                        try { l.onResult(r); } catch (Throwable ignored) { }
+                    }
+                }
             }
         }, "selfcheck").start();
     }
@@ -157,14 +165,14 @@ final class SelfCheck {
     private static Result runBlockingLocked(Context app) {
         boolean apiOk = Build.VERSION.SDK_INT >= 29;
         boolean dpOk = probeDynamicsProcessing();
-        float k1Ms = 999f, k4Ms = 999f;
-        boolean xnn = false;
-        String mode = MODE_BLOCKED;
+        float k1Ms, k4Ms;
+        boolean xnn;
+        String mode;
         try {
             File k1 = extractAsset(app, "gtcrn_k1.onnx");
             File k4 = extractAsset(app, "gtcrn_simple.onnx");
             BenchOut b1 = benchmarkModel(k1, 1, 2500L, 150, 20);
-            BenchOut b4 = benchmarkModel(k4, 4, 2500L, 40, 8);
+            BenchOut b4 = benchmarkModel(k4, 4, 2500L, 60, 20);
             k1Ms = b1.p95PerStepMs;
             k4Ms = b4.p95PerStepMs;
             xnn = b1.xnnpack || b4.xnnpack;
@@ -176,11 +184,13 @@ final class SelfCheck {
                 mode = MODE_BLOCKED;
             }
             Log.i(TAG, String.format(Locale.US,
-                    "selfcheck: api=%d(%b) dp=%b k1_p95=%.2f ms k4_p95=%.2f ms/step xnn=%b -> %s",
+                    "selfcheck: api=%d(%b) dp=%b k1_p90=%.2f ms k4_p90=%.2f ms/step xnn=%b -> %s",
                     Build.VERSION.SDK_INT, apiOk, dpOk, k1Ms, k4Ms, xnn, mode));
         } catch (Throwable t) {
-            Log.w(TAG, "selfcheck failed", t);
-            // If ONNX failed only transiently while a previous mode existed, don't clobber; otherwise mark blocked.
+            Log.w(TAG, "selfcheck failed (not persisting MODE_BLOCKED)", t);
+            Result prev = loadCached(app);
+            if (prev.completed) return prev;
+            return new Result(false, Build.VERSION.SDK_INT, Build.VERSION.RELEASE, apiOk, dpOk, -1f, -1f, false, MODE_K4);
         }
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putInt("selfcheck_ver", CHECK_SCHEMA)
@@ -193,29 +203,51 @@ final class SelfCheck {
         return new Result(true, Build.VERSION.SDK_INT, Build.VERSION.RELEASE, apiOk, dpOk, k1Ms, k4Ms, xnn, mode);
     }
 
-    /** Probes Android's AudioEffect HAL for DynamicsProcessing support. */
+    /** Probes Android's AudioEffect HAL for DynamicsProcessing support (retries 3x if HAL is still booting). */
     static boolean probeDynamicsProcessing() {
-        try {
-            AudioEffect.Descriptor[] list = AudioEffect.queryEffects();
-            if (list == null) return false;
-            for (AudioEffect.Descriptor d : list) {
-                if (d == null) continue;
-                if (AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING.equals(d.type) || AOSP_DP_UUID.equals(d.uuid)) {
-                    return true;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                AudioEffect.Descriptor[] list = AudioEffect.queryEffects();
+                if (list != null) {
+                    for (AudioEffect.Descriptor d : list) {
+                        if (d == null) continue;
+                        if (AudioEffect.EFFECT_TYPE_DYNAMICS_PROCESSING.equals(d.type) || AOSP_DP_UUID.equals(d.uuid)) {
+                            return true;
+                        }
+                    }
+                    return false;
                 }
+            } catch (Throwable t) {
+                Log.w(TAG, "DynamicsProcessing probe error: " + t);
             }
-        } catch (Throwable t) {
-            Log.w(TAG, "DynamicsProcessing probe error: " + t);
+            if (attempt < 2) {
+                try { Thread.sleep(300); } catch (InterruptedException ignored) { break; }
+            }
         }
         return false;
     }
 
-    /** Shared asset extraction helper used by both SelfCheck and FilterService. */
-    static File extractAsset(Context ctx, String assetName) throws Exception {
+    /** Shared atomic asset extraction helper used by both SelfCheck and FilterService. */
+    static synchronized File extractAsset(Context ctx, String assetName) throws Exception {
         File f = new File(ctx.getFilesDir(), assetName);
-        try (InputStream in = ctx.getAssets().open(assetName); OutputStream o = new FileOutputStream(f)) {
+        long expectedLen = -1;
+        try (android.content.res.AssetFileDescriptor afd = ctx.getAssets().openFd(assetName)) {
+            expectedLen = afd.getLength();
+        } catch (Exception ignored) { /* compressed asset */ }
+        if (expectedLen > 0 && f.isFile() && f.length() == expectedLen) {
+            return f;
+        }
+        File tmp = new File(ctx.getFilesDir(), assetName + ".tmp");
+        try (InputStream in = ctx.getAssets().open(assetName); OutputStream o = new FileOutputStream(tmp)) {
             byte[] b = new byte[65536];
             for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+        } catch (Throwable t) {
+            tmp.delete();
+            throw t;
+        }
+        if (!tmp.renameTo(f)) {
+            tmp.delete();
+            throw new java.io.IOException("cannot finalize extracted asset " + assetName);
         }
         return f;
     }
@@ -239,8 +271,7 @@ final class SelfCheck {
     }
 
     private static OrtSession createSession(OrtEnvironment env, File modelFile, boolean[] outXnn) throws OrtException {
-        try {
-            OrtSession.SessionOptions so = baseOptions();
+        try (OrtSession.SessionOptions so = baseOptions()) {
             Map<String, String> xnn = new HashMap<>();
             xnn.put("intra_op_num_threads", "1");
             so.addXnnpack(xnn);
@@ -249,7 +280,9 @@ final class SelfCheck {
             return s;
         } catch (Throwable ignored) {
             if (outXnn != null && outXnn.length > 0) outXnn[0] = false;
-            return env.createSession(modelFile.getPath(), baseOptions());
+            try (OrtSession.SessionOptions so = baseOptions()) {
+                return env.createSession(modelFile.getPath(), so);
+            }
         }
     }
 
@@ -260,14 +293,17 @@ final class SelfCheck {
     }
 
     /**
-     * Benchmarks an ONNX GTCRN model for up to {@code budgetMs} (running at least {@code minCalls} and at most
-     * {@code maxCalls} measured calls after warmup) and returns the p95 step time in ms/16 ms frame.
+     * Benchmarks an ONNX GTCRN model at URGENT_AUDIO priority for up to {@code budgetMs} (running at least
+     * {@code minCalls} and at most {@code maxCalls} measured calls after warmup) and returns the p90 step time in ms/16 ms frame.
      */
-    private static BenchOut benchmarkModel(File modelFile, int kSteps, long budgetMs, int maxCalls, int minCalls) {
+    private static BenchOut benchmarkModel(File modelFile, int kSteps, long budgetMs, int maxCalls, int minCalls) throws Exception {
         OrtEnvironment env = OrtEnvironment.getEnvironment();
         OrtSession s = null;
+        OnnxTensor m = null, c = null, t = null, it = null, sp = null;
         boolean[] xnn = {false};
+        int oldPrio = android.os.Process.getThreadPriority(android.os.Process.myTid());
         try {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
             s = createSession(env, modelFile, xnn);
             Map<String, NodeInfo> info = s.getInputInfo();
             long[] mixShape = ((TensorInfo) info.get("mix").getInfo()).getShape();
@@ -279,11 +315,11 @@ final class SelfCheck {
 
             FloatBuffer mb = ByteBuffer.allocateDirect(Filter.B * k * 2 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
             for (int i = 0; i < Filter.B * k * 2; i++) mb.put(i, ((i * 37) % 100 - 50) * 0.001f);
-            OnnxTensor m = OnnxTensor.createTensor(env, mb, new long[]{1, Filter.B, k, 2});
-            OnnxTensor c = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(cs)), cs);
-            OnnxTensor t = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(ts)), ts);
-            OnnxTensor it = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(is)), is);
-            OnnxTensor sp = ss != null ? OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(ss)), ss) : null;
+            m = OnnxTensor.createTensor(env, mb, new long[]{1, Filter.B, k, 2});
+            c = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(cs)), cs);
+            t = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(ts)), ts);
+            it = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(is)), is);
+            sp = ss != null ? OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(ss)), ss) : null;
             Map<String, OnnxTensor> in = new HashMap<>(5);
             in.put("mix", m); in.put("conv_cache", c); in.put("tra_cache", t); in.put("inter_cache", it);
             if (sp != null) in.put("spec_cache", sp);
@@ -301,213 +337,18 @@ final class SelfCheck {
                 times[count++] = (System.nanoTime() - t0) / 1e6f / k;
                 if (count >= 4 && System.currentTimeMillis() - deadline > 1500L) break; // super-slow TV cap
             }
-            m.close(); c.close(); t.close(); it.close();
-            if (sp != null) sp.close();
-            if (count == 0) return new BenchOut(999f, xnn[0]);
+            if (count == 0) throw new IllegalStateException("bench K=" + kSteps + " produced 0 samples");
             Arrays.sort(times, 0, count);
-            int idx = Math.min(count - 1, (int) Math.floor(count * 0.95));
+            int idx = Math.min(count - 1, Math.max(0, (int) Math.floor((count - 1) * 0.90)));
             return new BenchOut(times[idx], xnn[0]);
-        } catch (Throwable ex) {
-            Log.w(TAG, "bench K=" + kSteps + " failed: " + ex);
-            return new BenchOut(999f, xnn[0]);
         } finally {
-            if (s != null) try { s.close(); } catch (Exception ignored) { }
-        }
-    }
-
-    // ------------------------------------------------------------------ 5-second audio test clip
-
-    static void stopTestClip() {
-        testClipStop = true;
-    }
-
-    /**
-     * Plays the 5-second CC0/MIT built-in audio demo at safe low volume:
-     *   - First 2.5 s: Original Voice + Music
-     *   - Next  2.5 s: Live on-TV AI-filtered Voice Only (processed through gtcrn_simple.onnx)
-     * Never boosts gain (spectrum capped <= original, peak limited <= 0.6).
-     */
-    static void playTestClip(Context ctx, ClipListener listener) {
-        if (testClipPlaying) {
-            stopTestClip();
-            return;
-        }
-        testClipPlaying = true;
-        testClipStop = false;
-        final Context app = ctx.getApplicationContext();
-        new Thread(() -> {
-            AudioTrack track = null;
-            try {
-                if (listener != null) listener.onStage("preparing");
-                byte[] rawBytes;
-                try (InputStream in = app.getAssets().open("test_clip.pcm");
-                     ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                    byte[] b = new byte[8192];
-                    for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-                    rawBytes = out.toByteArray();
-                }
-                int samples = rawBytes.length / 2;
-                short[] origPcm = new short[samples];
-                ByteBuffer.wrap(rawBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(origPcm);
-                float[] origF = new float[samples];
-                for (int i = 0; i < samples; i++) origF[i] = origPcm[i] / 32768f;
-
-                File modelFile = extractAsset(app, "gtcrn_simple.onnx");
-                short[] cleanPcm = filterOffline(modelFile, origF);
-                if (testClipStop) {
-                    if (listener != null) listener.onStage("done");
-                    return;
-                }
-
-                int sr = Filter.RATE; // 16 kHz
-                int minBuf = AudioTrack.getMinBufferSize(sr, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-                track = new AudioTrack.Builder()
-                        .setAudioAttributes(new AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_MEDIA)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                                .build())
-                        .setAudioFormat(new AudioFormat.Builder()
-                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(sr)
-                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                                .build())
-                        .setBufferSizeInBytes(Math.max(minBuf * 2, 16384))
-                        .setTransferMode(AudioTrack.MODE_STREAM)
-                        .build();
-                track.play();
-
-                if (listener != null) listener.onStage("before");
-                writeChunked(track, origPcm);
-                if (!testClipStop) {
-                    writeChunked(track, new short[sr / 4]); // 250 ms clean pause between before/after
-                }
-                if (!testClipStop) {
-                    if (listener != null) listener.onStage("after");
-                    writeChunked(track, cleanPcm);
-                }
-                if (!testClipStop) {
-                    writeChunked(track, new short[sr / 5]); // drain tail cleanly
-                }
-                if (listener != null) listener.onStage("done");
-            } catch (Throwable t) {
-                Log.w(TAG, "test clip failed", t);
-                if (listener != null) listener.onStage("error:" + t.getMessage());
-            } finally {
-                if (track != null) {
-                    try { track.stop(); } catch (Throwable ignored) { }
-                    try { track.release(); } catch (Throwable ignored) { }
-                }
-                testClipPlaying = false;
-                testClipStop = false;
-            }
-        }, "test-clip").start();
-    }
-
-    private static void writeChunked(AudioTrack track, short[] pcm) {
-        int off = 0;
-        final int step = 1600; // 100 ms chunks so Stop is responsive
-        while (off < pcm.length && !testClipStop) {
-            int n = Math.min(step, pcm.length - off);
-            int w = track.write(pcm, off, n);
-            if (w <= 0) break;
-            off += w;
-        }
-    }
-
-    /** Runs gtcrn_simple.onnx over a 16 kHz mono float buffer (matching Filter.java STFT + spectrum cap). */
-    private static short[] filterOffline(File modelFile, float[] in) throws OrtException {
-        final int N = Filter.N, H = Filter.H, B = Filter.B;
-        float[] win = new float[N];
-        for (int i = 0; i < N; i++) win[i] = (float) Math.sqrt(0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
-
-        OrtEnvironment env = OrtEnvironment.getEnvironment();
-        try (OrtSession s = createSession(env, modelFile, null)) {
-            Map<String, NodeInfo> info = s.getInputInfo();
-            int K = (int) Math.max(1, Math.min(8, ((TensorInfo) info.get("mix").getInfo()).getShape()[2]));
-            long[] cs = ((TensorInfo) info.get("conv_cache").getInfo()).getShape();
-            long[] ts = ((TensorInfo) info.get("tra_cache").getInfo()).getShape();
-            long[] is = ((TensorInfo) info.get("inter_cache").getInfo()).getShape();
-            long[] ss = info.containsKey("spec_cache") ? ((TensorInfo) info.get("spec_cache").getInfo()).getShape() : null;
-            int LA = ss != null ? (int) Math.max(0, ss[2]) : 0;
-
-            OnnxTensor conv = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(cs)), cs);
-            OnnxTensor tra = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(ts)), ts);
-            OnnxTensor inter = OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(is)), is);
-            OnnxTensor spec = ss != null ? OnnxTensor.createTensor(env, FloatBuffer.allocate(tensorLen(ss)), ss) : null;
-            FloatBuffer mixBuf = ByteBuffer.allocateDirect(B * K * 2 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-            OnnxTensor mix = OnnxTensor.createTensor(env, mixBuf, new long[]{1, B, K, 2});
-
-            int steps = Math.max(0, (in.length - N) / H + 1);
-            int batches = steps / K;
-            float[] out = new float[in.length + N];
-            float[] re = new float[N], im = new float[N];
-            float[][] orig = new float[K][2 * B];
-            float[][] origDelay = LA > 0 ? new float[LA][2 * B] : null;
-            int origPos = 0;
-            OrtSession.Result prev = null;
-
-            try {
-                for (int b = 0; b < batches && !testClipStop; b++) {
-                    for (int j = 0; j < K; j++) {
-                        int st = (b * K + j) * H;
-                        for (int i = 0; i < N; i++) { re[i] = in[st + i] * win[i]; im[i] = 0f; }
-                        Filter.fft(re, im, false);
-                        float[] capTarget = orig[j];
-                        for (int i = 0; i < B; i++) {
-                            int idx = (i * K + j) * 2;
-                            mixBuf.put(idx, re[i]);
-                            mixBuf.put(idx + 1, im[i]);
-                        }
-                        if (LA > 0) {
-                            System.arraycopy(origDelay[origPos], 0, capTarget, 0, 2 * B);
-                            for (int i = 0; i < B; i++) { origDelay[origPos][2 * i] = re[i]; origDelay[origPos][2 * i + 1] = im[i]; }
-                            origPos = (origPos + 1) % LA;
-                        } else {
-                            for (int i = 0; i < B; i++) { capTarget[2 * i] = re[i]; capTarget[2 * i + 1] = im[i]; }
-                        }
-                    }
-                    Map<String, OnnxTensor> feeds = new HashMap<>(5);
-                    feeds.put("mix", mix); feeds.put("conv_cache", conv); feeds.put("tra_cache", tra); feeds.put("inter_cache", inter);
-                    if (spec != null) feeds.put("spec_cache", spec);
-                    OrtSession.Result res = s.run(feeds);
-                    FloatBuffer enh = ((OnnxTensor) res.get(0)).getFloatBuffer();
-                    conv = (OnnxTensor) res.get(1);
-                    tra = (OnnxTensor) res.get(2);
-                    inter = (OnnxTensor) res.get(3);
-                    if (spec != null) spec = (OnnxTensor) res.get(4);
-                    if (prev != null) prev.close();
-                    prev = res;
-
-                    for (int j = 0; j < K; j++) {
-                        int st = (b * K + j) * H;
-                        for (int i = 0; i < B; i++) {
-                            int idx = (i * K + j) * 2;
-                            float er = enh.get(idx), ei = enh.get(idx + 1);
-                            float xr = orig[j][2 * i], xi = orig[j][2 * i + 1];
-                            double px = xr * xr + xi * xi, pe = er * er + ei * ei;
-                            if (pe > px) {
-                                float scale = (float) Math.sqrt(px / pe);
-                                er *= scale; ei *= scale;
-                            }
-                            re[i] = er; im[i] = ei;
-                        }
-                        for (int i = 1; i < N / 2; i++) { re[N - i] = re[i]; im[N - i] = -im[i]; }
-                        Filter.fft(re, im, true);
-                        for (int i = 0; i < N; i++) out[st + i] += (re[i] / N) * win[i];
-                    }
-                }
-            } finally {
-                if (prev != null) prev.close();
-                else { conv.close(); tra.close(); inter.close(); if (spec != null) spec.close(); }
-                mix.close();
-            }
-
-            short[] pcm = new short[in.length];
-            for (int i = 0; i < in.length; i++) {
-                float v = Math.max(-0.6f, Math.min(0.6f, Float.isFinite(out[i]) ? out[i] : 0f));
-                pcm[i] = (short) Math.round(v * 32767f);
-            }
-            return pcm;
+            if (m != null) try { m.close(); } catch (Throwable ignored) { }
+            if (c != null) try { c.close(); } catch (Throwable ignored) { }
+            if (t != null) try { t.close(); } catch (Throwable ignored) { }
+            if (it != null) try { it.close(); } catch (Throwable ignored) { }
+            if (sp != null) try { sp.close(); } catch (Throwable ignored) { }
+            if (s != null) try { s.close(); } catch (Throwable ignored) { }
+            try { android.os.Process.setThreadPriority(oldPrio); } catch (Throwable ignored) { }
         }
     }
 

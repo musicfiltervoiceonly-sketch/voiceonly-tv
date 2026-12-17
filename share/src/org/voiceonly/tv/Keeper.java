@@ -30,6 +30,12 @@ final class Keeper {
     private static volatile int deniedStreak;
     /** Strict atomic serialization so background checks can never race an interactive pairing wait. */
     private static final java.util.concurrent.atomic.AtomicBoolean BUSY = new java.util.concurrent.atomic.AtomicBoolean(false);
+    private static final Object ENSURE_LOCK = new Object();
+    private static boolean pendingEnsure;
+    private static boolean pendingFromUser;
+    private static boolean pendingForceRestart;
+    private static final java.util.List<Runnable> pendingCallbacks = new java.util.ArrayList<>();
+    private static volatile boolean uninstalling;
 
     static void setUiForeground(boolean fg) { uiForeground = fg; }
 
@@ -74,7 +80,7 @@ final class Keeper {
 
     static void set(Context c, boolean on) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("on", on).commit();
-        if (!on) c.startService(new Intent(c, FilterService.class).setAction("stop"));
+        if (!on) c.stopService(new Intent(c, FilterService.class));
     }
 
     /**
@@ -85,29 +91,76 @@ final class Keeper {
         ensure(context, fromUser, false, done);
     }
 
-    static void ensure(Context context, boolean fromUser, boolean bootRecovery, Runnable done) {
-        if (!BUSY.compareAndSet(false, true)) { if (done != null) done.run(); return; }
+    static void ensure(Context context, boolean fromUser, boolean forceRestart, Runnable done) {
+        if (uninstalling) {
+            if (done != null) done.run();
+            return;
+        }
+        synchronized (ENSURE_LOCK) {
+            if (!BUSY.compareAndSet(false, true)) {
+                pendingEnsure = true;
+                pendingFromUser |= fromUser;
+                pendingForceRestart |= forceRestart;
+                if (done != null) pendingCallbacks.add(done);
+                return;
+            }
+        }
         final Context app = context.getApplicationContext();
         new Thread(() -> {
-            try {
-                check(app, fromUser, bootRecovery);
-            } catch (java.net.ConnectException e) {
-                adbReady = false;
-                deniedStreak = 0;
-                status = "Can't reach the TV's debug service. Turn on Developer options → USB debugging"
-                        + " (on Android 11–14+: Wireless debugging), then press Set up.";
-                Log.w(TAG, "adb: " + e);
-            } catch (Throwable t) {
-                status = "Set-up failed: " + t.getMessage();
-                Log.w(TAG, "check failed", t);
-            } finally {
-                BUSY.set(false);
-                if (done != null) done.run();
+            boolean curFromUser = fromUser;
+            boolean curForceRestart = forceRestart;
+            java.util.List<Runnable> curDone = new java.util.ArrayList<>();
+            if (done != null) curDone.add(done);
+            while (true) {
+                try {
+                    if (!uninstalling) check(app, curFromUser, curForceRestart);
+                } catch (java.net.ConnectException e) {
+                    adbReady = false;
+                    deniedStreak = 0;
+                    status = "Can't reach the TV's debug service. Turn on Developer options → USB debugging"
+                            + " (on Android 11–14+: Wireless debugging), then press Set up.";
+                    Log.w(TAG, "adb: " + e);
+                } catch (Throwable t) {
+                    adbReady = false;
+                    status = "Set-up failed: " + t.getMessage();
+                    Log.w(TAG, "check failed", t);
+                }
+                for (Runnable r : curDone) {
+                    try { r.run(); } catch (Throwable ignored) { }
+                }
+                curDone.clear();
+                synchronized (ENSURE_LOCK) {
+                    if (pendingEnsure && !uninstalling) {
+                        curFromUser = pendingFromUser;
+                        curForceRestart = pendingForceRestart;
+                        curDone.addAll(pendingCallbacks);
+                        pendingCallbacks.clear();
+                        pendingEnsure = false;
+                        pendingFromUser = false;
+                        pendingForceRestart = false;
+                        continue;
+                    }
+                    curDone.addAll(pendingCallbacks);
+                    pendingCallbacks.clear();
+                    pendingEnsure = false;
+                    pendingFromUser = false;
+                    pendingForceRestart = false;
+                    BUSY.set(false);
+                    ENSURE_LOCK.notifyAll();
+                    break;
+                }
+            }
+            for (Runnable r : curDone) {
+                try { r.run(); } catch (Throwable ignored) { }
             }
         }, "keeper").start();
     }
 
-    private static void check(Context app, boolean fromUser, boolean bootRecovery) throws Exception {
+    private static void check(Context app, boolean fromUser, boolean forceRestart) throws Exception {
+        android.content.SharedPreferences switchPrefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean bootRecovery = switchPrefs.getBoolean("boot_recovery", false);
+        if (bootRecovery) switchPrefs.edit().putBoolean("boot_recovery", false).apply();
+
         final boolean on = isOn(app);
         final String pkg = app.getPackageName();
         if (on && SelfCheck.isHardwareBlocked(app)) {
@@ -124,7 +177,7 @@ final class Keeper {
             Log.i(TAG, "skipping background ADB check (not yet authorized)");
             return;
         }
-        Log.i(TAG, "check: on=" + on + " fromUser=" + fromUser + " boot=" + bootRecovery + " allowPrompt=" + allowPrompt);
+        Log.i(TAG, "check: on=" + on + " fromUser=" + fromUser + " forceRestart=" + forceRestart + " boot=" + bootRecovery + " allowPrompt=" + allowPrompt);
         try (AdbClient a = AdbConnector.open(app, bootRecovery)) {
             Log.i(TAG, "connected to the debug service");
             if (allowPrompt) status = "Waiting for you to allow debugging on the TV (tick \"Always allow\")…";
@@ -160,7 +213,7 @@ final class Keeper {
             ensureLowRamGuard(app, a);
             String pid = a.run("pidof " + HELPER).trim();
             if (!pid.matches("[0-9\\s]+")) pid = "";
-            if (!on) {
+            if (!isOn(app) || uninstalling) {
                 if (!pid.isEmpty()) a.run("kill " + pid);
                 status = "Off";
                 return;
@@ -182,6 +235,11 @@ final class Keeper {
                     pid = "";
                 }
             }
+            if (!isOn(app) || uninstalling) {
+                if (!pid.isEmpty()) a.run("kill " + pid);
+                status = "Off";
+                return;
+            }
             if (pid.isEmpty()) {
                 Log.i(TAG, "starting helper");
                 String started = a.run("umask 077; VOICEONLY_ID='" + id + "' CLASSPATH='" + apk.replace("'", "'\\''") + "' setsid nohup app_process / --nice-name=" + HELPER + " " + pkg
@@ -193,15 +251,17 @@ final class Keeper {
                 }
                 Log.i(TAG, "helper started");
             }
+            if (!isOn(app) || uninstalling) { status = "Off"; return; }
             if (FilterService.active) { status = "On"; return; }
-            if (!fromUser && ((android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE)).isMusicActive()) {
-                String top = a.run("umask 077; f=" + TMP_DIR + "/voiceonly-act-$$.txt; dumpsys activity activities > $f 2>/dev/null; grep mResumedActivity $f; rm -f $f");
+            if (!fromUser && !forceRestart && ((android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE)).isMusicActive()) {
+                String top = a.run("umask 077; f=" + TMP_DIR + "/voiceonly-act-$$.txt; dumpsys activity activities > $f 2>/dev/null; grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' $f; rm -f $f");
                 String home = homePackage(app);
                 if (!(home != null && top.contains(" " + home + "/")) && !top.contains(" " + pkg + "/")) {
                     status = "Starts when nothing is playing";
                     return;
                 }
             }
+            if (!isOn(app) || uninstalling) { status = "Off"; return; }
             status = "Starting…";
             a.run("am start -n " + pkg + "/.StartActivity");
         }
@@ -214,8 +274,11 @@ final class Keeper {
         final String verFile = TMP_DIR + "/.voiceonly-lowram.ver";
         if (!isLowRamGuardEnabled(app)) {
             try {
-                String pid = a.run("p=$(cat " + pidFile + " 2>/dev/null); [ -n \"$p\" ] && grep -q " + file + " /proc/$p/cmdline 2>/dev/null && echo $p").trim();
-                if (!pid.isEmpty()) a.run("kill " + pid + " 2>/dev/null; rm -f " + pidFile + " " + TMP_DIR + "/" + file + " " + verFile);
+                String pid = a.run("p=$(cat " + pidFile + " 2>/dev/null); [ -n \"$p\" ] && tr '\\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q " + file + " && echo $p").trim();
+                StringBuilder offCmd = new StringBuilder();
+                if (!pid.isEmpty()) offCmd.append("kill ").append(pid).append(" 2>/dev/null; ");
+                offCmd.append("rm -f ").append(pidFile).append(" ").append(TMP_DIR).append("/").append(file).append(" ").append(verFile);
+                a.run(offCmd.toString());
             } catch (Throwable ignored) { }
             return;
         }
@@ -229,7 +292,7 @@ final class Keeper {
             }
             String ver = Integer.toHexString(java.util.Arrays.hashCode(script));
             String have = a.run("cat " + verFile + " 2>/dev/null").trim();
-            String pid = a.run("p=$(cat " + pidFile + " 2>/dev/null); [ -n \"$p\" ] && grep -q " + file + " /proc/$p/cmdline 2>/dev/null && echo $p").trim();
+            String pid = a.run("p=$(cat " + pidFile + " 2>/dev/null); [ -n \"$p\" ] && tr '\\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q " + file + " && echo $p").trim();
             if (!pid.isEmpty() && ver.equals(have)) return;
             String b64 = android.util.Base64.encodeToString(script, android.util.Base64.NO_WRAP);
             a.run("echo '" + b64 + "' | base64 -d > " + TMP_DIR + "/" + file + " && echo " + ver + " > " + verFile);
@@ -246,36 +309,56 @@ final class Keeper {
     static void prepareCleanUninstall(Context context, Runnable done) {
         final Context app = context.getApplicationContext();
         new Thread(() -> {
+            uninstalling = true;
             try {
                 set(app, false);
                 setLowRamGuardEnabled(app, false);
                 KeeperJob.cancelAll(app);
                 app.stopService(new Intent(app, FilterService.class));
+                try {
+                    java.io.File apk = UpdateFileProvider.apkFile(app);
+                    apk.delete();
+                    if (apk.getParentFile() != null) new java.io.File(apk.getParentFile(), "update.apk.part").delete();
+                } catch (Throwable ignored) { }
+                synchronized (ENSURE_LOCK) {
+                    long waitUntil = System.currentTimeMillis() + 3_000L;
+                    while (BUSY.get()) {
+                        long rem = waitUntil - System.currentTimeMillis();
+                        if (rem <= 0) break;
+                        try { ENSURE_LOCK.wait(rem); } catch (InterruptedException ignored) { break; }
+                    }
+                }
                 try (AdbClient a = AdbConnector.open(app, false)) {
                     if (a.handshake(4_000, false)) {
+                        String pkg = app.getPackageName();
                         StringBuilder cmd = new StringBuilder();
                         cmd.append("p=$(pidof ").append(HELPER).append(" 2>/dev/null); [ -n \"$p\" ] && kill $p 2>/dev/null; ");
                         cmd.append("lp=$(cat ").append(TMP_DIR).append("/.voiceonly-lowram.pid 2>/dev/null); ");
-                        cmd.append("[ -n \"$lp\" ] && grep -q voiceonly-lowram.sh /proc/$lp/cmdline 2>/dev/null && kill $lp 2>/dev/null; ");
-                        cmd.append("dumpsys deviceidle whitelist -").append(app.getPackageName()).append(" 2>/dev/null; ");
+                        cmd.append("[ -n \"$lp\" ] && tr '\\0' ' ' < /proc/$lp/cmdline 2>/dev/null | grep -q voiceonly-lowram.sh && kill $lp 2>/dev/null; ");
+                        cmd.append("for q in $(ps -A -o PID,ARGS 2>/dev/null | grep -E '(^|/)sh /data/local/tmp/voiceonly-lowram\\.sh' | sed 's/^ *//' | cut -d' ' -f1); do kill $q 2>/dev/null; done; ");
+                        cmd.append("appops set ").append(pkg).append(" PROJECT_MEDIA default 2>/dev/null; ");
+                        cmd.append("appops set ").append(pkg).append(" APP_AUTO_START default 2>/dev/null; ");
+                        cmd.append("dumpsys deviceidle whitelist -").append(pkg).append(" 2>/dev/null; ");
                         android.content.SharedPreferences sp = app.getSharedPreferences("voiceonly", Context.MODE_PRIVATE);
-                        if (sp.contains("prev_adb_conn_time")) {
+                        boolean restoreAdbConnTime = sp.contains("prev_adb_conn_time");
+                        if (restoreAdbConnTime) {
                             String prev = sp.getString("prev_adb_conn_time", "__unset__");
                             if ("__unset__".equals(prev)) {
                                 cmd.append("settings delete global adb_allowed_connection_time 2>/dev/null; ");
                             } else if (prev != null && prev.matches("[0-9]+")) {
                                 cmd.append("settings put global adb_allowed_connection_time ").append(prev).append(" 2>/dev/null; ");
                             }
-                            sp.edit().remove("prev_adb_conn_time").apply();
                         }
                         cmd.append("rm -f ").append(TMP_DIR).append("/voiceonly-* ").append(TMP_DIR).append("/.voiceonly-*");
                         a.run(cmd.toString());
+                        if (restoreAdbConnTime) sp.edit().remove("prev_adb_conn_time").apply();
                         Log.i(TAG, "clean uninstall preparation complete");
                     }
                 } catch (Throwable t) {
                     Log.w(TAG, "clean uninstall adb step skipped: " + t);
                 }
             } finally {
+                uninstalling = false;
                 if (done != null) done.run();
             }
         }, "uninstall-prep").start();

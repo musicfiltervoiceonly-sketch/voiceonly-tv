@@ -3,53 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="1;url=https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk">
-<title data-ar="تنزيل فلتر الموسيقى للتلفزيون (APK)" data-en="Download Voice Only TV (APK)">Download Voice Only TV (APK)</title>
-<meta name="theme-color" content="#08090d">
+<meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="1;url=https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk"></noscript>
+<title data-i18n="apk.title">Download Music Filter TV (APK)</title>
+<meta name="theme-color" content="#110c08">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="canonical" href="https://musicfilter.org/apk/">
+<link rel="stylesheet" href="../brand.css">
 <link rel="stylesheet" href="../styles.css">
 <script src="../config.js"></script>
 <script src="../i18n.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#main-content">
-  <span class="ar-only">تجاوز إلى المحتوى الرئيسي</span>
-  <span class="en-only">Skip to main content</span>
-</a>
+<a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
+
 <nav class="nav" aria-label="Primary">
   <div class="nav-inner">
-    <a class="brand" href="../"><span class="brand-dot" aria-hidden="true">V</span><span class="ar-only">فلتر الموسيقى</span><span class="en-only">Voice Only</span></a>
-    <button class="lang-btn" type="button" data-lang-toggle>العربية</button>
+    <div class="nav-links nav-links-start">
+      <a href="../" data-i18n="nav.home">Home</a>
+      <a href="../install/" data-i18n="nav.install">Install Guide</a>
+    </div>
+
+    <a class="brand" href="../">
+      <span class="brand-logo-slot" aria-hidden="true">
+        <img src="../logo.svg" alt="" width="38" height="38">
+      </span>
+      <span class="brand-name-wrap">
+        <span class="brand-title" data-i18n="brand.name">Music Filter</span>
+        <span class="brand-tag">TV</span>
+      </span>
+    </a>
+
+    <div class="nav-end"></div>
   </div>
 </nav>
-<main id="main-content" class="container" tabindex="-1" style="padding-top:48px;max-width:680px">
-  <div class="card" style="text-align:center">
-    <div class="pill-row"><span class="pill green" data-cfg="version">v2.0</span><span class="pill blue">Android TV / Google TV 10–16</span></div>
-    <h1 style="font-size:28px" class="ar-only">جارٍ تنزيل تطبيق فلتر الموسيقى للتلفزيون…</h1>
-    <h1 style="font-size:28px" class="en-only">Downloading Voice Only TV…</h1>
-    <p class="ar-only" style="color:var(--muted)">إذا لم يبدأ التنزيل تلقائيًا في متصفح التلفزيون أو تطبيق Downloader، اضغط على الزر أدناه:</p>
-    <p class="en-only" style="color:var(--muted)">If the download doesn't start automatically on your TV browser or Downloader app, press the button below:</p>
-    <p style="margin:22px 0">
+
+<div class="lang-strip" role="navigation" aria-label="Select language" data-lang-strip></div>
+
+<main id="main-content" class="container container-compact" tabindex="-1" style="padding-top:52px">
+  <div class="card apk-card">
+    <div class="apk-orb" aria-hidden="true">
+      <img src="../logo.svg" alt="" width="76" height="76">
+    </div>
+    <div class="pill-row" style="margin-bottom:16px">
+      <span class="pill green"><span class="pill-dot" aria-hidden="true"></span><span data-cfg="version">v2.0</span></span>
+      <span class="pill blue">Android TV / Google TV 10–16</span>
+    </div>
+    <h1 style="font-size:clamp(24px,3.6vw,30px);margin-bottom:10px" data-i18n="apk.h1">Downloading Music Filter TV…</h1>
+    <p style="color:var(--muted);margin-top:0" data-i18n="apk.lead">If the download doesn't start automatically on your TV browser or Downloader app, press the button below:</p>
+
+    <p style="margin:24px 0">
       <a id="apk-direct-link" class="btn btn-primary" data-cfg-href="apkUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk">
-        <span class="ar-only">تنزيل VoiceOnly-TV-v2.0.apk</span>
-        <span class="en-only">Download VoiceOnly-TV-v2.0.apk</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-i18n-html="apk.btnHtml">Download <span data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</span></span>
       </a>
     </p>
-    <p style="font-size:13px;color:var(--muted)">
-      <span class="ar-only">بصمة SHA-256 للتحقق:</span>
-      <span class="en-only">Verify SHA-256:</span><br>
-      <code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code>
-      <button class="copy-btn" type="button" data-copy-cfg="apkSha256" data-label-en="APK SHA-256 checksum" data-label-ar="بصمة SHA-256 للتطبيق" style="margin-top:8px" aria-label="Copy APK SHA-256 checksum">Copy</button>
-    </p>
-    <p style="margin-top:18px">
-      <a class="btn btn-ghost" href="../install/">
-        <span class="ar-only">عرض خطوات التثبيت</span>
-        <span class="en-only">View Install Guide</span>
-      </a>
+
+    <div class="sha-chip" style="justify-content:center;text-align:center">
+      <span>
+        <span data-i18n="apk.verifySha">Verify SHA-256:</span><br>
+        <code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code>
+      </span>
+      <button class="copy-btn" type="button" data-copy-cfg="apkSha256" data-copy-label-key="common.copyShaAria" aria-label="Copy APK SHA-256 checksum">Copy</button>
+    </div>
+
+    <p style="margin-top:22px;margin-bottom:0">
+      <a class="btn btn-ghost" href="../install/" data-i18n="apk.viewGuide">View Install Guide</a>
     </p>
   </div>
 </main>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   if (window.VOICEONLY_CONFIG && window.VOICEONLY_CONFIG.apkUrl) {

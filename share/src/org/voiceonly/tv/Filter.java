@@ -146,6 +146,8 @@ class Filter implements Runnable {
     static volatile int delayMs = 110;
     static volatile boolean delayOn;
     private static Thread delayServer;
+    private volatile java.net.ServerSocket linkServer;
+    private volatile Thread linkThread;
     private float delayAvg = -1;
     private final Object linkWake = new Object();
     private volatile boolean lastSentFiltering;
@@ -156,13 +158,19 @@ class Filter implements Runnable {
     static synchronized void serveDelay() {
         if (delayServer != null) return;
         delayServer = new Thread(() -> {
-            try (java.net.ServerSocket ss = new java.net.ServerSocket(DELAY_PORT, 4, java.net.InetAddress.getByName("127.0.0.1"))) {
+            try (java.net.ServerSocket ss = new java.net.ServerSocket()) {
+                ss.setReuseAddress(true);
+                ss.bind(new java.net.InetSocketAddress(java.net.InetAddress.getByName("127.0.0.1"), DELAY_PORT), 4);
                 while (true) {
                     try (java.net.Socket c = ss.accept()) {
                         c.getOutputStream().write(((delayOn ? "on " + delayMs : "off") + "\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                     } catch (Exception ignored) { }
                 }
-            } catch (Exception e) { Log.w(TAG, "delay port: " + e); }
+            } catch (Exception e) {
+                Log.w(TAG, "delay port: " + e);
+            } finally {
+                synchronized (Filter.class) { delayServer = null; }
+            }
         }, "delay");
         delayServer.setDaemon(true);
         delayServer.start();
@@ -174,55 +182,6 @@ class Filter implements Runnable {
         return (int) n;
     }
 
-    /** Fast (~0.2 s) p95 step-time benchmark for K=1 model to choose Low-Latency (K=1) vs Lite (K=4) per TV CPU. */
-    static float benchmarkK1Ms(File modelFile) {
-        OrtEnvironment e = OrtEnvironment.getEnvironment();
-        OrtSession s = null;
-        try {
-            try {
-                OrtSession.SessionOptions so = baseOptions();
-                Map<String, String> xnn = new HashMap<>();
-                xnn.put("intra_op_num_threads", "1");
-                so.addXnnpack(xnn);
-                s = e.createSession(modelFile.getPath(), so);
-            } catch (Throwable ignored) {
-                s = e.createSession(modelFile.getPath(), baseOptions());
-            }
-            Map<String, NodeInfo> info = s.getInputInfo();
-            long[] cs = ((TensorInfo) info.get("conv_cache").getInfo()).getShape();
-            long[] ts = ((TensorInfo) info.get("tra_cache").getInfo()).getShape();
-            long[] is = ((TensorInfo) info.get("inter_cache").getInfo()).getShape();
-            long[] ss = info.containsKey("spec_cache") ? ((TensorInfo) info.get("spec_cache").getInfo()).getShape() : null;
-            FloatBuffer mb = ByteBuffer.allocateDirect(B * 2 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-            OnnxTensor m = OnnxTensor.createTensor(e, mb, new long[]{1, B, 1, 2});
-            OnnxTensor c = OnnxTensor.createTensor(e, FloatBuffer.allocate(tensorLen(cs)), cs);
-            OnnxTensor t = OnnxTensor.createTensor(e, FloatBuffer.allocate(tensorLen(ts)), ts);
-            OnnxTensor it = OnnxTensor.createTensor(e, FloatBuffer.allocate(tensorLen(is)), is);
-            OnnxTensor sp = ss != null ? OnnxTensor.createTensor(e, FloatBuffer.allocate(tensorLen(ss)), ss) : null;
-            Map<String, OnnxTensor> in = new HashMap<>(5);
-            in.put("mix", m); in.put("conv_cache", c); in.put("tra_cache", t); in.put("inter_cache", it);
-            if (sp != null) in.put("spec_cache", sp);
-            float[] times = new float[20];
-            for (int i = 0; i < 25; i++) {
-                long t0 = System.nanoTime();
-                try (OrtSession.Result r = s.run(in)) {
-                    // consume
-                }
-                long dt = System.nanoTime() - t0;
-                if (i >= 5) times[i - 5] = dt / 1e6f;
-            }
-            m.close(); c.close(); t.close(); it.close();
-            if (sp != null) sp.close();
-            java.util.Arrays.sort(times);
-            return times[18]; // p95 of 20 steps
-        } catch (Throwable ex) {
-            Log.w(TAG, "k1 bench failed: " + ex);
-            return 999f;
-        } finally {
-            if (s != null) try { s.close(); } catch (Exception ignored) { }
-        }
-    }
-
     Filter(Context ctx, MediaProjection projection, File modelFile) throws OrtException {
         serveDelay();
         this.ctx = ctx;
@@ -230,8 +189,7 @@ class Filter implements Runnable {
         OrtSession built = null;
         // Try ORT XNNPACK EP on all TVs (1 thread, no busy-spinning: faster ARM NEON inference + cooler CPU).
         // Any failure falls back seamlessly to the plain single-threaded CPU session below.
-        try {
-            OrtSession.SessionOptions so = baseOptions();
+        try (OrtSession.SessionOptions so = baseOptions()) {
             Map<String, String> xnn = new HashMap<>();
             xnn.put("intra_op_num_threads", "1");
             so.addXnnpack(xnn);
@@ -240,7 +198,13 @@ class Filter implements Runnable {
             Log.w(TAG, "xnnpack session failed, plain CPU: " + t);
         }
         xnnpack = built != null;
-        model = built != null ? built : env.createSession(modelFile.getPath(), baseOptions());
+        if (built != null) {
+            model = built;
+        } else {
+            try (OrtSession.SessionOptions so = baseOptions()) {
+                model = env.createSession(modelFile.getPath(), so);
+            }
+        }
         Map<String, NodeInfo> info = model.getInputInfo();
         long[] shape = ((TensorInfo) info.get("mix").getInfo()).getShape();
         K = (int) Math.max(1, Math.min(8, shape[2]));
@@ -324,13 +288,16 @@ class Filter implements Runnable {
 
     /** Two-way link with the helper: we say "filtering"/"off" every 100 ms, it answers "down n" or "wait". */
     private void serveLink() throws java.io.IOException {
-        final java.net.ServerSocket ss;
+        final java.net.ServerSocket ss = new java.net.ServerSocket();
         try {
-            ss = new java.net.ServerSocket(LINK_PORT, 1, java.net.InetAddress.getByName("127.0.0.1"));
+            ss.setReuseAddress(true);
+            ss.bind(new java.net.InetSocketAddress(java.net.InetAddress.getByName("127.0.0.1"), LINK_PORT), 1);
         } catch (java.io.IOException e) {
+            try { ss.close(); } catch (Throwable ignored) { }
             throw new java.io.IOException("link port busy, this round can't filter: " + e);
         }
         ss.setSoTimeout(500);
+        linkServer = ss;
         Thread t = new Thread(() -> {
             try (java.net.ServerSocket server = ss) {
                 while (running && !stopped) {
@@ -399,9 +366,12 @@ class Filter implements Runnable {
                         if (wasLinked && running && !stopped && cb != null) cb.run();
                     }
                 }
-            } catch (Exception e) { Log.w(TAG, "link: " + e); }
+            } catch (Exception e) {
+                if (running && !stopped) Log.w(TAG, "link: " + e);
+            }
         }, "link");
         t.setDaemon(true);
+        linkThread = t;
         t.start();
     }
     /** Test switch: the voice goes silent, so only what leaks of the original reaches the TV's output. */
@@ -477,8 +447,14 @@ class Filter implements Runnable {
                     .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(IN_RATE)
                             .setChannelMask(AudioFormat.CHANNEL_IN_STEREO).build())
                     .setBufferSizeInBytes(Math.max(min, chunk * 4 * (K + 6))).build();
+            if (rec.getState() != AudioRecord.STATE_INITIALIZED) {
+                throw new IllegalStateException("AudioRecord failed to initialize");
+            }
             startOutputs = outputs(am);
             out = voiceTrack(TARGET_FRAMES);
+            if (out.getState() != AudioTrack.STATE_INITIALIZED) {
+                throw new IllegalStateException("AudioTrack failed to initialize");
+            }
             players(am.getActivePlaybackConfigurations());
             am.registerAudioPlaybackCallback(watch, new Handler(cb.getLooper()));
             am.registerAudioDeviceCallback(devices, new Handler(cb.getLooper()));
@@ -492,11 +468,24 @@ class Filter implements Runnable {
             wantOn = false;
             running = false;
             delayOn = false;
-            am.unregisterAudioPlaybackCallback(watch);
-            am.unregisterAudioDeviceCallback(devices);
+            java.net.ServerSocket ls = linkServer;
+            linkServer = null;
+            if (ls != null) try { ls.close(); } catch (Throwable ignored) { }
+            wakeLink();
+            Thread lt = linkThread;
+            linkThread = null;
+            if (lt != null) try { lt.join(1000); } catch (InterruptedException ignored) { }
+            try { am.unregisterAudioPlaybackCallback(watch); } catch (Throwable ignored) { }
+            try { am.unregisterAudioDeviceCallback(devices); } catch (Throwable ignored) { }
             cb.quitSafely();
-            if (out != null) { out.stop(); out.release(); }
-            if (rec != null) { rec.stop(); rec.release(); }
+            if (out != null) {
+                try { out.stop(); } catch (Throwable ignored) { }
+                try { out.release(); } catch (Throwable ignored) { }
+            }
+            if (rec != null) {
+                try { rec.stop(); } catch (Throwable ignored) { }
+                try { rec.release(); } catch (Throwable ignored) { }
+            }
             Log.i(TAG, "stopped, sound normal");
         }
     }
@@ -524,12 +513,19 @@ class Filter implements Runnable {
         final float inv65536 = 1f / 65536f;
         final float lp49Center = lowpass49[24];
         while (running) {
-            int got = 0;
+            int got = 0, zeros = 0;
             while (got < pcm.length && running) {
                 int r = rec.read(pcm, got, pcm.length - got);
                 if (r < 0) throw new IllegalStateException("capture failed: " + r);
+                if (r == 0) {
+                    if (++zeros >= 50) throw new IllegalStateException("capture stalled (50 zero reads)");
+                    try { Thread.sleep(10); } catch (InterruptedException e) { running = false; break; }
+                    continue;
+                }
+                zeros = 0;
                 got += r;
             }
+            if (!running || got < pcm.length) break;
             int totalFrames = chunk * K;
             readFrames += totalFrames;
             long t0 = System.nanoTime();
@@ -793,18 +789,20 @@ class Filter implements Runnable {
                 orig[j][2 * i] = xr; orig[j][2 * i + 1] = xi;
             }
         }
-        // The new state goes in prev either way, so a reset closes it.
+        // Close previous state (either last Result or initial standalone zero tensors) before replacing.
+        closeState();
         conv = (OnnxTensor) r.get(1); tra = (OnnxTensor) r.get(2); inter = (OnnxTensor) r.get(3);
         if (LA > 0) specCache = (OnnxTensor) r.get(4);
-        if (prev != null) prev.close();
         prev = r;
         boolean ok = true;
         for (int j = 0; j < K; j++) {
             re = sre[j]; im = sim[j];
             double ex = 0, ee = 0, tx = 0, te = 0;
             for (int i = 0; i < B; i++) {
+                if (!Float.isFinite(re[i]) || !Float.isFinite(im[i])) { ok = false; break; }
                 float xr = orig[j][2 * i], xi = orig[j][2 * i + 1];
-                double px = xr * xr + xi * xi, pe = re[i] * re[i] + im[i] * im[i];
+                double px = (double) xr * xr + (double) xi * xi;
+                double pe = (double) re[i] * re[i] + (double) im[i] * im[i];
                 if (pe > px) {   // never louder than the original, at any frequency
                     float k = (float) Math.sqrt(px / pe);
                     re[i] *= k; im[i] *= k; pe = px;
@@ -812,7 +810,7 @@ class Filter implements Runnable {
                 ex += px; ee += pe;
                 if (i >= 160 && i < 230) { tx += px; te += pe; }
             }
-            if (!Double.isFinite(ex) || !Double.isFinite(ee) || !Double.isFinite(te) || !Double.isFinite(tx)) { ok = false; break; }
+            if (!ok || !Double.isFinite(ex) || !Double.isFinite(ee) || !Double.isFinite(te) || !Double.isFinite(tx)) { ok = false; break; }
             float g = gate(ex, ee);
             for (int i = 0; i < B; i++) { re[i] *= g; im[i] *= g; }
             topGainPrevs[j] = j == 0 ? topGain : topGains[j - 1];

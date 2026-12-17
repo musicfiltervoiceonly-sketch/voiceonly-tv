@@ -17,6 +17,13 @@ public class ShellContext extends ContextWrapper {
     @Override public String getPackageName() { return PACKAGE; }
     @Override public String getOpPackageName() { return PACKAGE; }
     @Override public String getAttributionTag() { return null; }
+    @Override public android.content.pm.ApplicationInfo getApplicationInfo() {
+        android.content.pm.ApplicationInfo info = new android.content.pm.ApplicationInfo();
+        info.packageName = PACKAGE;
+        info.uid = android.os.Process.myUid();
+        info.targetSdkVersion = android.os.Build.VERSION.SDK_INT;
+        return info;
+    }
     /** Android 14+ (API 34+) AudioManager.setContext() queries context.getDeviceId(). */
     @Override public int getDeviceId() { return android.content.Context.DEVICE_ID_DEFAULT; }
     @Override public AttributionSource getAttributionSource() {

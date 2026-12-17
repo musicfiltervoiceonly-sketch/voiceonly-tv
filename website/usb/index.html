@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="1;url=https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip"></noscript>
+<title>Download Music Filter TV (FAT32 USB Kit)</title>
+<meta name="theme-color" content="#110c08">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="canonical" href="https://musicfilter.org/usb/">
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="../styles.css">
+<script src="../config.js"></script>
+<script src="../i18n.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
+
+<nav class="nav" aria-label="Primary">
+  <div class="nav-inner">
+    <div class="nav-links nav-links-start">
+      <a href="../" data-i18n="nav.home">Home</a>
+      <a href="../install/" data-i18n="nav.install">Install Guide</a>
+    </div>
+
+    <a class="brand" href="../">
+      <span class="brand-logo-slot" aria-hidden="true">
+        <img src="../logo.svg" alt="" width="38" height="38">
+      </span>
+      <span class="brand-name-wrap">
+        <span class="brand-title" data-i18n="brand.name">Music Filter</span>
+        <span class="brand-tag">TV</span>
+      </span>
+    </a>
+
+    <div class="nav-end"></div>
+  </div>
+</nav>
+
+<div class="lang-strip" role="navigation" aria-label="Select language" data-lang-strip></div>
+
+<main id="main-content" class="container container-compact" tabindex="-1" style="padding-top:52px">
+  <div class="card apk-card">
+    <div class="apk-orb" aria-hidden="true">
+      <img src="../logo.svg" alt="" width="76" height="76">
+    </div>
+    <div class="pill-row" style="margin-bottom:16px">
+      <span class="pill green"><span class="pill-dot" aria-hidden="true"></span><span data-cfg="version">v2.0</span></span>
+      <span class="pill blue">FAT32 USB Kit (APK + PDF Manuals)</span>
+    </div>
+    <h1 style="font-size:clamp(24px,3.6vw,30px);margin-bottom:10px">Downloading Music Filter TV USB Kit…</h1>
+    <p style="color:var(--muted);margin-top:0">Includes the APK, printable Arabic &amp; English PDF manuals, and <code>SHA256SUMS.txt</code>. If the download doesn't start automatically, press the button below:</p>
+
+    <p style="margin:24px 0">
+      <a id="usb-direct-link" class="btn btn-primary" data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download <span data-cfg="usbKitFilename">VoiceOnly-TV-v2.0-USB-Kit.zip</span></span>
+      </a>
+    </p>
+
+    <p style="margin-top:22px;margin-bottom:0">
+      <a class="btn btn-ghost" href="../install/" data-i18n="apk.viewGuide">View Install Guide</a>
+    </p>
+  </div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.VOICEONLY_CONFIG && window.VOICEONLY_CONFIG.usbKitUrl) {
+    setTimeout(function () { window.location.href = window.VOICEONLY_CONFIG.usbKitUrl; }, 600);
+  }
+});
+</script>
+</body>
+</html>

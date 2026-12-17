@@ -4,6 +4,6 @@
   "minSdk": 29,
   "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk",
   "sha256": "db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f",
-  "notesEn": "Voice Only v2.0: clean-licensed neural model (clean_v5_75k, 16 ch, 2-frame look-ahead), automatic Hardware Self-Check + 5 s audio test, Android TV 11-16 Wireless Debugging with Phone QR Pairing, and one-click SHA-256 manual updater.",
-  "notesAr": "الإصدار 2.0: نموذج ذكاء اصطناعي نظيف الترخيص (clean_v5_75k)، فحص تلقائي للتلفزيون مع تجربة صوتية 5 ثوانٍ، دعم Android TV 11-16 عبر تصحيح الأخطاء اللاسلكي واقتران QR بالهاتف، وتحديث يدوي آمن بضغطة واحدة مع التحقق من SHA-256."
+  "notesEn": "Voice Only v2.0: clean-licensed neural model (clean_v5_75k, 16 ch, 2-frame look-ahead), silent 5-second Hardware Self-Check, Android TV 11-16 Wireless Debugging with Phone QR Pairing, and one-click SHA-256 manual updater.",
+  "notesAr": "الإصدار 2.0: نموذج ذكاء اصطناعي نظيف الترخيص (clean_v5_75k)، فحص تلقائي صامت للتلفزيون خلال 5 ثوانٍ، دعم Android TV 11-16 عبر تصحيح الأخطاء اللاسلكي واقتران QR بالهاتف، وتحديث يدوي آمن بضغطة واحدة مع التحقق من SHA-256."
 }

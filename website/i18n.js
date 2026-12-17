@@ -1,46 +1,160 @@
-/* Lightweight zero-dependency Arabic (RTL) / English (LTR) language switcher + config binder. */
+/* Global 20-language zero-dependency i18n engine + release config binder.
+ * Supports LTR & RTL scripts, auto-detection (?lang -> localStorage -> browser),
+ * on-demand locale script loading (works on https://, http://, and file://),
+ * and full accessibility announcements. */
 (function () {
   var KEY = "voiceonly_lang";
 
-  function detectLang() {
-    try {
-      var m = /[?&]lang=(ar|en)(?:&|$)/i.exec(location.search || "");
-      if (m) return m[1].toLowerCase();
-      var saved = localStorage.getItem(KEY);
-      if (saved === "ar" || saved === "en") return saved;
-    } catch (e) {}
-    var nav = (navigator.language || navigator.userLanguage || "en").toLowerCase();
-    return nav.indexOf("ar") === 0 ? "ar" : "en";
+  var LANGUAGES = [
+    { code: "en", label: "English",          dir: "ltr" },
+    { code: "ar", label: "العربية",          dir: "rtl" },
+    { code: "es", label: "Español",          dir: "ltr" },
+    { code: "fr", label: "Français",         dir: "ltr" },
+    { code: "de", label: "Deutsch",          dir: "ltr" },
+    { code: "pt", label: "Português",        dir: "ltr" },
+    { code: "it", label: "Italiano",         dir: "ltr" },
+    { code: "nl", label: "Nederlands",       dir: "ltr" },
+    { code: "pl", label: "Polski",           dir: "ltr" },
+    { code: "tr", label: "Türkçe",           dir: "ltr" },
+    { code: "ru", label: "Русский",          dir: "ltr" },
+    { code: "ur", label: "اردو",             dir: "rtl" },
+    { code: "fa", label: "فارسی",            dir: "rtl" },
+    { code: "id", label: "Bahasa Indonesia", dir: "ltr" },
+    { code: "ms", label: "Bahasa Melayu",    dir: "ltr" },
+    { code: "hi", label: "हिन्दी",            dir: "ltr" },
+    { code: "bn", label: "বাংলা",            dir: "ltr" },
+    { code: "zh", label: "简体中文",          dir: "ltr" },
+    { code: "ja", label: "日本語",            dir: "ltr" },
+    { code: "ko", label: "한국어",            dir: "ltr" }
+  ];
+
+  var LANG_MAP = {};
+  for (var i = 0; i < LANGUAGES.length; i++) {
+    LANG_MAP[LANGUAGES[i].code] = LANGUAGES[i];
   }
 
-  function applyLang(lang) {
-    var html = document.documentElement;
-    html.lang = lang;
-    html.dir = lang === "ar" ? "rtl" : "ltr";
-    try { localStorage.setItem(KEY, lang); } catch (e) {}
-    var btns = document.querySelectorAll("[data-lang-toggle]");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].textContent = lang === "ar" ? "English" : "العربية";
-      btns[i].setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+  // Resolve base URL from the i18n.js <script> tag so subpages (/install/, etc.) find ../locales/
+  var BASE_URL = (function () {
+    var scripts = document.getElementsByTagName("script");
+    for (var s = scripts.length - 1; s >= 0; s--) {
+      var src = scripts[s].getAttribute("src") || "";
+      if (/(^|\/)i18n\.js(\?.*)?$/.test(src)) {
+        return src.replace(/i18n\.js(\?.*)?$/, "");
+      }
     }
+    return "";
+  })();
+
+  var LOCALES = { en: {} };
+  var INFLIGHT = {};
+  var DEFAULT_SNAPSHOT = { text: [], html: [], placeholder: [], aria: [], title: null };
+  var snapshotCaptured = false;
+  var currentLang = "en";
+  var requestSeq = 0;
+  var renderedSeq = 0;
+
+  window.__VO_LOCALE = function (code, dict) {
+    LOCALES[code] = dict || {};
+  };
+
+  function normalizeLang(raw) {
+    if (!raw) return null;
+    var clean = String(raw).trim().toLowerCase().replace(/_/g, "-");
+    if (LANG_MAP[clean]) return clean;
+    var base = clean.split("-")[0];
+    if (LANG_MAP[base]) return base;
+    // Regional aliases
+    if (base === "in") return "id"; // legacy Indonesian ISO code
+    return null;
+  }
+
+  function detectLang() {
+    try {
+      var m = /[?&]lang=([a-zA-Z_-]+)(?:&|$)/.exec(location.search || "");
+      if (m) {
+        var fromQuery = normalizeLang(m[1]);
+        if (fromQuery) return fromQuery;
+      }
+      var saved = normalizeLang(localStorage.getItem(KEY));
+      if (saved) return saved;
+    } catch (e) {}
+    var prefs = navigator.languages && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || navigator.userLanguage || "en"];
+    for (var p = 0; p < prefs.length; p++) {
+      var matched = normalizeLang(prefs[p]);
+      if (matched) return matched;
+    }
+    return "en";
+  }
+
+  function captureEnglishSnapshot() {
+    if (snapshotCaptured || !document.body) return;
+    snapshotCaptured = true;
     var titleEl = document.querySelector("title");
-    if (titleEl && titleEl.dataset.ar && titleEl.dataset.en) {
-      titleEl.textContent = lang === "ar" ? titleEl.dataset.ar : titleEl.dataset.en;
+    if (titleEl) DEFAULT_SNAPSHOT.title = titleEl.textContent;
+
+    var textEls = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < textEls.length; i++) {
+      DEFAULT_SNAPSHOT.text.push({ el: textEls[i], key: textEls[i].dataset.i18n, val: textEls[i].textContent });
     }
-    var phEls = document.querySelectorAll("[data-placeholder-ar][data-placeholder-en]");
-    for (var j = 0; j < phEls.length; j++) {
-      phEls[j].setAttribute("placeholder", lang === "ar" ? phEls[j].dataset.placeholderAr : phEls[j].dataset.placeholderEn);
+    var htmlEls = document.querySelectorAll("[data-i18n-html]");
+    for (var j = 0; j < htmlEls.length; j++) {
+      DEFAULT_SNAPSHOT.html.push({ el: htmlEls[j], key: htmlEls[j].dataset.i18nHtml, val: htmlEls[j].innerHTML });
+    }
+    var phEls = document.querySelectorAll("[data-i18n-placeholder]");
+    for (var k = 0; k < phEls.length; k++) {
+      DEFAULT_SNAPSHOT.placeholder.push({
+        el: phEls[k],
+        key: phEls[k].dataset.i18nPlaceholder,
+        val: phEls[k].getAttribute("placeholder") || ""
+      });
+    }
+    var ariaEls = document.querySelectorAll("[data-i18n-aria]");
+    for (var m = 0; m < ariaEls.length; m++) {
+      DEFAULT_SNAPSHOT.aria.push({
+        el: ariaEls[m],
+        key: ariaEls[m].dataset.i18nAria,
+        val: ariaEls[m].getAttribute("aria-label") || ""
+      });
     }
     var copyBtns = document.querySelectorAll("[data-copy], [data-copy-cfg]");
-    for (var k = 0; k < copyBtns.length; k++) {
-      if (!copyBtns[k].classList.contains("copied")) {
-        copyBtns[k].textContent = lang === "ar" ? "نسخ" : "Copy";
-      }
-      if (copyBtns[k].dataset.labelAr && copyBtns[k].dataset.labelEn) {
-        copyBtns[k].setAttribute("aria-label", lang === "ar" ? copyBtns[k].dataset.labelAr : copyBtns[k].dataset.labelEn);
+    for (var c = 0; c < copyBtns.length; c++) {
+      var initAria = copyBtns[c].getAttribute("aria-label");
+      if (initAria && !copyBtns[c].dataset.enAriaLabel) {
+        copyBtns[c].dataset.enAriaLabel = initAria;
       }
     }
-    window.dispatchEvent(new CustomEvent("voiceonly:langchange", { detail: { lang: lang } }));
+  }
+
+  function loadLocale(code) {
+    if (code === "en" || (LOCALES[code] && Object.keys(LOCALES[code]).length > 0)) {
+      return Promise.resolve(LOCALES[code] || {});
+    }
+    if (INFLIGHT[code]) return INFLIGHT[code];
+    INFLIGHT[code] = new Promise(function (resolve) {
+      var script = document.createElement("script");
+      script.src = BASE_URL + "locales/" + code + ".js";
+      script.async = true;
+      script.onload = function () {
+        delete INFLIGHT[code];
+        resolve(LOCALES[code] || {});
+      };
+      script.onerror = function () {
+        delete INFLIGHT[code];
+        resolve({});
+      };
+      (document.head || document.documentElement).appendChild(script);
+    });
+    return INFLIGHT[code];
+  }
+
+  function t(key, fallback) {
+    var dict = LOCALES[currentLang];
+    if (dict && Object.prototype.hasOwnProperty.call(dict, key)) {
+      return dict[key];
+    }
+    return fallback !== undefined ? fallback : key;
   }
 
   function bindConfig() {
@@ -48,9 +162,11 @@
     if (!cfg) return;
     var map = {
       version: "v" + cfg.version,
+      versionCode: String(cfg.versionCode),
       shortDisplayUrl: cfg.shortDisplayUrl,
       shortApkUrl: cfg.shortApkUrl,
       apkFilename: cfg.apkFilename,
+      usbKitFilename: cfg.usbKitFilename,
       apkSha256: cfg.apkSha256,
       signingFingerprint: cfg.signingFingerprint,
       domain: cfg.domain
@@ -68,6 +184,502 @@
     Object.keys(hrefMap).forEach(function (k) {
       var links = document.querySelectorAll('[data-cfg-href="' + k + '"]');
       for (var i = 0; i < links.length; i++) links[i].setAttribute("href", hrefMap[k]);
+    });
+  }
+
+  function createChevronSvg(direction) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.4");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    var poly = document.createElementNS(ns, "polyline");
+    poly.setAttribute("points", direction === "prev" ? "15 18 9 12 15 6" : "9 18 15 12 9 6");
+    svg.appendChild(poly);
+    return svg;
+  }
+
+  function wrapIndex(idx) {
+    var n = LANGUAGES.length;
+    return ((idx % n) + n) % n;
+  }
+
+  function getLangIndex(code) {
+    for (var i = 0; i < LANGUAGES.length; i++) {
+      if (LANGUAGES[i].code === code) return i;
+    }
+    return 0;
+  }
+
+  function layoutLanguageWheel(strip, animate, dragDx) {
+    var stage = strip._wheelStage;
+    var pill = strip._sliderPill;
+    if (!stage || !pill) return;
+
+    var centerIdx = getLangIndex(currentLang);
+    var prevIdx = typeof strip._wheelCenterIdx === "number" ? strip._wheelCenterIdx : centerIdx;
+    var n = LANGUAGES.length;
+    var rawDelta = centerIdx - prevIdx;
+    if (rawDelta > n / 2) rawDelta -= n;
+    if (rawDelta < -n / 2) rawDelta += n;
+
+    // Only animate smooth stepping for nearby shifts (<= 3 slots); distant jumps snap cleanly
+    var doAnim = Boolean(animate) && Math.abs(rawDelta) > 0 && Math.abs(rawDelta) <= 3;
+    var dx = typeof dragDx === "number" ? dragDx : 0;
+
+    // Build target 7-slot circular window (-3..+3):
+    //   0 = active center, -1/+1 = 2 clear neighbors, -2/+2 = 2 blurred edge items, -3/+3 = smooth enter/exit buffers
+    var wantedOffsets = [-3, -2, -1, 0, 1, 2, 3];
+    var wantedByCode = {};
+    for (var i = 0; i < wantedOffsets.length; i++) {
+      var off = wantedOffsets[i];
+      var item = LANGUAGES[wrapIndex(centerIdx + off)];
+      wantedByCode[item.code] = { offset: off, item: item };
+    }
+
+    var pool = strip._wheelButtons || {};
+    var existingCodes = Object.keys(pool);
+    var leavingBtns = [];
+
+    for (var e = 0; e < existingCodes.length; e++) {
+      var code = existingCodes[e];
+      if (!wantedByCode[code]) {
+        var oldBtn = pool[code];
+        if (doAnim) {
+          leavingBtns.push(oldBtn);
+        } else {
+          if (oldBtn.parentNode === stage) stage.removeChild(oldBtn);
+          delete pool[code];
+        }
+      }
+    }
+
+    var newlyAdded = [];
+    for (var w = 0; w < wantedOffsets.length; w++) {
+      var offW = wantedOffsets[w];
+      var langItem = LANGUAGES[wrapIndex(centerIdx + offW)];
+      var btn = pool[langItem.code];
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lang-chip";
+        btn.dataset.langCode = langItem.code;
+        btn.lang = langItem.code;
+        btn.dir = langItem.dir;
+        btn.textContent = langItem.label;
+        (function (li) {
+          btn.addEventListener("click", function (ev) {
+            if (Date.now() < (strip._suppressClickUntil || 0)) {
+              ev.preventDefault();
+              return;
+            }
+            if (li.code === currentLang) return;
+            strip._animateNextSync = true;
+            applyLang(li.code, true);
+          });
+        })(langItem);
+        stage.appendChild(btn);
+        pool[langItem.code] = btn;
+        newlyAdded.push({ btn: btn, offset: offW });
+      }
+    }
+
+    strip._wheelButtons = pool;
+
+    // Measure natural widths of all 7 slots
+    var gap = window.innerWidth <= 780 ? 6 : 12;
+    var widths = {};
+    for (var m = 0; m < wantedOffsets.length; m++) {
+      var offM = wantedOffsets[m];
+      var cM = LANGUAGES[wrapIndex(centerIdx + offM)].code;
+      widths[offM] = pool[cM].offsetWidth || 72;
+    }
+
+    var pos = {};
+    pos[0] = 0;
+    pos[1] = widths[0] / 2 + gap + widths[1] / 2;
+    pos[-1] = -(widths[0] / 2 + gap + widths[-1] / 2);
+    pos[2] = pos[1] + widths[1] / 2 + gap + widths[2] / 2;
+    pos[-2] = pos[-1] - (widths[-1] / 2 + gap + widths[-2] / 2);
+    pos[3] = pos[2] + widths[2] / 2 + gap + widths[3] / 2;
+    pos[-3] = pos[-2] - (widths[-2] / 2 + gap + widths[-3] / 2);
+
+    function slotStyle(offset) {
+      var abs = Math.abs(offset);
+      if (abs === 0) return { scale: 1, cls: "slot-0" };
+      if (abs === 1) return { scale: 0.95, cls: "slot-1" };
+      if (abs === 2) return { scale: 0.87, cls: "slot-2" };
+      return { scale: 0.78, cls: "slot-3" };
+    }
+
+    // Place newly entering buttons at their off-stage start position before animating in
+    if (doAnim && newlyAdded.length) {
+      for (var na = 0; na < newlyAdded.length; na++) {
+        var nb = newlyAdded[na].btn;
+        var nOff = newlyAdded[na].offset;
+        var startOff = nOff + rawDelta;
+        var startX = startOff > 0 ? (pos[3] + 40) : (pos[-3] - 40);
+        nb.classList.add("no-anim", "slot-3");
+        nb.style.transform = "translate3d(calc(-50% + " + startX.toFixed(1) + "px), -50%, 0) scale(0.78)";
+      }
+      void stage.offsetWidth;
+      for (var nb2 = 0; nb2 < newlyAdded.length; nb2++) {
+        newlyAdded[nb2].btn.classList.remove("no-anim");
+      }
+    }
+
+    // Animate leaving buttons smoothly off-stage then remove
+    for (var lv = 0; lv < leavingBtns.length; lv++) {
+      (function (lbtn) {
+        var lCode = lbtn.dataset.langCode;
+        var exitX = rawDelta > 0 ? (pos[-3] - 40) : (pos[3] + 40);
+        lbtn.classList.remove("active", "slot-0", "slot-1", "slot-2");
+        lbtn.classList.add("slot-3");
+        lbtn.setAttribute("tabindex", "-1");
+        lbtn.style.transform = "translate3d(calc(-50% + " + exitX.toFixed(1) + "px), -50%, 0) scale(0.78)";
+        delete pool[lCode];
+        setTimeout(function () {
+          if (lbtn.parentNode === stage) stage.removeChild(lbtn);
+        }, 360);
+      })(leavingBtns[lv]);
+    }
+
+    // Position all 7 active circular slots
+    for (var p = 0; p < wantedOffsets.length; p++) {
+      var offP = wantedOffsets[p];
+      var codeP = LANGUAGES[wrapIndex(centerIdx + offP)].code;
+      var el = pool[codeP];
+      var st = slotStyle(offP);
+      var isCenter = offP === 0;
+      var isInteractive = Math.abs(offP) <= 2;
+
+      if (!doAnim && dx === 0) el.classList.add("no-anim");
+      else if (dx !== 0) el.classList.add("no-anim");
+      else el.classList.remove("no-anim");
+
+      el.classList.remove("slot-0", "slot-1", "slot-2", "slot-3");
+      el.classList.add(st.cls);
+      el.classList.toggle("active", isCenter);
+      el.setAttribute("aria-pressed", isCenter ? "true" : "false");
+      el.setAttribute("aria-hidden", isInteractive ? "false" : "true");
+      el.setAttribute("tabindex", isCenter ? "0" : (isInteractive ? "-1" : "-1"));
+
+      var xVal = pos[offP] + dx;
+      el.style.transform = "translate3d(calc(-50% + " + xVal.toFixed(1) + "px), -50%, 0) scale(" + st.scale + ")";
+    }
+
+    // Center Forged-Gold pill hugs the centered language seamlessly
+    var pillW = widths[0];
+    if (!doAnim && dx === 0) {
+      pill.classList.add("no-anim");
+    } else if (dx !== 0) {
+      pill.classList.add("no-anim");
+    } else {
+      pill.classList.remove("no-anim");
+    }
+    pill.style.width = pillW + "px";
+    pill.style.transform = "translate3d(calc(-50% + " + (dx * 0.16).toFixed(1) + "px), 0, 0)";
+    pill.style.opacity = "1";
+
+    if (!doAnim && dx === 0) {
+      void stage.offsetWidth;
+      requestAnimationFrame(function () {
+        pill.classList.remove("no-anim");
+        var keys = Object.keys(pool);
+        for (var k = 0; k < keys.length; k++) {
+          pool[keys[k]].classList.remove("no-anim");
+        }
+      });
+    }
+
+    strip._wheelCenterIdx = centerIdx;
+  }
+
+  function stepLanguage(strip, delta) {
+    var nextIdx = wrapIndex(getLangIndex(currentLang) + delta);
+    strip._animateNextSync = true;
+    applyLang(LANGUAGES[nextIdx].code, true);
+  }
+
+  function initLanguageSlider(strip) {
+    strip.innerHTML = "";
+
+    var shell = document.createElement("div");
+    shell.className = "lang-slider-shell";
+    shell.setAttribute("dir", "ltr");
+
+    var prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "lang-slider-btn lang-slider-prev";
+    prevBtn.setAttribute("aria-label", "Previous language");
+    prevBtn.appendChild(createChevronSvg("prev"));
+
+    var frame = document.createElement("div");
+    frame.className = "lang-slider-frame";
+
+    var viewport = document.createElement("div");
+    viewport.className = "lang-slider-viewport";
+    viewport.setAttribute("tabindex", "-1");
+
+    var pill = document.createElement("span");
+    pill.className = "lang-slider-pill";
+    pill.setAttribute("aria-hidden", "true");
+
+    var stage = document.createElement("div");
+    stage.className = "lang-wheel-stage";
+
+    viewport.appendChild(pill);
+    viewport.appendChild(stage);
+    frame.appendChild(viewport);
+
+    var nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "lang-slider-btn lang-slider-next";
+    nextBtn.setAttribute("aria-label", "Next language");
+    nextBtn.appendChild(createChevronSvg("next"));
+
+    shell.appendChild(prevBtn);
+    shell.appendChild(frame);
+    shell.appendChild(nextBtn);
+    strip.appendChild(shell);
+
+    strip._sliderShell = shell;
+    strip._sliderFrame = frame;
+    strip._sliderViewport = viewport;
+    strip._wheelStage = stage;
+    strip._sliderPill = pill;
+    strip._sliderPrev = prevBtn;
+    strip._sliderNext = nextBtn;
+    strip._wheelButtons = {};
+    strip._suppressClickUntil = 0;
+    strip._sliderInitialized = true;
+
+    prevBtn.addEventListener("click", function () { stepLanguage(strip, -1); });
+    nextBtn.addEventListener("click", function () { stepLanguage(strip, 1); });
+
+    // Smooth debounced mouse-wheel stepping through the infinite loop
+    var lastWheelAt = 0;
+    viewport.addEventListener("wheel", function (e) {
+      var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 6) return;
+      e.preventDefault();
+      var now = Date.now();
+      if (now - lastWheelAt < 110) return;
+      lastWheelAt = now;
+      stepLanguage(strip, delta > 0 ? 1 : -1);
+    }, { passive: false });
+
+    // Silky live drag / swipe on mouse & touch (iPhone) with infinite looping
+    var dragging = false;
+    var dragged = false;
+    var startX = 0;
+    var currentDx = 0;
+    var stepThreshold = 46;
+
+    function onDragStart(clientX) {
+      dragging = true;
+      dragged = false;
+      startX = clientX;
+      currentDx = 0;
+    }
+
+    function onDragMove(clientX) {
+      if (!dragging) return;
+      var dx = clientX - startX;
+      if (!dragged && Math.abs(dx) > 6) {
+        dragged = true;
+        viewport.classList.add("is-dragging");
+      }
+      if (!dragged) return;
+      // Step continuously when dragging past threshold so you can spin through languages smoothly
+      if (dx <= -stepThreshold) {
+        startX = clientX;
+        currentDx = 0;
+        stepLanguage(strip, 1);
+      } else if (dx >= stepThreshold) {
+        startX = clientX;
+        currentDx = 0;
+        stepLanguage(strip, -1);
+      } else {
+        currentDx = dx;
+        layoutLanguageWheel(strip, false, currentDx);
+      }
+    }
+
+    function onDragEnd() {
+      if (!dragging) return;
+      dragging = false;
+      if (dragged) {
+        viewport.classList.remove("is-dragging");
+        strip._suppressClickUntil = Date.now() + 120;
+        if (currentDx <= -22) {
+          stepLanguage(strip, 1);
+        } else if (currentDx >= 22) {
+          stepLanguage(strip, -1);
+        } else {
+          layoutLanguageWheel(strip, true, 0);
+        }
+      }
+      dragged = false;
+      currentDx = 0;
+    }
+
+    viewport.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      onDragStart(e.clientX);
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      onDragMove(e.clientX);
+    });
+    window.addEventListener("pointerup", function (e) {
+      if (e.pointerType !== "mouse") return;
+      onDragEnd();
+    });
+    window.addEventListener("pointercancel", function () { onDragEnd(); });
+
+    viewport.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      onDragStart(e.touches[0].clientX);
+    }, { passive: true });
+    viewport.addEventListener("touchmove", function (e) {
+      if (!dragging || !e.touches || e.touches.length !== 1) return;
+      onDragMove(e.touches[0].clientX);
+    }, { passive: true });
+    viewport.addEventListener("touchend", function () { onDragEnd(); }, { passive: true });
+    viewport.addEventListener("touchcancel", function () { onDragEnd(); }, { passive: true });
+
+    // Keyboard ArrowLeft / ArrowRight spins the loop cleanly
+    shell.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepLanguage(strip, -1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepLanguage(strip, 1);
+      }
+    });
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        layoutLanguageWheel(strip, false, 0);
+      }, 60);
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        layoutLanguageWheel(strip, false, 0);
+      });
+    }
+  }
+
+  function populateLanguageSelects() {
+    var strips = document.querySelectorAll("[data-lang-strip]");
+    for (var s = 0; s < strips.length; s++) {
+      var strip = strips[s];
+      if (!strip._sliderInitialized) {
+        initLanguageSlider(strip);
+      }
+      strip.setAttribute("aria-label", t("nav.languageAria", "Select language"));
+      var shouldAnimate = Boolean(strip._animateNextSync);
+      strip._animateNextSync = false;
+      (function (st, anim) {
+        requestAnimationFrame(function () {
+          layoutLanguageWheel(st, anim, 0);
+        });
+      })(strip, shouldAnimate);
+    }
+  }
+
+  function renderDom(lang, dict) {
+    var meta = LANG_MAP[lang] || LANG_MAP.en;
+    var html = document.documentElement;
+    html.lang = meta.code;
+    html.dir = meta.dir;
+
+    if (!document.body) return;
+    captureEnglishSnapshot();
+
+    var isEn = meta.code === "en";
+    var titleEl = document.querySelector("title");
+    if (titleEl && titleEl.dataset.i18n) {
+      var titleVal = (!isEn && dict[titleEl.dataset.i18n]) || DEFAULT_SNAPSHOT.title;
+      if (titleVal) titleEl.textContent = titleVal;
+    }
+
+    for (var i = 0; i < DEFAULT_SNAPSHOT.text.length; i++) {
+      var item = DEFAULT_SNAPSHOT.text[i];
+      if (item.el.tagName === "TITLE") continue;
+      item.el.textContent = (!isEn && dict[item.key]) ? dict[item.key] : item.val;
+    }
+    for (var j = 0; j < DEFAULT_SNAPSHOT.html.length; j++) {
+      var hItem = DEFAULT_SNAPSHOT.html[j];
+      hItem.el.innerHTML = (!isEn && dict[hItem.key]) ? dict[hItem.key] : hItem.val;
+    }
+    for (var k = 0; k < DEFAULT_SNAPSHOT.placeholder.length; k++) {
+      var pItem = DEFAULT_SNAPSHOT.placeholder[k];
+      pItem.el.setAttribute("placeholder", (!isEn && dict[pItem.key]) ? dict[pItem.key] : pItem.val);
+    }
+    for (var m = 0; m < DEFAULT_SNAPSHOT.aria.length; m++) {
+      var aItem = DEFAULT_SNAPSHOT.aria[m];
+      aItem.el.setAttribute("aria-label", (!isEn && dict[aItem.key]) ? dict[aItem.key] : aItem.val);
+    }
+
+    // Re-bind dynamic release version / URLs / SHA-256 inside freshly replaced HTML
+    bindConfig();
+
+    // Update copy buttons
+    var copyLabel = t("common.copy", "Copy");
+    var copyBtns = document.querySelectorAll("[data-copy], [data-copy-cfg]");
+    for (var c = 0; c < copyBtns.length; c++) {
+      if (!copyBtns[c].classList.contains("copied")) {
+        copyBtns[c].textContent = copyLabel;
+      }
+      if (copyBtns[c].dataset.copyLabelKey) {
+        var fallbackAria = copyBtns[c].dataset.enAriaLabel || copyLabel;
+        copyBtns[c].setAttribute("aria-label", isEn ? fallbackAria : t(copyBtns[c].dataset.copyLabelKey, fallbackAria));
+      }
+    }
+
+    populateLanguageSelects();
+    window.dispatchEvent(new CustomEvent("voiceonly:langchange", { detail: { lang: meta.code, dir: meta.dir } }));
+  }
+
+  function applyLang(rawLang, userInitiated) {
+    var lang = normalizeLang(rawLang) || "en";
+    var meta = LANG_MAP[lang];
+    currentLang = lang;
+    document.documentElement.lang = meta.code;
+    document.documentElement.dir = meta.dir;
+
+    if (userInitiated) {
+      try { localStorage.setItem(KEY, lang); } catch (e) {}
+    }
+    if (userInitiated && window.history && window.history.replaceState && /[?&]lang=/.test(location.search)) {
+      var nextSearch = location.search.replace(/([?&])lang=[^&]*/, "$1lang=" + lang);
+      window.history.replaceState(null, "", location.pathname + nextSearch + location.hash);
+    }
+
+    var seq = ++requestSeq;
+    loadLocale(lang).then(function (dict) {
+      if (seq !== requestSeq) return;
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+          if (seq === requestSeq && renderedSeq !== seq) {
+            renderedSeq = seq;
+            renderDom(lang, dict);
+          }
+        }, { once: true });
+      } else if (renderedSeq !== seq) {
+        renderedSeq = seq;
+        renderDom(lang, dict);
+      }
     });
   }
 
@@ -91,13 +703,6 @@
     el.textContent = "";
     setTimeout(function () { el.textContent = msg; }, 20);
   }
-
-  window.VoiceOnlyI18n = {
-    getLang: function () { return document.documentElement.lang === "ar" ? "ar" : "en"; },
-    setLang: applyLang,
-    toggle: function () { applyLang(this.getLang() === "ar" ? "en" : "ar"); },
-    announce: announce
-  };
 
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -127,34 +732,48 @@
           var val = btn.dataset.copyCfg ? cfg[btn.dataset.copyCfg] : btn.dataset.copy;
           if (!val) return;
           copyText(String(val)).then(function () {
-            var ar = window.VoiceOnlyI18n.getLang() === "ar";
             btn.classList.add("copied");
-            btn.textContent = ar ? "تم النسخ ✓" : "Copied ✓";
-            var label = ar ? (btn.dataset.labelAr || "") : (btn.dataset.labelEn || "");
-            announce(ar ? (label ? "تم النسخ: " + label : "تم النسخ إلى الحافظة") : (label ? "Copied: " + label : "Copied to clipboard"));
+            btn.textContent = t("common.copied", "Copied ✓");
+            var labelFallback = btn.dataset.enAriaLabel || "";
+            var label = btn.dataset.copyLabelKey
+              ? (currentLang === "en" ? labelFallback : t(btn.dataset.copyLabelKey, labelFallback))
+              : "";
+            announce(label ? (t("common.copiedPrefix", "Copied:") + " " + label) : t("common.copiedClipboard", "Copied to clipboard"));
             clearTimeout(btn._copyTimer);
             btn._copyTimer = setTimeout(function () {
               btn.classList.remove("copied");
-              var isAr = window.VoiceOnlyI18n.getLang() === "ar";
-              btn.textContent = isAr ? "نسخ" : "Copy";
+              btn.textContent = t("common.copy", "Copy");
             }, 1800);
           }).catch(function () {
-            var ar = window.VoiceOnlyI18n.getLang() === "ar";
-            announce(ar ? "تعذّر النسخ تلقائيًا — انسخ النص يدويًا" : "Copy failed — please copy the text manually");
+            announce(t("common.copyFailed", "Copy failed — please copy the text manually"));
           });
         });
       })(btns[i]);
     }
   }
 
-  applyLang(detectLang());
+  window.VoiceOnlyI18n = {
+    LANGUAGES: LANGUAGES,
+    getLang: function () { return currentLang; },
+    getDir: function () { return (LANG_MAP[currentLang] || LANG_MAP.en).dir; },
+    setLang: function (code) { applyLang(code, true); },
+    t: t,
+    getDict: function () { return LOCALES[currentLang] || {}; },
+    announce: announce
+  };
+
+  // Apply direction & start fetching locale immediately before DOMContentLoaded to minimize flash
+  var initial = detectLang();
+  applyLang(initial, false);
+
   document.addEventListener("DOMContentLoaded", function () {
-    applyLang(detectLang());
+    captureEnglishSnapshot();
+    populateLanguageSelects();
     bindConfig();
     bindCopyButtons();
-    var btns = document.querySelectorAll("[data-lang-toggle]");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].addEventListener("click", function () { window.VoiceOnlyI18n.toggle(); });
+    if (renderedSeq !== requestSeq && (currentLang === "en" || (LOCALES[currentLang] && Object.keys(LOCALES[currentLang]).length > 0))) {
+      renderedSeq = requestSeq;
+      renderDom(currentLang, LOCALES[currentLang] || {});
     }
   });
 })();

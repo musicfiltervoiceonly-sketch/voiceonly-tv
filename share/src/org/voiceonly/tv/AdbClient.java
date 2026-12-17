@@ -66,10 +66,15 @@ final class AdbClient implements java.io.Closeable {
         KeyPair pair = loadOrMake(dir);
         privateKey = pair.getPrivate();
         publicBlob = androidPublicKey((RSAPublicKey) pair.getPublic());
-        socket.connect(new InetSocketAddress(host, port), connectTimeoutMs);
-        socket.setTcpNoDelay(true);
-        in = new DataInputStream(socket.getInputStream());
-        out = socket.getOutputStream();
+        try {
+            socket.connect(new InetSocketAddress(host, port), connectTimeoutMs);
+            socket.setTcpNoDelay(true);
+            in = new DataInputStream(socket.getInputStream());
+            out = socket.getOutputStream();
+        } catch (Throwable t) {
+            try { socket.close(); } catch (Throwable ignored) { }
+            throw t;
+        }
     }
 
     boolean isTls() { return tlsActive; }
@@ -100,12 +105,13 @@ final class AdbClient implements java.io.Closeable {
             }
             if (debug) android.util.Log.d("VoiceOnlyAdb", "got cmd=" + Integer.toHexString(m.cmd) + " arg0=" + m.arg0 + " len=" + m.data.length);
             if (m.cmd == A_CNXN) {
-                socket.setSoTimeout(0);
+                socket.setSoTimeout(20_000);
                 return true;
             }
             if (m.cmd == A_STLS && !tlsActive) {
                 // Android 11+ Wireless Debugging (_adb-tls-connect._tcp): echo STLS and upgrade to mutual TLS 1.3.
                 send(A_STLS, A_STLS_VERSION, 0, new byte[0]);
+                socket.setSoTimeout(10_000);
                 javax.net.ssl.SSLSocket ssl = AdbTlsClient.upgradeToTls13(socket, keyDir, host, port);
                 socket = ssl;
                 in = new DataInputStream(ssl.getInputStream());
@@ -246,7 +252,7 @@ final class AdbClient implements java.io.Closeable {
         return sig.sign();
     }
 
-    static KeyPair loadOrMake(File dir) throws IOException, GeneralSecurityException {
+    static synchronized KeyPair loadOrMake(File dir) throws IOException, GeneralSecurityException {
         File priv = new File(dir, "adb_private.key"), pub = new File(dir, "adb_public.key");
         KeyFactory kf = KeyFactory.getInstance("RSA");
         if (priv.exists() && pub.exists()) {
@@ -261,8 +267,8 @@ final class AdbClient implements java.io.Closeable {
         gen.initialize(2048);
         KeyPair pair = gen.generateKeyPair();
         dir.mkdirs();
-        writeAll(priv, pair.getPrivate().getEncoded());
-        writeAll(pub, pair.getPublic().getEncoded());
+        writeAtomic(priv, pair.getPrivate().getEncoded(), true);
+        writeAtomic(pub, pair.getPublic().getEncoded(), false);
         return pair;
     }
 
@@ -276,9 +282,25 @@ final class AdbClient implements java.io.Closeable {
         }
     }
 
-    private static void writeAll(File f, byte[] data) throws IOException {
-        try (FileOutputStream s = new FileOutputStream(f)) {
+    private static void writeAtomic(File target, byte[] data, boolean ownerOnly) throws IOException {
+        File tmp = new File(target.getParentFile(), target.getName() + ".tmp");
+        try (FileOutputStream s = new FileOutputStream(tmp)) {
             s.write(data);
+            s.getFD().sync();
+        } catch (IOException e) {
+            tmp.delete();
+            throw e;
+        }
+        if (ownerOnly) {
+            tmp.setReadable(false, false);
+            tmp.setWritable(false, false);
+            tmp.setExecutable(false, false);
+            tmp.setReadable(true, true);
+            tmp.setWritable(true, true);
+        }
+        if (!tmp.renameTo(target)) {
+            tmp.delete();
+            throw new IOException("cannot finalize " + target.getName());
         }
     }
 
