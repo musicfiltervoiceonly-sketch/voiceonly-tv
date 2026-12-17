@@ -1,5 +1,5 @@
 /* ==========================================================================
- * Music Filter (Voice Only TV) — Brand & Editorial Palette Tokens
+ * Music Filter TV — Brand & Editorial Palette Tokens
  * --------------------------------------------------------------------------
  * Derived from official #02 Roman · Walnut (Espresso & Forged Gold) mark.
  * Design system follows 3 principles:
@@ -54,7 +54,7 @@
   /* Derived Soft Tints (Used by audio visualizer & checker verdicts) */
   --accent: var(--signal);
   --accent-soft: rgba(var(--signal-rgb), 0.13);
-  --green: var(--signal);              /* Active Voice Only waveform = Forged Gold */
+  --green: var(--signal);              /* Active Music Filter waveform = Forged Gold */
   --green-soft: rgba(var(--signal-rgb), 0.14);
   --amber: var(--brand-warm);          /* Original + Music waveform = Muted Terracotta */
   --amber-soft: rgba(var(--brand-warm-rgb), 0.16);

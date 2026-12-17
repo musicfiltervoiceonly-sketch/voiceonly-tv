@@ -1,4 +1,4 @@
-# Voice Only («فلتر الموسيقى», `org.voiceonly.tv`)
+# Music Filter («فلتر الموسيقى», `org.voiceonly.tv`)
 
 Free, open-source (MIT) real-time on-device music-removal app for **Android TV & Google TV** (Android 10–16, API 29+). Keeps spoken voices and singing while stripping background instrumental music — 100% locally on the TV with zero cloud audio, zero accounts, and zero analytics.
 

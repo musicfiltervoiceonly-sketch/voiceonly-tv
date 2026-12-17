@@ -1,4 +1,4 @@
-/* Single-file release & domain configuration for Voice Only TV website.
+/* Single-file release & domain configuration for Music Filter TV website.
  * Update version, versionCode, and apkSha256 when cutting a new release. */
 window.VOICEONLY_CONFIG = {
   version: "2.1",

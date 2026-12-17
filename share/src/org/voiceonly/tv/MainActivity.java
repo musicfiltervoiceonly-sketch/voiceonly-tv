@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
 
     // Window 1: Set Up
     private TvOsUi.MetricCard ethWarnCard;
+    private TvOsUi.TileCard settingsTile;
     private TvOsUi.TileCard connectTile;
 
     // Window 2: Tools
@@ -56,10 +57,15 @@ public class MainActivity extends Activity {
     private TvOsUi.MetricCard engineCard;
     private TvOsUi.TileCard selfCheckTile;
     private TvOsUi.TileCard updatesTile;
+    private TvOsUi.TileCard creditsTile;
+    private TvOsUi.TileCard fullGuideTile;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean firstRender = true;
     private boolean refocusLang;
+    private boolean initialFocusPending;
+    private View pendingInitialFocus;
+    private boolean needsSetupAction;
     private final Runnable delayedEnsure = () -> Keeper.ensure(this, true, () -> postShow(false));
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -171,7 +177,7 @@ public class MainActivity extends Activity {
         View setupPane = buildSetupPane(dir);
         View toolsPane = buildToolsPane(dir);
         panes = new View[]{homePane, setupPane, toolsPane};
-        firstFocusInPane = new View[]{masterToggle, connectTile, selfCheckTile};
+        firstFocusInPane = new View[]{masterToggle, settingsTile, selfCheckTile};
 
         for (int i = 0; i < panes.length; i++) {
             panes[i].setVisibility(i == activeTab ? View.VISIBLE : View.GONE);
@@ -198,10 +204,23 @@ public class MainActivity extends Activity {
 
         show(false);
         final boolean focusLang = b != null && b.getBoolean(STATE_FOCUS_LANG, false);
-        final View initialFocus = focusLang ? langWheel : firstFocusInPane[activeTab];
+        // Always start selection on the Home tab button (not LangWheel) so users never accidentally flip language on open.
+        final View initialFocus = focusLang ? langWheel : windowDock.getTabView(activeTab);
+        pendingInitialFocus = initialFocus;
+        initialFocusPending = true;
         initialFocus.setFocusedByDefault(true);
         initialFocus.requestFocus();
         initialFocus.post(initialFocus::requestFocus);
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && initialFocusPending && pendingInitialFocus != null) {
+            initialFocusPending = false;
+            if (!pendingInitialFocus.hasFocus()) {
+                pendingInitialFocus.requestFocus();
+            }
+        }
     }
 
     private View buildHomePane(int dir) {
@@ -211,7 +230,7 @@ public class MainActivity extends Activity {
         pane.setClipChildren(false);
         pane.setClipToPadding(false);
 
-        // Hero Master Filter Toggle
+        // Clickable 1 (Top): Hero Master Filter Toggle
         masterToggle = new TvOsUi.SettingRow(this,
                 Lang.t(this, "إزالة الموسيقى من التلفزيون", "Remove Music from TV"),
                 Lang.t(this, "اضغط OK للتشغيل أو الإيقاف", "Press OK to turn on or off"),
@@ -231,27 +250,38 @@ public class MainActivity extends Activity {
             ui.postDelayed(delayedEnsure, 700);
             show(true);
         });
-        pane.addView(masterToggle, rowLp(TvOsUi.dp(this, 10)));
+        pane.addView(masterToggle, rowLp(TvOsUi.dp(this, 8)));
 
-        // 2-Column Live Telemetry Strip
-        statusCard = new TvOsUi.MetricCard(this, Lang.t(this, "الصوت الآن", "Audio Filter"));
-        setupCard = new TvOsUi.MetricCard(this, Lang.t(this, "جاهزية التلفزيون", "TV Readiness"));
-        pane.addView(twoColRow(dir, statusCard, setupCard, TvOsUi.dp(this, 10)), rowLp(TvOsUi.dp(this, 10)));
-
-        // Single Compact Quick Action (no duplicate nav buttons!)
+        // Clickable 2 (Above non-clickables): Smart Quick Action (Reconnect / Fix / Set Up)
         reconnectTile = new TvOsUi.TileCard(this,
                 Lang.t(this, "إجراء سريع", "Quick Action"),
-                Lang.t(this, "إصلاح أو إعادة ربط مساعد الصوت", "Reconnect Sound Filter"),
-                Lang.t(this, "يعيد تشغيل مساعد الصوت المحلي ويتحقق من صلاحيات العزل",
-                        "Restarts the local audio helper and verifies filter permissions"),
+                Lang.t(this, "إصلاح أو إعادة ربط الفلتر", "Reconnect & Verify Permissions"),
+                Lang.t(this, "يعيد تشغيل مساعد الصوت المحلي ويتحقق من كل الصلاحيات المطلوبة",
+                        "Restarts the local audio helper and checks all required permissions"),
                 false);
         reconnectTile.setId(View.generateViewId());
         reconnectTile.setOnClickListener(v -> {
+            if (SelfCheck.isHardwareBlocked(this)) {
+                TvOsUi.openActivity(this, new Intent(this, SelfCheckActivity.class));
+                return;
+            }
+            if (needsSetupAction) {
+                windowDock.selectTab(TAB_SETUP, true);
+                firstFocusInPane[TAB_SETUP].requestFocus();
+                return;
+            }
             Keeper.status = "Starting";
+            Keeper.set(this, true);
+            KeeperJob.schedule(this);
             Keeper.ensure(this, true, () -> postShow(false));
             show(false);
         });
-        pane.addView(reconnectTile, rowLp(0));
+        pane.addView(reconnectTile, rowLp(TvOsUi.dp(this, 10)));
+
+        // Non-Clickable Live Telemetry & Diagnostic Strip (BELOW all clickables)
+        statusCard = new TvOsUi.MetricCard(this, Lang.t(this, "حالة الفلتر الآن", "Filter Status"));
+        setupCard = new TvOsUi.MetricCard(this, Lang.t(this, "الصلاحيات والاتصال", "Permissions & Link"));
+        pane.addView(twoColRow(dir, statusCard, setupCard, TvOsUi.dp(this, 10)), rowLp(0));
 
         return pane;
     }
@@ -265,39 +295,35 @@ public class MainActivity extends Activity {
 
         int gap = TvOsUi.dp(this, 8);
 
-        ethWarnCard = new TvOsUi.MetricCard(this,
-                Lang.t(this, "تنبيه Android TV 14+ (Ethernet مع Wi-Fi مغلق)",
-                        "Android TV 14+ Notice (Ethernet with Wi-Fi OFF)"));
-        ethWarnCard.setData(TvOsUi.STATE_DANGER,
-                Lang.t(this, "اترك Wi-Fi مفعّلًا للتصحيح اللاسلكي",
-                        "Leave Wi-Fi ON for Wireless Debugging"),
-                Lang.t(this, "نظام Android TV 14 يوقف التصحيح اللاسلكي عندما يكون Wi-Fi مغلقًا.",
-                        "Android TV 14 disables Wireless Debugging whenever Wi-Fi is OFF."));
-        ethWarnCard.setVisibility(View.GONE);
-        pane.addView(ethWarnCard, rowLp(gap));
+        // Clickable Action Bar AT THE TOP (ordered logically: Step 1 & 2 -> QR/Guide -> Final Step)
+        settingsTile = new TvOsUi.TileCard(this,
+                Lang.t(this, "الخطوة 1 و 2", "Step 1 & 2"),
+                Lang.t(this, "افتح إعدادات التلفزيون", "Open TV Settings"),
+                Lang.t(this, "ينقلك إلى «حول» أو «خيارات المطوّرين» مباشرة", "Jumps to About or Developer Options"),
+                false);
+        settingsTile.setId(View.generateViewId());
+        settingsTile.setOnClickListener(v -> openTvSettings());
 
-        // Compact 2x2 Editorial Checklist
-        TvOsUi.StepCard s1 = new TvOsUi.StepCard(this, "01",
-                Lang.t(this, "افتح خيارات المطوّرين", "Unlock Developer Options"),
-                Lang.t(this, "الإعدادات ← حول ← اضغط OK 7 مرات على «رقم الإصدار»",
-                        "Settings → About → press OK 7 times on Build"));
-        TvOsUi.StepCard s2 = new TvOsUi.StepCard(this, "02",
-                Lang.t(this, "فعّل تصحيح USB / الشبكة", "Enable USB / Wireless Debugging"),
-                Lang.t(this, "في خيارات المطوّرين فعّل التصحيح (أو الاقتران اللاسلكي QR)",
-                        "Turn ON USB Debugging (or Wireless Debugging QR on TV 12–16)"));
-        TvOsUi.StepCard s3 = new TvOsUi.StepCard(this, "03",
-                Lang.t(this, "وافق «السماح دائمًا»", "Approve \"Always Allow\""),
-                Lang.t(this, "اضغط «ربط وتشغيل» أدناه ثم وافق على نافذة التلفزيون",
-                        "Press Connect below and tick Always allow on the TV prompt"));
-        TvOsUi.StepCard s4 = new TvOsUi.StepCard(this, "04",
-                Lang.t(this, "الساوند بار: Stereo PCM", "Soundbar: Stereo PCM"),
-                Lang.t(this, "اضبط خرج الصوت الرقمي إلى PCM إذا كان التلفزيون متصلاً بساوند بار",
-                        "Set Digital Audio Output to PCM when using a soundbar"));
+        TvOsUi.TileCard guideOrQrTile;
+        if (Build.VERSION.SDK_INT >= 31) {
+            guideOrQrTile = new TvOsUi.TileCard(this,
+                    Lang.t(this, "Android TV 12–16", "Android TV 12–16"),
+                    Lang.t(this, "اقتران لاسلكي عبر QR", "Wireless QR Pairing"),
+                    Lang.t(this, "امسح الرمز بهاتفك لإدخال رمز الإقران", "Scan QR on phone to pair in 10 s"),
+                    false);
+            guideOrQrTile.setOnClickListener(v ->
+                    TvOsUi.openActivity(this, new Intent(this, WirelessPairingActivity.class)));
+        } else {
+            guideOrQrTile = new TvOsUi.TileCard(this,
+                    Lang.t(this, "دليل كامل", "Walkthrough"),
+                    Lang.t(this, "شرح التفعيل خطوة بخطوة", "Full Easy Setup Guide"),
+                    Lang.t(this, "عرض كل تفاصيل الصلاحيات والخصوصية", "Full permissions & easy steps"),
+                    false);
+            guideOrQrTile.setOnClickListener(v ->
+                    TvOsUi.openActivity(this, new Intent(this, SetupGuideActivity.class)));
+        }
+        guideOrQrTile.setId(View.generateViewId());
 
-        pane.addView(twoColRow(dir, s1, s2, gap), rowLp(gap));
-        pane.addView(twoColRow(dir, s3, s4, gap), rowLp(TvOsUi.dp(this, 10)));
-
-        // Action Bar (Connect & Start · Wireless QR / Full Guide · TV Settings)
         connectTile = new TvOsUi.TileCard(this,
                 Lang.t(this, "الخطوة الأخيرة", "Final Step"),
                 Lang.t(this, "ربط وتشغيل الفلتر الآن", "Connect & Start Filter"),
@@ -305,40 +331,16 @@ public class MainActivity extends Activity {
                 true);
         connectTile.setId(View.generateViewId());
         connectTile.setOnClickListener(v -> {
+            if (SelfCheck.isHardwareBlocked(this)) {
+                TvOsUi.openActivity(this, new Intent(this, SelfCheckActivity.class));
+                return;
+            }
             Keeper.status = "Starting";
             Keeper.set(this, true);
             KeeperJob.schedule(this);
             Keeper.ensure(this, true, () -> postShow(false));
             show(false);
         });
-
-        TvOsUi.TileCard guideOrQrTile;
-        if (Build.VERSION.SDK_INT >= 31) {
-            guideOrQrTile = new TvOsUi.TileCard(this,
-                    Lang.t(this, "Android TV 12–16", "Android TV 12–16"),
-                    Lang.t(this, "اقتران لاسلكي عبر QR", "Wireless QR Pairing"),
-                    Lang.t(this, "أدخل الرمز من هاتفك بالمسح الضوئي", "Scan QR on phone to pair"),
-                    false);
-            guideOrQrTile.setOnClickListener(v ->
-                    TvOsUi.openActivity(this, new Intent(this, WirelessPairingActivity.class)));
-        } else {
-            guideOrQrTile = new TvOsUi.TileCard(this,
-                    Lang.t(this, "شرح مفصّل", "Detailed Guide"),
-                    Lang.t(this, "دليل الإعداد الكامل", "Full Setup Checklist"),
-                    Lang.t(this, "عرض كل تفاصيل الصلاحيات والخصوصية", "Full permissions & privacy details"),
-                    false);
-            guideOrQrTile.setOnClickListener(v ->
-                    TvOsUi.openActivity(this, new Intent(this, SetupGuideActivity.class)));
-        }
-        guideOrQrTile.setId(View.generateViewId());
-
-        TvOsUi.TileCard settingsTile = new TvOsUi.TileCard(this,
-                Lang.t(this, "اختصار النظام", "System Shortcut"),
-                Lang.t(this, "فتح إعدادات التلفزيون", "Open TV Settings"),
-                Lang.t(this, "ينقلك إلى خيارات المطوّرين أو حول", "Jumps to Developer Options / About"),
-                false);
-        settingsTile.setId(View.generateViewId());
-        settingsTile.setOnClickListener(v -> openTvSettings());
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
@@ -350,16 +352,48 @@ public class MainActivity extends Activity {
         a1.setMarginEnd(gap);
         LinearLayout.LayoutParams a2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
         a2.setMarginEnd(gap);
-        actions.addView(connectTile, a1);
+        actions.addView(settingsTile, a1);
         actions.addView(guideOrQrTile, a2);
-        actions.addView(settingsTile, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-        pane.addView(actions, rowLp(0));
+        actions.addView(connectTile, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+        pane.addView(actions, rowLp(TvOsUi.dp(this, 10)));
+
+        // Non-clickable Ethernet warning & ultra-simple from-scratch 4-step walkthrough BELOW clickables
+        ethWarnCard = new TvOsUi.MetricCard(this,
+                Lang.t(this, "تنبيه Android TV 14+ (Ethernet مع Wi-Fi مغلق)",
+                        "Android TV 14+ Notice (Ethernet with Wi-Fi OFF)"));
+        ethWarnCard.setData(TvOsUi.STATE_DANGER,
+                Lang.t(this, "اترك Wi-Fi مفعّلًا للتصحيح اللاسلكي",
+                        "Leave Wi-Fi ON for Wireless Debugging"),
+                Lang.t(this, "نظام Android TV 14 يوقف التصحيح اللاسلكي عندما يكون Wi-Fi مغلقًا.",
+                        "Android TV 14 disables Wireless Debugging whenever Wi-Fi is OFF."));
+        ethWarnCard.setVisibility(View.GONE);
+        pane.addView(ethWarnCard, rowLp(gap));
+
+        TvOsUi.StepCard s1 = new TvOsUi.StepCard(this, "01",
+                Lang.t(this, "اضغط «افتح إعدادات التلفزيون» بالأعلى", "Press \"Open TV Settings\" Above"),
+                Lang.t(this, "اذهب إلى «حول / About» ← انزل إلى «رقم الإصدار / Build» ← اضغط OK 7 مرات حتى تظهر «أصبحت مطوّرًا».",
+                        "Go to About → scroll to Build → press OK 7 times until it says \"You are now a developer\"."));
+        TvOsUi.StepCard s2 = new TvOsUi.StepCard(this, "02",
+                Lang.t(this, "فعّل تصحيح USB (أو اللاسلكي)", "Turn ON USB / Wireless Debugging"),
+                Lang.t(this, "ارجع خطوة ← افتح «خيارات المطوّرين» ← فعّل «تصحيح أخطاء USB» (أو «التصحيح اللاسلكي» مع زر QR بالأعلى).",
+                        "Go back → open Developer Options → turn ON USB Debugging (or Wireless Debugging + QR button above)."));
+        TvOsUi.StepCard s3 = new TvOsUi.StepCard(this, "03",
+                Lang.t(this, "ارجع هنا واضغط «ربط وتشغيل»", "Come Back & Press \"Connect & Start\""),
+                Lang.t(this, "ستظهر نافذة على التلفزيون: ضع صح على «السماح دائمًا» ثم اضغط OK. تم! يعمل تلقائيًا بعدها دائمًا.",
+                        "A TV popup appears: tick \"Always allow\" and press OK. Done — it auto-starts after every reboot!"));
+        TvOsUi.StepCard s4 = new TvOsUi.StepCard(this, "04",
+                Lang.t(this, "إذا لديك ساوند بار: اختر PCM", "Have a Soundbar? Pick Stereo PCM"),
+                Lang.t(this, "الإعدادات ← الصوت ← إخراج الصوت الرقمي ← PCM (حتى لا تتجاوز صيغة Dolby الفلتر).",
+                        "TV Settings → Sound → Digital Audio Output → PCM (prevents Dolby bitstream from bypassing filter)."));
+
+        pane.addView(twoColRow(dir, s1, s2, gap), rowLp(gap));
+        pane.addView(twoColRow(dir, s3, s4, gap), rowLp(0));
 
         // Up from any action tile in Set Up goes cleanly to the active tab in WindowDock
         int setupTabId = windowDock.getTabView(TAB_SETUP).getId();
         connectTile.setNextFocusUpId(setupTabId);
-        guideOrQrTile.setNextFocusUpId(setupTabId);
         settingsTile.setNextFocusUpId(setupTabId);
+        guideOrQrTile.setNextFocusUpId(setupTabId);
 
         return pane;
     }
@@ -373,12 +407,7 @@ public class MainActivity extends Activity {
 
         int gap = TvOsUi.dp(this, 8);
 
-        // 2-Column Live Hardware & Memory Strip
-        memoryCard = new TvOsUi.MetricCard(this, Lang.t(this, "ذاكرة التلفزيون (RAM)", "TV Memory (RAM)"));
-        engineCard = new TvOsUi.MetricCard(this, Lang.t(this, "محرك الذكاء الاصطناعي", "On-TV AI Engine"));
-        pane.addView(twoColRow(dir, memoryCard, engineCard, gap), rowLp(TvOsUi.dp(this, 10)));
-
-        // 2x2 Compact Action Grid
+        // 2x2 Clickable Action Grid AT THE TOP (above non-clickable telemetry cards)
         selfCheckTile = new TvOsUi.TileCard(this,
                 Lang.t(this, "فحص صامت · 5 ثوانٍ", "Silent · 5 Seconds"),
                 Lang.t(this, "فحص توافق وسرعة التلفزيون", "TV Hardware Self-Check"),
@@ -397,7 +426,7 @@ public class MainActivity extends Activity {
         updatesTile.setOnClickListener(v ->
                 TvOsUi.openActivity(this, new Intent(this, AdvancedActivity.class)));
 
-        TvOsUi.TileCard creditsTile = new TvOsUi.TileCard(this,
+        creditsTile = new TvOsUi.TileCard(this,
                 Lang.t(this, "مفتوح المصدر · MIT", "Open Source · MIT"),
                 Lang.t(this, "الخصوصية والتراخيص المفتوحة", "Privacy & Open-Source Licenses"),
                 Lang.t(this, "ضمان عدم إرسال أي صوت + جميع التراخيص الـ 19",
@@ -407,22 +436,31 @@ public class MainActivity extends Activity {
         creditsTile.setOnClickListener(v ->
                 TvOsUi.openActivity(this, new Intent(this, CreditsActivity.class)));
 
-        TvOsUi.TileCard fullGuideTile = new TvOsUi.TileCard(this,
-                Lang.t(this, "الدليل الكامل", "Full Guide"),
-                Lang.t(this, "صفحة الإعداد الكاملة", "Full Setup Guide"),
-                Lang.t(this, "عرض شاشة التجهيز الكاملة واختصارات الإعداد",
-                        "Open the dedicated full-screen setup checklist"),
+        fullGuideTile = new TvOsUi.TileCard(this,
+                Lang.t(this, "الدليل السهل", "Easy Guide"),
+                Lang.t(this, "شرح التفعيل خطوة بخطوة", "Step-by-Step Enable Guide"),
+                Lang.t(this, "شاشة التجهيز الكاملة وشرح كل صلاحية",
+                        "Full setup walkthrough & permission breakdown"),
                 false);
         fullGuideTile.setId(View.generateViewId());
         fullGuideTile.setOnClickListener(v ->
                 TvOsUi.openActivity(this, new Intent(this, SetupGuideActivity.class)));
 
         pane.addView(twoColRow(dir, selfCheckTile, updatesTile, gap), rowLp(gap));
-        pane.addView(twoColRow(dir, creditsTile, fullGuideTile, gap), rowLp(0));
+        pane.addView(twoColRow(dir, creditsTile, fullGuideTile, gap), rowLp(TvOsUi.dp(this, 10)));
+
+        // Non-clickable Hardware & Memory Telemetry Strip BELOW all clickables
+        memoryCard = new TvOsUi.MetricCard(this, Lang.t(this, "ذاكرة التلفزيون (RAM)", "TV Memory (RAM)"));
+        engineCard = new TvOsUi.MetricCard(this, Lang.t(this, "محرك الذكاء الاصطناعي", "On-TV AI Engine"));
+        pane.addView(twoColRow(dir, memoryCard, engineCard, gap), rowLp(0));
 
         int toolsTabId = windowDock.getTabView(TAB_TOOLS).getId();
         selfCheckTile.setNextFocusUpId(toolsTabId);
         updatesTile.setNextFocusUpId(toolsTabId);
+        selfCheckTile.setNextFocusDownId(creditsTile.getId());
+        updatesTile.setNextFocusDownId(fullGuideTile.getId());
+        creditsTile.setNextFocusUpId(selfCheckTile.getId());
+        fullGuideTile.setNextFocusUpId(updatesTile.getId());
 
         return pane;
     }
@@ -434,6 +472,8 @@ public class MainActivity extends Activity {
         langWheel.setNextFocusDownId(dockActiveId);
         windowDock.setUpDownTargets(langWheel.getId(), firstId);
         masterToggle.setNextFocusUpId(windowDock.getTabView(TAB_HOME).getId());
+        masterToggle.setNextFocusDownId(reconnectTile.getId());
+        reconnectTile.setNextFocusUpId(masterToggle.getId());
     }
 
     private void switchWindow(int nextTab, boolean animate) {
@@ -503,7 +543,7 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (activeTab != TAB_HOME) {
             windowDock.selectTab(TAB_HOME, true);
-            masterToggle.requestFocus();
+            windowDock.getTabView(TAB_HOME).requestFocus();
             return;
         }
         super.onBackPressed();
@@ -562,46 +602,119 @@ public class MainActivity extends Activity {
         boolean aside = FilterService.isSteppedAside();
         String raw = Keeper.status == null ? "" : Keeper.status;
 
+        SelfCheck.Result sc = SelfCheck.loadCached(this);
+        boolean hwBlocked = SelfCheck.isHardwareBlocked(this);
+        boolean ethWifiOff = AdbConnector.isEthernetWithWifiOff(this);
+        boolean missingRecAudio = Build.VERSION.SDK_INT >= 30
+                && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                   != android.content.pm.PackageManager.PERMISSION_GRANTED;
+        boolean cantReach = raw.contains("Can't reach");
+        boolean stuckPopup = "STUCK_ADB_PROMPT".equals(raw);
+        boolean waitPopup = raw.contains("Waiting for you") || raw.contains("wasn't allowed");
+        boolean refusedCap = raw.contains("refused audio capture");
+        boolean hardErr = raw.startsWith("Can't start") || raw.startsWith("Set-up failed:") || raw.startsWith("The helper didn't start:");
+        needsSetupAction = !healthy && !Keeper.adbReady && (cantReach || ethWifiOff);
+
         masterToggle.setChecked(on, anim);
-        if (!on) {
+        if (hwBlocked) {
+            masterToggle.setSubtitleText(Lang.t(this,
+                    "متوقّف بأمان — هذا التلفزيون غير متوافق (اضغط للتفاصيل)",
+                    "Blocked safely — this TV is not compatible (press OK for details)"));
+            badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "غير متوافق", "Not Compatible"));
+            String reason = !sc.apiOk
+                    ? Lang.t(this, "النظام أقدم من Android 10 (API 29) ولا يدعم التقاط الصوت.",
+                             "TV OS is older than Android 10 (API 29) and lacks audio capture.")
+                    : !sc.dynamicsOk
+                    ? Lang.t(this, "التلفزيون يفتقد مكوّن الصوت DynamicsProcessing المطلوب لكتم الموسيقى.",
+                             "TV is missing the DynamicsProcessing audio HAL required to mute music.")
+                    : Lang.t(this, "معالج التلفزيون أبطأ من العزل الفوري (> 14 ms) لتفادي تقطّع الصوت.",
+                             "TV processor is too slow for real-time AI (> 14 ms) — blocked to avoid stutter.");
+            statusCard.setData(TvOsUi.STATE_DANGER, Lang.t(this, "لا يعمل على هذا التلفزيون", "Cannot Run on This TV"), reason);
+        } else if (!on) {
             masterToggle.setSubtitleText(Lang.t(this,
                     "متوقّف الآن — اضغط OK لتشغيل عزل الموسيقى محليًا",
                     "Currently off — press OK to start on-device music filtering"));
             badge.setStatus(TvOsUi.STATE_IDLE, Lang.t(this, "متوقّف", "Off"));
-            statusCard.setData(TvOsUi.STATE_IDLE, Lang.t(this, "صوت التلفزيون العادي", "Normal TV Sound"),
-                    Lang.t(this, "الفلتر متوقّف حاليًا", "Music filter is turned off"));
+            statusCard.setData(TvOsUi.STATE_IDLE, Lang.t(this, "متوقّف · صوت عادي", "Off · Normal TV Sound"),
+                    Lang.t(this, "الفلتر مغلق حاليًا. اضغط OK على الزر بالأعلى للتشغيل.",
+                            "Filter is turned off. Press OK on the switch above to turn it on."));
         } else if (healthy && aside) {
             masterToggle.setSubtitleText(Lang.t(this,
-                    "مفعّل — اضغط OK للإيقاف", "Enabled — press OK to turn off"));
-            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "تطبيق محمي", "Protected App"));
-            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "صوت عادي (DRM)", "Normal Audio (DRM)"),
-                    Lang.t(this, "التطبيق الحالي محمي؛ يتوقّف الفلتر مؤقتًا بأمان",
-                            "Current app blocks audio capture; filter pauses safely"));
+                    "مفعّل — متوقّف مؤقتًا لأن التطبيق الحالي محمي (DRM)",
+                    "Enabled — paused safely on DRM-protected app"));
+            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "متوقّف مؤقتًا (DRM)", "Paused (DRM)"));
+            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "تطبيق محمي (DRM)", "Protected App (DRM)"),
+                    Lang.t(this, "تطبيقات مثل Netflix و Shahid تمنع التقاط الصوت؛ يعود الفلتر تلقائيًا على YouTube.",
+                            "Apps like Netflix/Disney+/Shahid block audio capture; resumes automatically on YouTube."));
         } else if (healthy) {
             masterToggle.setSubtitleText(Lang.t(this,
-                    "يعمل الآن محليًا على تطبيقات التلفزيون — اضغط OK للإيقاف",
-                    "Active locally across TV apps — press OK to turn off"));
-            badge.setStatus(TvOsUi.STATE_ACTIVE, Lang.t(this, "يعمل الآن", "Active"));
-            statusCard.setData(TvOsUi.STATE_ACTIVE, Lang.t(this, "يزيل الموسيقى الآن", "Removing Music"),
-                    Lang.t(this, "عزل فوري محلي داخل ذاكرة التلفزيون",
-                            "Real-time on-device vocal isolation"));
+                    "متصل ويعمل الآن محليًا — اضغط OK للإيقاف",
+                    "Connected & removing music live — press OK to turn off"));
+            badge.setStatus(TvOsUi.STATE_ACTIVE, Lang.t(this, "متصل · يعمل", "Connected"));
+            statusCard.setData(TvOsUi.STATE_ACTIVE, Lang.t(this, "يزيل الموسيقى الآن", "Removing Music Live"),
+                    missingRecAudio
+                            ? Lang.t(this, "تنبيه: صلاحية RECORD_AUDIO غير ممنوحة — اضغط إعادة الربط لضمان استمرار العمل بالخلفية.",
+                                     "Note: RECORD_AUDIO not granted — press Reconnect so audio keeps filtering in background.")
+                            : Lang.t(this, "عزل فوري محلي داخل ذاكرة التلفزيون (0 بايت للسحابة).",
+                                     "Real-time on-device vocal isolation in TV RAM (0 bytes to cloud)."));
+        } else if (cantReach) {
+            masterToggle.setSubtitleText(Lang.t(this,
+                    "لا يعمل بعد — التصحيح مغلق في إعدادات التلفزيون",
+                    "Not working yet — TV Debugging is turned OFF"));
+            badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "يحتاج تفعيل", "Setup Needed"));
+            statusCard.setData(TvOsUi.STATE_DANGER, Lang.t(this, "غير متصل — التصحيح مغلق", "Not Working · Debugging OFF"),
+                    Lang.t(this, "يحتاج تفعيل «تصحيح USB» (أو التصحيح اللاسلكي) في إعدادات التلفزيون ليتمكن من كتم الموسيقى.",
+                            "Needs USB Debugging (or Wireless Debugging) ON in TV Settings so it can mute background music."));
+        } else if (stuckPopup) {
+            masterToggle.setSubtitleText(Lang.t(this,
+                    "لا يعمل — نافذة السماح عالقة في نظام التلفزيون",
+                    "Not working — TV Allow Debugging popup is stuck"));
+            badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "النافذة عالقة", "Popup Stuck"));
+            statusCard.setData(TvOsUi.STATE_DANGER, Lang.t(this, "نافذة السماح عالقة", "Allow Popup Stuck"),
+                    Lang.t(this, "أطفئ «تصحيح USB» ثم أعد تشغيله في إعدادات التلفزيون ثم اضغط «إعادة الربط».",
+                            "Turn USB Debugging OFF then ON in TV Settings, then press Reconnect above."));
+        } else if (refusedCap || hardErr) {
+            masterToggle.setSubtitleText(Lang.t(this,
+                    "لا يعمل — يحتاج صلاحية التقاط الصوت أو إعادة الربط",
+                    "Not working — missing audio permission or helper failed"));
+            badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "يحتاج صلاحية", "Permission Needed"));
+            statusCard.setData(TvOsUi.STATE_DANGER,
+                    refusedCap ? Lang.t(this, "صلاحية التقاط الصوت مرفوضة", "Audio Capture Refused")
+                               : Lang.t(this, "تعذّر تشغيل الفلتر", "Not Working"),
+                    Lang.localizeStatus(this, raw, active));
+        } else if (waitPopup) {
+            masterToggle.setSubtitleText(Lang.t(this,
+                    "بانتظار موافقتك على نافذة التلفزيون (السماح دائمًا)",
+                    "Waiting for you to approve the TV Allow popup"));
+            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "وافق على النافذة", "Approve Popup"));
+            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "يحتاج موافقة التلفزيون", "Waiting for Permission"),
+                    Lang.localizeStatus(this, raw, active));
+        } else if (ethWifiOff) {
+            masterToggle.setSubtitleText(Lang.t(this,
+                    "تنبيه: فعّل Wi-Fi على التلفزيون للتصحيح اللاسلكي",
+                    "Notice: turn Wi-Fi ON so Wireless Debugging stays active"));
+            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "فعّل Wi-Fi", "Turn Wi-Fi ON"));
+            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "Wi-Fi مغلق مع كابل الشبكة", "Ethernet with Wi-Fi OFF"),
+                    Lang.t(this, "Android TV 14 يوقف التصحيح اللاسلكي إذا كان Wi-Fi مغلقًا — فعّل Wi-Fi في إعدادات الشبكة.",
+                            "Android TV 14 disables Wireless Debugging when Wi-Fi is OFF — turn Wi-Fi ON in Network Settings."));
         } else if (active) {
             masterToggle.setSubtitleText(Lang.t(this,
-                    "مفعّل — جاري ربط مساعد الصوت المحلي…",
-                    "Enabled — connecting local audio helper…"));
+                    "مفعّل — جاري ربط مساعد كتم الموسيقى المحلي…",
+                    "Enabled — connecting local music-muting helper…"));
             badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "جاري الربط…", "Connecting…"));
-            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "جاري تجهيز الصوت", "Linking Audio Helper"),
+            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "جاري ربط مساعد الصوت", "Linking Audio Helper"),
                     Lang.localizeStatus(this, raw, true));
         } else {
             masterToggle.setSubtitleText(Lang.t(this,
-                    "مفعّل — اضغط OK للإيقاف", "Enabled — press OK to turn off"));
-            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "قيد التجهيز…", "Starting…"));
+                    "مفعّل — جاري التحقق من الصلاحيات والتشغيل…",
+                    "Enabled — verifying permissions & starting…"));
+            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "جاري التشغيل…", "Starting…"));
             statusCard.setData(TvOsUi.STATE_WARN, Lang.localizeStatus(this, raw, false),
-                    Lang.t(this, "يبدأ تلقائيًا فور اكتمال الربط", "Starts automatically once linked"));
+                    Lang.t(this, "يتحقق من اتصال التلفزيون وصلاحيات PROJECT_MEDIA و RECORD_AUDIO…",
+                            "Checking TV link and PROJECT_MEDIA + RECORD_AUDIO permissions…"));
         }
 
-        SelfCheck.Result sc = SelfCheck.loadCached(this);
-        if (SelfCheck.isHardwareBlocked(this)) {
+        if (hwBlocked) {
             setupCard.setData(TvOsUi.STATE_DANGER,
                     sc.isSlowBlocked()
                             ? Lang.t(this, "معالج التلفزيون بطيء", "TV Processor Too Slow")
@@ -609,35 +722,64 @@ public class MainActivity extends Activity {
                     Lang.t(this, "افتح «الأدوات ← فحص التلفزيون» للتفاصيل",
                             "Open Tools → Hardware Self-Check for details"));
         } else if (healthy || Keeper.adbReady) {
-            setupCard.setData(TvOsUi.STATE_ACTIVE,
-                    Lang.t(this, "التلفزيون جاهز ومربوط", "TV Ready & Linked"),
-                    Lang.t(this, "يعود تلقائيًا بعد إعادة تشغيل التلفزيون",
-                            "Auto-resumes cleanly after TV reboot"));
-        } else if ("STUCK_ADB_PROMPT".equals(raw)) {
+            setupCard.setData(missingRecAudio ? TvOsUi.STATE_WARN : TvOsUi.STATE_ACTIVE,
+                    missingRecAudio
+                            ? Lang.t(this, "تحتاج صلاحية RECORD_AUDIO", "Needs RECORD_AUDIO Permission")
+                            : Lang.t(this, "كل الصلاحيات جاهزة", "All Permissions Granted"),
+                    missingRecAudio
+                            ? Lang.t(this, "اضغط «إعادة الربط» بالأعلى لمنح صلاحية العمل بالخلفية (لا يفتح الميكروفون أبدًا).",
+                                     "Press Reconnect above to grant background capture permission (never opens mic).")
+                            : Lang.t(this, "PROJECT_MEDIA + RECORD_AUDIO + ربط التلفزيون جاهزة · يعود تلقائيًا بعد إعادة التشغيل.",
+                                     "PROJECT_MEDIA + RECORD_AUDIO + TV link OK · auto-resumes after TV reboot."));
+        } else if (stuckPopup) {
+            setupCard.setData(TvOsUi.STATE_DANGER,
+                    Lang.t(this, "نافذة السماح عالقة", "Debugging Popup Stuck"),
+                    Lang.t(this, "أطفئ تصحيح USB ثم أعد تشغيله في الإعدادات واضغط إعادة الربط بالأعلى",
+                            "Toggle USB Debugging OFF → ON in Settings, then press Reconnect above"));
+        } else if (waitPopup) {
             setupCard.setData(TvOsUi.STATE_WARN,
-                    Lang.t(this, "لم تظهر نافذة السماح؟", "No Debugging Popup?"),
-                    Lang.t(this, "أطفئ تصحيح USB ثم أعد تشغيله واضغط إعادة الربط",
-                            "Toggle USB Debugging OFF → ON in Settings, then retry"));
-        } else if (raw.contains("Waiting for you") || raw.contains("wasn't allowed")) {
-            setupCard.setData(TvOsUi.STATE_WARN,
-                    Lang.t(this, "وافق على رسالة التلفزيون", "Approve TV Popup"),
-                    Lang.t(this, "اختر «السماح دائمًا» ثم موافق",
-                            "Tick \"Always allow\" then press OK"));
-        } else if (AdbConnector.isEthernetWithWifiOff(this)) {
+                    Lang.t(this, "صلاحية التصحيح مطلوبة", "Debugging Permission Needed"),
+                    Lang.t(this, "اختر «السماح دائمًا» ثم اضغط موافق على رسالة التلفزيون",
+                            "Tick \"Always allow\" then press OK on the TV popup"));
+        } else if (ethWifiOff) {
             setupCard.setData(TvOsUi.STATE_WARN,
                     Lang.t(this, "فعّل Wi-Fi للتصحيح اللاسلكي", "Leave Wi-Fi ON"),
                     Lang.t(this, "Android TV 14 يوقف التصحيح اللاسلكي إذا كان Wi-Fi مغلقًا",
                             "Android TV 14 needs Wi-Fi ON for Wireless Debugging"));
-        } else if (raw.contains("Can't reach")) {
+        } else if (cantReach) {
             setupCard.setData(TvOsUi.STATE_DANGER,
-                    Lang.t(this, "يحتاج تجهيزًا لمرة واحدة", "One-Time Setup Needed"),
-                    Lang.t(this, "انتقل إلى نافذة «التجهيز» بالأعلى (تصحيح USB مغلق)",
-                            "Switch to the Set Up window above (Debugging is off)"));
+                    Lang.t(this, "التصحيح مغلق — يحتاج تجهيزًا", "Debugging OFF — Setup Needed"),
+                    Lang.t(this, "اضغط «افتح دليل التفعيل السهل» بالأعلى أو افتح نافذة «التجهيز».",
+                            "Press \"Open Easy Step-by-Step Set Up\" above or open the Set Up tab."));
+        } else if (refusedCap || hardErr) {
+            setupCard.setData(TvOsUi.STATE_DANGER,
+                    Lang.t(this, "صلاحية التقاط الصوت مفقودة", "Audio Permission Missing"),
+                    Lang.t(this, "يحتاج PROJECT_MEDIA و RECORD_AUDIO — اضغط «إعادة الربط» بالأعلى.",
+                            "Needs PROJECT_MEDIA & RECORD_AUDIO — press Reconnect above."));
         } else {
-            setupCard.setData(TvOsUi.TEXT_SECONDARY,
-                    Lang.t(this, "اضغط التشغيل للفحص", "Turn On to Check"),
-                    Lang.t(this, "أو انتقل إلى نافذة «التجهيز» للإعداد الأول",
-                            "Or switch to Set Up above for first-time setup"));
+            setupCard.setData(TvOsUi.STATE_IDLE,
+                    Lang.t(this, "جاهز للفحص عند التشغيل", "Ready to Check"),
+                    Lang.t(this, "شغّل الفلتر بالأعلى أو افتح نافذة «التجهيز» لأول مرة.",
+                            "Turn on the switch above, or open Set Up for first-time setup."));
+        }
+
+        if (reconnectTile != null) {
+            if (hwBlocked) {
+                reconnectTile.setBadgeText(Lang.t(this, "مطلوب فحص", "Check Details"));
+                reconnectTile.title.setText(Lang.t(this, "عرض سبب عدم التوافق", "View Compatibility Report"));
+                reconnectTile.setSubtitleText(Lang.t(this, "افتح فحص التلفزيون لمعرفة السبب الدقيق",
+                        "Open Hardware Self-Check to see the exact failed requirement"));
+            } else if (needsSetupAction) {
+                reconnectTile.setBadgeText(Lang.t(this, "خطوة مطلوبة", "Action Required"));
+                reconnectTile.title.setText(Lang.t(this, "افتح دليل التفعيل السهل (خطوة بخطوة)", "Open Easy Step-by-Step Set Up"));
+                reconnectTile.setSubtitleText(Lang.t(this, "لتفعيل تصحيح USB أو الاقتران اللاسلكي لمرة واحدة",
+                        "Turn on USB Debugging or Wireless QR Pairing in 3 simple steps"));
+            } else {
+                reconnectTile.setBadgeText(Lang.t(this, "إجراء سريع", "Quick Action"));
+                reconnectTile.title.setText(Lang.t(this, "إصلاح أو إعادة ربط الفلتر", "Reconnect & Verify Permissions"));
+                reconnectTile.setSubtitleText(Lang.t(this, "يعيد تشغيل مساعد الصوت المحلي ويتحقق من كل الصلاحيات المطلوبة",
+                        "Restarts the local audio helper and checks all required permissions"));
+            }
         }
 
         // Window 1 (Set Up) live banner & connect status

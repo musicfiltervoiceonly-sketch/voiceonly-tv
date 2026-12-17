@@ -1,10 +1,11 @@
 #!/bin/bash
-# Packages the v2.1 bilingual USB flash-drive release kit for Voice Only (org.voiceonly.tv),
+# Packages the v2.2 bilingual USB flash-drive release kit for Music Filter TV (org.voiceonly.tv),
 # including print/WhatsApp-ready Arabic & English PDF manuals and SHA-256 checksums.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="v2.1"
-KIT_NAME="VoiceOnly-TV-${VERSION}-USB-Kit"
+VERSION="v2.2"
+KIT_NAME="MusicFilter-TV-${VERSION}-USB-Kit"
+APK_NAME="MusicFilter-TV-${VERSION}.apk"
 OUT="$ROOT/dist/$KIT_NAME"
 ZIP_OUT="$ROOT/dist/${KIT_NAME}.zip"
 
@@ -12,7 +13,7 @@ ZIP_OUT="$ROOT/dist/${KIT_NAME}.zip"
 
 rm -rf "$ROOT/dist/usb" "$OUT" "$ZIP_OUT"
 mkdir -p "$OUT"
-cp "$ROOT/share/voiceonly.apk" "$OUT/VoiceOnly-TV-${VERSION}.apk"
+cp "$ROOT/share/voiceonly.apk" "$OUT/$APK_NAME"
 cp "$ROOT/docs/usb-manual/MANUAL-AR.html" "$OUT/MANUAL-AR.html"
 cp "$ROOT/docs/usb-manual/MANUAL-EN.html" "$OUT/MANUAL-EN.html"
 cp "$ROOT/docs/usb-manual/README.txt" "$OUT/README-START-HERE.txt"
@@ -45,7 +46,7 @@ else
     echo "WARN: no Chromium/Brave browser found; skipping PDF manual generation." >&2
 fi
 
-(cd "$OUT" && sha256sum "VoiceOnly-TV-${VERSION}.apk" > SHA256SUMS.txt)
+(cd "$OUT" && sha256sum "$APK_NAME" > SHA256SUMS.txt)
 (cd "$ROOT/dist" && zip -q -r "${KIT_NAME}.zip" "$KIT_NAME")
 
 echo ""
@@ -55,4 +56,4 @@ echo "  Zip: $ZIP_OUT"
 ls -lh "$OUT" "$ZIP_OUT"
 echo ""
 echo "SHA-256 checksums:"
-sha256sum "$OUT/VoiceOnly-TV-${VERSION}.apk" "$ZIP_OUT"
+sha256sum "$OUT/$APK_NAME" "$ZIP_OUT"

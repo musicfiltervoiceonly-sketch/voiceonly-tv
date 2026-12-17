@@ -59,7 +59,7 @@ public class UpdateFileProvider extends ContentProvider {
         for (String c : cols) {
             if (OpenableColumns.DISPLAY_NAME.equals(c)) {
                 outCols[n] = OpenableColumns.DISPLAY_NAME;
-                vals[n++] = "VoiceOnly-Update.apk";
+                vals[n++] = "MusicFilter-Update.apk";
             } else if (OpenableColumns.SIZE.equals(c)) {
                 outCols[n] = OpenableColumns.SIZE;
                 vals[n++] = f.length();

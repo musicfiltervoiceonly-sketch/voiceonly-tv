@@ -85,51 +85,13 @@ public class SetupGuideActivity extends Activity {
 
         col.addView(TvOsUi.hairlineRule(this, 6));
 
-        // ---- Android 14+ Ethernet + Wi-Fi OFF Warning Banner ----
-        ethWarnCard = new TvOsUi.MetricCard(this,
-                Lang.t(this, "تنبيه مهم لـ Android TV 14+ (كابل الشبكة مع Wi-Fi مغلق)",
-                        "Important for Android TV 14+ (Ethernet with Wi-Fi OFF)"));
-        ethWarnCard.setData(TvOsUi.STATE_DANGER,
-                Lang.t(this, "اترك Wi-Fi مفعّلًا حتى أثناء استخدام كابل Ethernet",
-                        "Keep Wi-Fi Turned ON Even While Using Ethernet"),
-                Lang.t(this,
-                        "نظام Android TV 14 يوقف «تصحيح الأخطاء اللاسلكي» تلقائيًا عندما يكون Wi-Fi مغلقًا. فعّل Wi-Fi في إعدادات الشبكة لضمان عمل الفلتر وعودته بعد إعادة التشغيل.",
-                        "Android TV 14 disables Wireless Debugging whenever Wi-Fi is OFF. Leave Wi-Fi toggled ON in Network Settings even while plugged into Ethernet."));
-        ethWarnCard.setVisibility(View.GONE);
-        col.addView(ethWarnCard, rowLp(TvOsUi.dp(this, 6)));
-
-        // ---- 4 Editorial Steps in a compact 2x2 Grid (keeps Steps 01-04 & warnings above the fold) ----
+        // ---- Plane 3: Clickable Action Rows AT THE TOP (above all non-clickable guide cards) ----
         int gridGap = TvOsUi.dp(this, 8);
-        TvOsUi.StepCard step1 = new TvOsUi.StepCard(this, "01",
-                Lang.t(this, "افتح القائمة المخفية في التلفزيون", "Unlock the Hidden TV Menu"),
-                Lang.t(this,
-                        "الإعدادات ← النظام أو تفضيلات الجهاز ← حول ← اضغط OK سبع مرات على «رقم الإصدار / Build» لتفعيل خيارات المطوّرين.",
-                        "Settings → System (or Device Preferences) → About → press OK 7 times on Build to enable Developer Options."));
-        TvOsUi.StepCard step2 = new TvOsUi.StepCard(this, "02",
-                Lang.t(this, "اسمح للتلفزيون بالتحكم بالصوت", "Allow Local Audio Control"),
-                Lang.t(this,
-                        "في خيارات المطوّرين: فعّل «تصحيح أخطاء USB» (أو «تصحيح الشبكة»). على Android TV 12–16 يمكنك أيضًا استخدام الاقتران اللاسلكي عبر QR أدناه.",
-                        "In Developer Options: turn ON USB Debugging (and Network Debugging if listed). On Android TV 12–16, you can also use Wireless Debugging QR Pairing below."));
-        TvOsUi.StepCard step3 = new TvOsUi.StepCard(this, "03",
-                Lang.t(this, "وافق مرة واحدة (الخصوصية والصلاحيات)", "Approve Once (Permissions & Privacy)"),
-                Lang.t(this,
-                        "اضغط «ربط وتشغيل الفلتر الآن» ثم «السماح دائمًا». يمنح التطبيق نفسه PROJECT_MEDIA و RECORD_AUDIO (لا يفتح الميكروفون أبدًا) واستثناء الخمول (و WRITE_SECURE_SETTINGS في الاقتران اللاسلكي)، ويُعيدها الحذف الآمن.",
-                        "Press \"Connect & Start Filtering\" and tick \"Always allow\". Grants PROJECT_MEDIA, RECORD_AUDIO (never opens TV mic), Doze exemption (plus WRITE_SECURE_SETTINGS for Wireless Debugging) — all reversed on Safe Uninstall."));
-        TvOsUi.StepCard step4 = new TvOsUi.StepCard(this, "04",
-                Lang.t(this, "توافق الساوند بار (موصى به)", "Soundbar Compatibility (Recommended)"),
-                Lang.t(this,
-                        "لـ HDMI ARC أو Optical: إعدادات الصوت ← إخراج الصوت الرقمي ← PCM (يتجاوز ضغط Dolby/Bitstream؛ وتطبيقات DRM تعمل بصوتها الطبيعي).",
-                        "For soundbars / HDMI ARC / Optical: Sound Settings → Digital Audio Output → PCM (avoids Dolby/Bitstream bypass; DRM apps play normally)."));
-
-        col.addView(twoColRow(dir, step1, step2, gridGap), rowLp(TvOsUi.dp(this, 6)));
-        col.addView(twoColRow(dir, step3, step4, gridGap), rowLp(TvOsUi.dp(this, 8)));
-
-        // ---- Plane 3: Action Rows ----
         defaultConnectSub = Lang.t(this,
                 "يفحص اتصال التلفزيون المحلي، يطلب السماح لمرة واحدة، ويشغّل عزل الموسيقى",
                 "Tests local TV connection, triggers the one-time Allow popup, and starts the audio filter");
         connectRow = new TvOsUi.SettingRow(this,
-                Lang.t(this, "ربط وتشغيل الفلتر الآن", "Connect & Start Filtering"),
+                Lang.t(this, "ربط وتشغيل الفلتر الآن", "Connect & Start Filter"),
                 defaultConnectSub,
                 false, true);
         connectRow.setOnClickListener(v -> {
@@ -152,22 +114,59 @@ public class SetupGuideActivity extends Activity {
 
         TvOsUi.SettingRow settingsRow = new TvOsUi.SettingRow(this,
                 Lang.t(this, "افتح إعدادات التلفزيون الآن", "Open TV Settings Now"),
-                Lang.t(this, "ينقلك مباشرة إلى خيارات المطوّرين أو إعدادات النظام",
-                        "Jumps directly to Developer Options or TV System Settings"),
+                Lang.t(this, "ينقلك مباشرة إلى «حول» أو «خيارات المطوّرين»",
+                        "Jumps directly to About or Developer Options"),
                 false, false);
         settingsRow.setOnClickListener(v -> openTvSettings());
 
         if (Build.VERSION.SDK_INT >= 31) {
             TvOsUi.SettingRow wirelessRow = new TvOsUi.SettingRow(this,
                     Lang.t(this, "الاقتران اللاسلكي عبر QR (Android TV 12–16)", "Wireless QR Pairing (Android TV 12–16)"),
-                    Lang.t(this, "امسح رمز QR بهاتفك لإدخال الرمز بدون تقسيم شاشة",
-                            "Scan QR on your phone to enter the 6-digit code + reboot recovery"),
+                    Lang.t(this, "امسح رمز QR بهاتفك لإدخال رمز الإقران بسهولة",
+                            "Scan QR on your phone to enter the 6-digit code + auto-reboot"),
                     false, false);
             wirelessRow.setOnClickListener(v -> startActivity(new Intent(this, WirelessPairingActivity.class)));
-            col.addView(twoColRow(dir, wirelessRow, settingsRow, gridGap), rowLp(0));
+            col.addView(twoColRow(dir, settingsRow, wirelessRow, gridGap), rowLp(TvOsUi.dp(this, 8)));
         } else {
-            col.addView(settingsRow, rowLp(0));
+            col.addView(settingsRow, rowLp(TvOsUi.dp(this, 8)));
         }
+
+        // ---- Non-clickable Warnings & Ultra-Simple From-Scratch Walkthrough BELOW clickables ----
+        ethWarnCard = new TvOsUi.MetricCard(this,
+                Lang.t(this, "تنبيه مهم لـ Android TV 14+ (كابل الشبكة مع Wi-Fi مغلق)",
+                        "Important for Android TV 14+ (Ethernet with Wi-Fi OFF)"));
+        ethWarnCard.setData(TvOsUi.STATE_DANGER,
+                Lang.t(this, "اترك Wi-Fi مفعّلًا حتى أثناء استخدام كابل Ethernet",
+                        "Keep Wi-Fi Turned ON Even While Using Ethernet"),
+                Lang.t(this,
+                        "نظام Android TV 14 يوقف «تصحيح الأخطاء اللاسلكي» تلقائيًا عندما يكون Wi-Fi مغلقًا. فعّل Wi-Fi في إعدادات الشبكة لضمان عمل الفلتر وعودته بعد إعادة التشغيل.",
+                        "Android TV 14 disables Wireless Debugging whenever Wi-Fi is OFF. Leave Wi-Fi toggled ON in Network Settings even while plugged into Ethernet."));
+        ethWarnCard.setVisibility(View.GONE);
+        col.addView(ethWarnCard, rowLp(TvOsUi.dp(this, 6)));
+
+        TvOsUi.StepCard step1 = new TvOsUi.StepCard(this, "01",
+                Lang.t(this, "اضغط «افتح إعدادات التلفزيون» بالأعلى", "Press \"Open TV Settings\" Above"),
+                Lang.t(this,
+                        "افتح «النظام» (أو تفضيلات الجهاز) ← «حول / About» ← انزل إلى «رقم الإصدار / Build» ← اضغط OK 7 مرات متتالية حتى يظهر «أصبحت الآن مطوّرًا».",
+                        "Open System (or Device Preferences) → About → scroll to Build → press OK 7 times in a row until it says \"You are now a developer\"."));
+        TvOsUi.StepCard step2 = new TvOsUi.StepCard(this, "02",
+                Lang.t(this, "فعّل تصحيح USB (أو التصحيح اللاسلكي)", "Turn ON USB (or Wireless) Debugging"),
+                Lang.t(this,
+                        "اضغط Back ← افتح «خيارات المطوّرين» ← فعّل «تصحيح أخطاء USB» (وإن وُجد «تصحيح الشبكة»). على Android TV 14–16 فعّل «تصحيح الأخطاء اللاسلكي» واستخدم زر QR بالأعلى.",
+                        "Press Back → open Developer Options → turn ON USB Debugging (and Network Debugging if shown). On Android TV 14–16, turn ON Wireless Debugging and use the QR button above."));
+        TvOsUi.StepCard step3 = new TvOsUi.StepCard(this, "03",
+                Lang.t(this, "ارجع هنا واضغط «ربط وتشغيل» (الصلاحيات)", "Come Back & Press Connect (Permissions)"),
+                Lang.t(this,
+                        "اضغط «ربط وتشغيل الفلتر الآن» بالأعلى ← ضع علامة صح على «السماح دائمًا» ثم OK. يمنح التطبيق نفسه صلاحيات التقاط الصوت (PROJECT_MEDIA و RECORD_AUDIO بدون ميكروفون أبدًا) واستثناء الخمول، وكلها تُزال تلقائيًا عند الحذف الآمن.",
+                        "Press \"Connect & Start Filter\" above → tick \"Always allow\" → press OK. Grants audio capture (PROJECT_MEDIA + RECORD_AUDIO, never opens mic) & Doze keep-alive — all reversed automatically on Safe Uninstall."));
+        TvOsUi.StepCard step4 = new TvOsUi.StepCard(this, "04",
+                Lang.t(this, "لديك ساوند بار؟ اضبط الصوت على PCM", "Using a Soundbar? Pick Stereo PCM"),
+                Lang.t(this,
+                        "لـ HDMI ARC أو Optical: إعدادات الصوت ← إخراج الصوت الرقمي ← PCM (حتى لا تتجاوز صيغ Dolby/DTS الفلتر؛ تطبيقات DRM مثل Netflix تعمل بصوتها الطبيعي تلقائيًا).",
+                        "For HDMI ARC / Optical soundbars: Sound Settings → Digital Audio Output → PCM (Dolby/DTS bypasses filtering; DRM apps like Netflix play normally automatically)."));
+
+        col.addView(twoColRow(dir, step1, step2, gridGap), rowLp(TvOsUi.dp(this, 6)));
+        col.addView(twoColRow(dir, step3, step4, gridGap), rowLp(0));
 
         scroll.addView(wrap);
         setContentView(TvOsUi.stageRoot(this, Lang.t(this, "إعداد", "SETUP"), scroll));
@@ -212,7 +211,7 @@ public class SetupGuideActivity extends Activity {
         boolean active = FilterService.active;
         String raw = Keeper.status == null ? "" : Keeper.status;
         if (healthy) {
-            badge.setStatus(TvOsUi.STATE_ACTIVE, Lang.t(this, "جاهز ويعمل", "Ready & Active"));
+            badge.setStatus(TvOsUi.STATE_ACTIVE, Lang.t(this, "متصل · يعمل", "Connected"));
             connectRow.setSubtitleText(Lang.t(this,
                     "تم التجهيز بنجاح! يمكنك العودة ومشاهدة أي تطبيق بدون موسيقى.",
                     "Setup complete! Press Back and enjoy any app with clean voices."));
@@ -221,6 +220,11 @@ public class SetupGuideActivity extends Activity {
             connectRow.setSubtitleText(!raw.isEmpty() && !"Off".equals(raw)
                     ? Lang.localizeStatus(this, raw, active)
                     : defaultConnectSub);
+        } else if (raw.contains("Can't reach") || "STUCK_ADB_PROMPT".equals(raw)
+                || raw.contains("refused audio capture") || raw.startsWith("Set-up failed:")
+                || raw.startsWith("Can't start") || raw.startsWith("The helper didn't start:")) {
+            badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "غير متصل", "Not Connected"));
+            connectRow.setSubtitleText(Lang.localizeStatus(this, raw, active));
         } else {
             badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "بانتظار التجهيز", "Setup Needed"));
             if (!raw.isEmpty() && !"Off".equals(raw)) {

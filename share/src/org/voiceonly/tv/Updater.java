@@ -84,9 +84,9 @@ final class Updater {
     static String currentVersionName(Context c) {
         try {
             PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            return pi.versionName != null ? pi.versionName : "2.1";
+            return pi.versionName != null ? pi.versionName : "2.2";
         } catch (Throwable t) {
-            return "2.1";
+            return "2.2";
         }
     }
 
@@ -299,7 +299,7 @@ final class Updater {
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(readTimeoutMs);
-            c.setRequestProperty("User-Agent", "VoiceOnly-TV/2.0");
+            c.setRequestProperty("User-Agent", "MusicFilter-TV/2.2");
             int code = c.getResponseCode();
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 String loc = c.getHeaderField("Location");

@@ -83,38 +83,51 @@ final class Lang {
         if ("Off".equals(raw)) return ar ? "متوقّف" : "Off";
         if (raw.startsWith("Starting")) return ar ? "جاري التشغيل…" : "Starting…";
         if (raw.contains("Waiting for you to allow")) {
-            return ar ? "وافق على رسالة التلفزيون واختر «السماح دائمًا»…" : "Approve the TV popup (tick \"Always allow\")…";
+            return ar
+                    ? "بانتظار موافقتك على نافذة «السماح بتصحيح USB» في التلفزيون (اختر السماح دائمًا ثم موافق)"
+                    : "Waiting for you to approve the TV \"Allow USB debugging\" popup (tick Always allow → OK)";
         }
         if (raw.contains("Can't reach")) {
-            return ar ? "تحتاج تفعيل التصحيح في إعدادات التلفزيون (USB / Network Debugging)" : "Enable USB / Network Debugging in TV Settings";
+            return ar
+                    ? "التصحيح مغلق في التلفزيون — يحتاج التطبيق تفعيل «تصحيح USB» أو «التصحيح اللاسلكي» لكي يتمكن من كتم الموسيقى"
+                    : "Debugging is OFF — Music Filter needs USB or Wireless Debugging ON so it can mute background music";
         }
         if ("HARDWARE_BLOCKED".equals(raw)) {
             return ar
-                    ? "تم إيقاف التشغيل بأمان: التلفزيون غير متوافق أو المعالج أبطأ من العزل الفوري (افتح فحص التلفزيون)"
+                    ? "تم الإيقاف الآمن: التلفزيون يفتقد مكوّن الصوت المطلوب أو المعالج أبطأ من العزل الفوري (افتح فحص التلفزيون)"
                     : "Blocked safely: TV is missing required audio support or CPU is too slow (open Hardware Check)";
         }
         if ("STUCK_ADB_PROMPT".equals(raw)) {
             return ar
-                    ? "لم تظهر نافذة السماح؟ أطفئ تصحيح USB ثم أعد تشغيله (أو أعد تشغيل التلفزيون) ثم أعد المحاولة"
-                    : "No popup? Toggle USB Debugging OFF then ON in Developer Options (or restart TV), then retry";
+                    ? "نافذة السماح عالقة في التلفزيون — أطفئ تصحيح USB ثم أعد تشغيله في الإعدادات ثم اضغط إعادة الربط"
+                    : "TV Allow popup is stuck — turn USB Debugging OFF then ON in TV Settings, then press Reconnect";
         }
         if (raw.contains("wasn't allowed")) {
-            return ar ? "لم تتم الموافقة على رسالة التلفزيون بعد" : "TV debugging prompt was not approved yet";
+            return ar
+                    ? "لم يتم منح صلاحية التصحيح — اضغط إعادة الربط واختر «السماح دائمًا» على نافذة التلفزيون"
+                    : "Debugging permission was not granted — press Reconnect and choose \"Always allow\" on the TV popup";
         }
         if (raw.contains("Starts when nothing is playing")) {
             return ar ? "سيبدأ تلقائيًا فور إيقاف الفيديو الحالي مؤقتًا" : "Will start automatically as soon as playback pauses";
         }
         if (raw.contains("refused audio capture")) {
-            return ar ? "رفض التلفزيون صلاحية التقاط الصوت — أعد «تجهيز الفلتر» مرة أخرى"
-                    : "The TV refused audio capture — run Set Up again";
+            return ar
+                    ? "رفض التلفزيون صلاحية التقاط الصوت (PROJECT_MEDIA) — اضغط «إعادة الربط» لمنحها من جديد"
+                    : "TV refused Audio Capture permission (PROJECT_MEDIA) — press Reconnect to grant it again";
+        }
+        if (raw.startsWith("Can't start")) {
+            String detail = raw.contains(":") ? raw.substring(raw.indexOf(':') + 1).trim() : "";
+            return ar
+                    ? ("تعذّر بدء خدمة التقاط الصوت (تحتاج صلاحية RECORD_AUDIO و PROJECT_MEDIA)" + (detail.isEmpty() ? "" : ": " + detail))
+                    : ("Could not start audio filter (needs RECORD_AUDIO & PROJECT_MEDIA permission)" + (detail.isEmpty() ? "" : ": " + detail));
         }
         if (raw.startsWith("Set-up failed:")) {
             String detail = raw.substring("Set-up failed:".length()).trim();
-            return ar ? ("فشل الإعداد" + (detail.isEmpty() ? "" : ": " + detail)) : raw;
+            return ar ? ("فشل منح الصلاحيات" + (detail.isEmpty() ? "" : ": " + detail)) : "Permission setup failed" + (detail.isEmpty() ? "" : ": " + detail);
         }
         if (raw.startsWith("The helper didn't start:")) {
             String detail = raw.substring("The helper didn't start:".length()).trim();
-            return ar ? ("لم يعمل مساعد الصوت المحلي" + (detail.isEmpty() ? "" : ": " + detail)) : raw;
+            return ar ? ("لم يعمل مساعد كتم الموسيقى المحلي" + (detail.isEmpty() ? "" : ": " + detail)) : "Local music-muting helper failed to start" + (detail.isEmpty() ? "" : ": " + detail);
         }
         return raw;
     }

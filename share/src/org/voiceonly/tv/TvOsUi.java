@@ -60,11 +60,11 @@ final class TvOsUi {
     static final int TEXT_DARK_PRIMARY = SIGNAL_INK;
     static final int TEXT_DARK_SECONDARY = SIGNAL_INK_SUB;
 
-    // ---- Harmonized Restrained Status Tones (zero neon) ----
-    static final int STATE_ACTIVE = SIGNAL_GOLD;     // Forged Gold: Active / Ready / Compatible
-    static final int STATE_WARN = 0xFFB57B4A;        // Muted Walnut Amber: Starting / Linking / DRM / Notice
-    static final int STATE_DANGER = 0xFFC86452;      // Restrained Terracotta: Error / Incompatible / Blocked
-    static final int STATE_IDLE = TEXT_MUTED;        // Quiet Walnut Bronze: Off / Idle
+    // ---- Distinct Living-Room Status Tones (high-contrast at 3 m viewing distance) ----
+    static final int STATE_ACTIVE = 0xFF34D399;      // Emerald Green: Connected / Working / Compatible
+    static final int STATE_WARN = 0xFFF59E0B;        // Bright Amber: Connecting / Waiting for Popup / DRM Paused
+    static final int STATE_DANGER = 0xFFF87171;      // Coral Red: Not Working / Missing Permission / Error / Blocked
+    static final int STATE_IDLE = 0xFF94A3B8;        // Cool Slate Grey: Turned Off / Idle
 
     // ---- Switch Track Surfaces ----
     static final int SWITCH_OFF_DARK = 0xFF2D2219;
@@ -287,13 +287,13 @@ final class TvOsUi {
                 }
             } else {
                 if (checked) {
-                    // ONE Signal Color: Forged Gold track + Parchment Ivory thumb
-                    setBackground(pill(SIGNAL_GOLD, trackH / 2f, 0, 0));
+                    // Distinct Emerald Green track when ON at rest + Parchment Ivory thumb
+                    setBackground(pill(STATE_ACTIVE, trackH / 2f, 0, 0));
                     thumb.setBackground(pill(TEXT_PRIMARY, thumbSz / 2f, 0, 0));
                 } else {
-                    // Quiet dark walnut track + Sandstone thumb
-                    setBackground(pill(SWITCH_OFF_DARK, trackH / 2f, strokePx, CARD_RIM));
-                    thumb.setBackground(pill(TEXT_SECONDARY, thumbSz / 2f, 0, 0));
+                    // Cool dark slate track + neutral grey thumb when OFF
+                    setBackground(pill(0xFF262A30, trackH / 2f, strokePx, 0x6694A3B8));
+                    thumb.setBackground(pill(0xFFCBD5E1, thumbSz / 2f, 0, 0));
                 }
             }
             float travel = trackW - thumbSz - pad * 2;
@@ -455,11 +455,29 @@ final class TvOsUi {
 
         void setStatus(int dotColor, String text) {
             Context c = getContext();
-            int rim = (dotColor == STATE_ACTIVE) ? CARD_RIM_GOLD
-                    : (dotColor == STATE_DANGER) ? 0x4DC86452
-                    : CARD_RIM;
-            setBackground(pill(0xE618110C, dp(c, 20), Math.max(1, dp(c, 1)), rim));
+            int bg;
+            int rim;
+            int fg;
+            if (dotColor == STATE_ACTIVE) {
+                bg = 0xEB0E261C;
+                rim = 0xB334D399;
+                fg = 0xFF6EE7B7;
+            } else if (dotColor == STATE_DANGER) {
+                bg = 0xEB2C1214;
+                rim = 0xB8F87171;
+                fg = 0xFFFCA5A5;
+            } else if (dotColor == STATE_WARN) {
+                bg = 0xEB2A1C0A;
+                rim = 0xB3F59E0B;
+                fg = 0xFFFCD34D;
+            } else {
+                bg = 0xEB1A1E24;
+                rim = 0x7394A3B8;
+                fg = 0xFFCBD5E1;
+            }
+            setBackground(pill(bg, dp(c, 20), Math.max(2, dp(c, 1.3f)), rim));
             dot.setBackground(pill(dotColor, dp(c, 4), 0, 0));
+            label.setTextColor(fg);
             label.setText(text);
         }
     }
@@ -519,11 +537,33 @@ final class TvOsUi {
 
         void setData(int dotColor, String main, String sub) {
             Context c = getContext();
-            int rim = (dotColor == STATE_DANGER) ? 0x4DC86452
-                    : (dotColor == STATE_WARN) ? 0x3DB57B4A
-                    : CARD_RIM_SUBTLE;
-            setBackground(pill(CARD_INSET, dp(c, 14), Math.max(1, dp(c, 1)), rim));
+            int bg;
+            int rim;
+            int valColor;
+            if (dotColor == STATE_ACTIVE) {
+                bg = 0xE60F221A;
+                rim = 0x8034D399;
+                valColor = 0xFF6EE7B7;
+            } else if (dotColor == STATE_DANGER) {
+                bg = 0xE6281214;
+                rim = 0x99F87171;
+                valColor = 0xFFFCA5A5;
+            } else if (dotColor == STATE_WARN) {
+                bg = 0xE6261A0B;
+                rim = 0x80F59E0B;
+                valColor = 0xFFFCD34D;
+            } else if (dotColor == STATE_IDLE) {
+                bg = 0xE6181B20;
+                rim = 0x5594A3B8;
+                valColor = 0xFFCBD5E1;
+            } else {
+                bg = CARD_INSET;
+                rim = CARD_RIM_SUBTLE;
+                valColor = TEXT_PRIMARY;
+            }
+            setBackground(pill(bg, dp(c, 14), Math.max(1, dp(c, 1.2f)), rim));
             dot.setBackground(pill(dotColor, dp(c, 4), 0, 0));
+            value.setTextColor(valColor);
             value.setText(main);
             detail.setText(sub);
             detail.setVisibility(sub == null || sub.isEmpty() ? GONE : VISIBLE);

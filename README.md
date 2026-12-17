@@ -1,4 +1,4 @@
-# Voice Only («فلتر الموسيقى», `org.voiceonly.tv`)
+# Music Filter («فلتر الموسيقى», `org.voiceonly.tv`)
 
 **Keep voices. Remove background music — live on your Android TV & Google TV.**  
 **احتفظ بالأصوات وأزِل الموسيقى الخلفية — مباشرةً على تلفزيون Android TV وGoogle TV.**

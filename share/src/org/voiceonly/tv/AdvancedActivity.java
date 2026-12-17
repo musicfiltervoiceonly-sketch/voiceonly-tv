@@ -85,12 +85,7 @@ public class AdvancedActivity extends Activity {
 
         col.addView(TvOsUi.hairlineRule(this, 8));
 
-        // ---- Plane 3: Live RAM Card & Action Dock ----
-        memoryCard = new TvOsUi.MetricCard(this, Lang.t(this, "ذاكرة التلفزيون الحرة (RAM)", "Available TV Memory (RAM)"));
-        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(-1, -2);
-        mLp.bottomMargin = TvOsUi.dp(this, 10);
-        col.addView(memoryCard, mLp);
-
+        // ---- Clickable Action Dock AT THE TOP (above non-clickable RAM telemetry card) ----
         int gap = TvOsUi.dp(this, 7);
 
         selfCheckRow = new TvOsUi.SettingRow(this,
@@ -134,7 +129,11 @@ public class AdvancedActivity extends Activity {
                         "Stops the audio filter & local helper, removes temporary files, then opens Android uninstall"),
                 false, false);
         uninstallRow.setOnClickListener(v -> confirmCleanUninstall());
-        col.addView(uninstallRow, rowLp(0));
+        col.addView(uninstallRow, rowLp(TvOsUi.dp(this, 10)));
+
+        // ---- Non-Clickable Live RAM Card BELOW all clickables ----
+        memoryCard = new TvOsUi.MetricCard(this, Lang.t(this, "ذاكرة التلفزيون الحرة (RAM)", "Available TV Memory (RAM)"));
+        col.addView(memoryCard, rowLp(0));
 
         scroll.addView(wrap);
         setContentView(TvOsUi.stageRoot(this, Lang.t(this, "النظام", "SYSTEM"), scroll));
@@ -307,7 +306,7 @@ public class AdvancedActivity extends Activity {
             case NEEDS_PERMISSION:
                 updateRow.setSubtitleText(Lang.t(this,
                         "فعّل «السماح من هذا المصدر» لتطبيق فلتر الموسيقى ثم ارجع واضغط هنا للتثبيت",
-                        "Enable \"Allow from this source\" for Voice Only, press Back, then click here to install"));
+                        "Enable \"Allow from this source\" for Music Filter, press Back, then click here to install"));
                 break;
             case NO_HANDLER:
                 updateRow.setSubtitleText(Lang.t(this,
@@ -335,7 +334,7 @@ public class AdvancedActivity extends Activity {
                         + "• إيقاف الفلتر وإرجاع صوت التلفزيون طبيعيًا فورًا\n"
                         + "• إيقاف وحذف مساعد الصوت المحلي والملفات المؤقتة\n\n"
                         + "هل تريد المتابعة؟",
-                        "Before uninstalling, Voice Only will:\n"
+                        "Before uninstalling, Music Filter will:\n"
                         + "• Stop filtering and restore normal TV sound immediately\n"
                         + "• Stop the local audio helper and remove temporary files\n\n"
                         + "Continue to uninstall?"))

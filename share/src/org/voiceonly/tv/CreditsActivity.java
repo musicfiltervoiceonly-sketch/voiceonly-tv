@@ -15,7 +15,7 @@ import android.widget.TextView;
 public class CreditsActivity extends Activity {
 
     private static final String[][] CREDITS = {
-        {"Voice Only (Music Filter TV)", "Copyright (c) 2026 Voice Only Contributors — MIT License (opensource.org/licenses/MIT)."},
+        {"Music Filter TV", "Copyright (c) 2026 Music Filter Contributors — MIT License (opensource.org/licenses/MIT)."},
         {"GTCRN Architecture", "Copyright (c) 2024 Rong Xiaobin et al., ICASSP 2024 — MIT License (github.com/Xiaobin-Rong/gtcrn)."},
         {"ONNX Runtime & XNNPACK", "Copyright (c) Microsoft Corporation — MIT License (includes XNNPACK BSD-3-Clause & third-party notices in THIRD_PARTY_NOTICES.md)."},
         {"LibriSpeech (English Speech)", "Vassil Panayotov et al., OpenSLR SLR12 — CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Resampled/mixed for model training."},

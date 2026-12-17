@@ -1,4 +1,4 @@
-# Smart TV, OS & Streaming Box Compatibility Matrix (Voice Only TV v2.0)
+# Smart TV, OS & Streaming Box Compatibility Matrix (Music Filter TV v2.0)
 
 *Last verified: 2026-12-17 (survey across global OEMs, streaming boxes, GCC retail lineups, and Android TV 10–16 / Fire OS / Vega OS platform support).*
 
@@ -6,7 +6,7 @@
 
 ## 1. Technical Requirements Evaluated
 
-`Voice Only` (`org.voiceonly.tv`, built in [share/](../share/)) relies on three hard platform capabilities:
+`Music Filter` (`org.voiceonly.tv`, built in [share/](../share/)) relies on three hard platform capabilities:
 
 | # | Requirement | v1.0 Baseline | v2.0 Shipped |
 |---|---|---|---|

@@ -52,8 +52,8 @@ public class FilterService extends Service {
 
     private void enterForeground(boolean includeMic) {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("f", "Voice Only", NotificationManager.IMPORTANCE_LOW));
-        Notification notif = new Notification.Builder(this, "f").setContentTitle("Voice Only is on")
+        nm.createNotificationChannel(new NotificationChannel("f", "Music Filter", NotificationManager.IMPORTANCE_LOW));
+        Notification notif = new Notification.Builder(this, "f").setContentTitle("Music Filter is on")
                 .setSmallIcon(android.R.drawable.ic_media_play).build();
         int fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
         if (includeMic && android.os.Build.VERSION.SDK_INT >= 30

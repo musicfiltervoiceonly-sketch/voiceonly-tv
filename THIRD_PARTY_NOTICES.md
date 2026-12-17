@@ -1,6 +1,6 @@
-# Third-Party Licenses & Notices — Voice Only (`org.voiceonly.tv`)
+# Third-Party Licenses & Notices — Music Filter (`org.voiceonly.tv`)
 
-This file provides copyright notices, license texts, and attributions for all third-party software components, runtime libraries, soundfonts, and AI training datasets used by **Voice Only (`org.voiceonly.tv`)**.
+This file provides copyright notices, license texts, and attributions for all third-party software components, runtime libraries, soundfonts, and AI training datasets used by **Music Filter (`org.voiceonly.tv`)**.
 
 ---
 

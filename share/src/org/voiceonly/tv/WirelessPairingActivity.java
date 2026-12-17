@@ -102,18 +102,7 @@ public class WirelessPairingActivity extends Activity {
 
         col.addView(TvOsUi.hairlineRule(this, 6));
 
-        // ---- Ethernet + Wi-Fi OFF Warning Banner ----
-        ethWarnCard = new TvOsUi.MetricCard(this,
-                Lang.t(this, "تنبيه مهم — كابل الشبكة مع Wi-Fi مغلق", "Important — Ethernet with Wi-Fi Turned OFF"));
-        ethWarnCard.setData(TvOsUi.STATE_DANGER,
-                Lang.t(this, "فعّل Wi-Fi على التلفزيون حتى يعمل الاقتران اللاسلكي",
-                        "Keep Wi-Fi Switched ON for Wireless Debugging"),
-                Lang.t(this,
-                        "نظام Android TV 14 يعطّل «تصحيح الأخطاء اللاسلكي» عند إغلاق Wi-Fi حتى مع كابل Ethernet. اترك Wi-Fi مفعّلًا.",
-                        "Android TV 14 disables Wireless Debugging whenever Wi-Fi is OFF — even over Ethernet. Leave Wi-Fi ON in Network Settings."));
-        col.addView(ethWarnCard, rowLp(TvOsUi.dp(this, 6)));
-
-        // ---- Compact 2-Column Landscape Stage: Left = QR + Steps, Right = Live Status + Actions ----
+        // ---- Compact 2-Column Landscape Stage: Left = QR + Steps, Right = Clickable Actions ABOVE Live Status ----
         LinearLayout mainRow = new LinearLayout(this);
         mainRow.setOrientation(LinearLayout.HORIZONTAL);
         mainRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -179,15 +168,12 @@ public class WirelessPairingActivity extends Activity {
         leftColLp.setMarginEnd(TvOsUi.dp(this, 12));
         mainRow.addView(qrCard, leftColLp);
 
-        // Right column: Live status + primary/fallback action rows
+        // Right column: Clickable actions AT THE TOP, non-clickable Live Status BELOW
         LinearLayout rightCol = new LinearLayout(this);
         rightCol.setOrientation(LinearLayout.VERTICAL);
         rightCol.setLayoutDirection(dir);
         rightCol.setClipChildren(false);
         rightCol.setClipToPadding(false);
-
-        statusCard = new TvOsUi.MetricCard(this, Lang.t(this, "حالة الاقتران المباشرة", "Live Pairing Status"));
-        rightCol.addView(statusCard, rowLp(TvOsUi.dp(this, 8)));
 
         int gap = TvOsUi.dp(this, 6);
         TvOsUi.SettingRow openSettingsRow = new TvOsUi.SettingRow(this,
@@ -213,10 +199,24 @@ public class WirelessPairingActivity extends Activity {
                         "For TVs that keep the pairing port active after returning from Settings"),
                 false, false);
         manualRow.setOnClickListener(v -> showManualEntryDialog());
-        rightCol.addView(manualRow, rowLp(0));
+        rightCol.addView(manualRow, rowLp(TvOsUi.dp(this, 8)));
+
+        statusCard = new TvOsUi.MetricCard(this, Lang.t(this, "حالة الاقتران المباشرة", "Live Pairing Status"));
+        rightCol.addView(statusCard, rowLp(0));
 
         mainRow.addView(rightCol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.05f));
-        col.addView(mainRow, rowLp(0));
+        col.addView(mainRow, rowLp(TvOsUi.dp(this, 6)));
+
+        // Non-clickable Ethernet + Wi-Fi OFF Warning Banner BELOW clickables
+        ethWarnCard = new TvOsUi.MetricCard(this,
+                Lang.t(this, "تنبيه مهم — كابل الشبكة مع Wi-Fi مغلق", "Important — Ethernet with Wi-Fi Turned OFF"));
+        ethWarnCard.setData(TvOsUi.STATE_DANGER,
+                Lang.t(this, "فعّل Wi-Fi على التلفزيون حتى يعمل الاقتران اللاسلكي",
+                        "Keep Wi-Fi Switched ON for Wireless Debugging"),
+                Lang.t(this,
+                        "نظام Android TV 14 يعطّل «تصحيح الأخطاء اللاسلكي» عند إغلاق Wi-Fi حتى مع كابل Ethernet. اترك Wi-Fi مفعّلًا.",
+                        "Android TV 14 disables Wireless Debugging whenever Wi-Fi is OFF — even over Ethernet. Leave Wi-Fi ON in Network Settings."));
+        col.addView(ethWarnCard, rowLp(0));
 
         scroll.addView(wrap);
         setContentView(TvOsUi.stageRoot(this, Lang.t(this, "اقتران", "PAIR"), scroll));
@@ -483,19 +483,24 @@ public class WirelessPairingActivity extends Activity {
                     Lang.t(this, "يتم الآن تفعيل التشغيل التلقائي بعد إعادة التشغيل وتشغيل الفلتر…",
                             "Enabling unattended reboot recovery and starting the filter…"));
         } else if (lastSeenPort > 0) {
-            badge.setStatus(TvOsUi.STATE_ACTIVE, Lang.t(this, "تم رصد المنفذ", "Port Ready"));
-            statusCard.setData(TvOsUi.STATE_ACTIVE,
+            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "تم رصد المنفذ", "Port Ready"));
+            statusCard.setData(TvOsUi.STATE_WARN,
                     Lang.t(this, "تم اكتشاف منفذ الاقتران تلقائيًا (" + lastSeenPort + ")",
                             "Pairing port detected automatically (" + lastSeenPort + ")"),
                     Lang.t(this, "أدخل الرمز المكوّن من 6 أرقام في هاتفك الآن",
                             "Enter the 6-digit pairing code on your phone now"));
         } else if (lastStatus != null && !lastStatus.isEmpty() && !"PAIRED".equals(lastStatus)) {
-            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "جاري الانتظار", "Waiting"));
-            statusCard.setData(TvOsUi.STATE_WARN, lastStatus,
+            boolean isErr = lastStatus.toLowerCase(java.util.Locale.US).contains("error")
+                    || lastStatus.toLowerCase(java.util.Locale.US).contains("fail")
+                    || lastStatus.toLowerCase(java.util.Locale.US).contains("invalid")
+                    || lastStatus.contains("تعذر") || lastStatus.contains("غير صالح");
+            int st = isErr ? TvOsUi.STATE_DANGER : TvOsUi.STATE_WARN;
+            badge.setStatus(st, isErr ? Lang.t(this, "تعذّر الاقتران", "Pairing Error") : Lang.t(this, "جاري الانتظار", "Waiting"));
+            statusCard.setData(st, lastStatus,
                     Lang.t(this, "تأكد أن هاتفك والتلفزيون على نفس الشبكة المحلية",
                             "Ensure your phone and TV are on the same local Wi-Fi/LAN"));
         } else {
-            badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "جاهز للمسح", "Ready to Scan"));
+            badge.setStatus(TvOsUi.STATE_IDLE, Lang.t(this, "جاهز للمسح", "Ready to Scan"));
             statusCard.setData(TvOsUi.STATE_IDLE,
                     Lang.t(this, "خادم الاقتران المحلي جاهز (يُغلق تلقائيًا بعد 5 دقائق)",
                             "Local pairing server active (auto-closes after 5 minutes)"),

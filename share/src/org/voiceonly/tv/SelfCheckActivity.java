@@ -80,7 +80,17 @@ public class SelfCheckActivity extends Activity {
 
         col.addView(TvOsUi.hairlineRule(this, 8));
 
-        // ---- Plane 3: Diagnostic Cards ----
+        // ---- Clickable Primary Hero Action AT THE TOP (above non-clickable diagnostic cards) ----
+        rerunRow = new TvOsUi.SettingRow(this,
+                Lang.t(this, "إعادة الفحص الصامت لسرعة التلفزيون (5 ثوانٍ)", "Re-Run Silent Hardware Check (5 s)"),
+                Lang.t(this,
+                        "يقيس سرعة المعالج بصمت تام ويختار الوضع الأنسب (منخفض التأخير K=1 أو خفيف K=4)",
+                        "Silently re-measures CPU speed to select Low-Latency (K=1), Lite (K=4), or fail-safe block"),
+                false, true);
+        rerunRow.setOnClickListener(v -> startCheck());
+        col.addView(rerunRow, rowLp(TvOsUi.dp(this, 10)));
+
+        // ---- Non-Clickable Diagnostic Cards BELOW clickable action ----
         LinearLayout row1 = new LinearLayout(this);
         row1.setOrientation(LinearLayout.HORIZONTAL);
         row1.setLayoutDirection(dir);
@@ -104,17 +114,7 @@ public class SelfCheckActivity extends Activity {
                 Lang.t(this,
                         "إذا كان تلفزيونك موصولًا بساوند بار: الإعدادات ← الصوت ← إخراج الصوت الرقمي ← PCM (صيغ Dolby/DTS تتجاوز الفلتر).",
                         "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering)."));
-        col.addView(pcmCard, rowLp(TvOsUi.dp(this, 10)));
-
-        // ---- Primary Hero Action ----
-        rerunRow = new TvOsUi.SettingRow(this,
-                Lang.t(this, "إعادة الفحص الصامت لسرعة التلفزيون (5 ثوانٍ)", "Re-Run Silent Hardware Check (5 s)"),
-                Lang.t(this,
-                        "يقيس سرعة المعالج بصمت تام ويختار الوضع الأنسب (منخفض التأخير K=1 أو خفيف K=4)",
-                        "Silently re-measures CPU speed to select Low-Latency (K=1), Lite (K=4), or fail-safe block"),
-                false, true);
-        rerunRow.setOnClickListener(v -> startCheck());
-        col.addView(rerunRow, rowLp(0));
+        col.addView(pcmCard, rowLp(0));
 
         scroll.addView(wrap);
         setContentView(TvOsUi.stageRoot(this, Lang.t(this, "فحص", "CHECK"), scroll));
