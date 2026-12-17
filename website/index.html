@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-ar="فلتر الموسيقى للتلفزيون (Voice Only) — إزالة الموسيقى مباشرةً على Android TV وGoogle TV" data-en="Voice Only TV — Remove Background Music Live on Android TV &amp; Google TV">Voice Only TV — Remove Background Music Live on Android TV &amp; Google TV</title>
+<meta name="description" content="Keep voices, remove background music live on your Android TV &amp; Google TV. 100% free, open-source (MIT), offline on-device AI.">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-dot">V</span>
+      <span class="ar-only">فلتر الموسيقى</span>
+      <span class="en-only">Voice Only</span>
+    </a>
+    <div class="nav-links">
+      <a href="#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
+      <a href="#download"><span class="ar-only">التنزيل للتلفزيون</span><span class="en-only">TV Download</span></a>
+      <a href="#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
+      <a href="install/index.html"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
+      <a href="privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="licenses/index.html"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+      <button class="lang-btn" data-lang-toggle>العربية</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero container">
+  <div class="pill-row">
+    <span class="pill green"><span class="ar-only">مجاني 100% · مفتوح المصدر (MIT)</span><span class="en-only">100% Free &amp; Open Source (MIT)</span></span>
+    <span class="pill blue"><span class="ar-only">معالجة محلية 100% بدون سحابة</span><span class="en-only">100% Offline On-Device AI</span></span>
+    <span class="pill"><span class="ar-only">Android TV &amp; Google TV 10–16</span><span class="en-only">Android TV &amp; Google TV 10–16</span></span>
+  </div>
+
+  <h1 class="ar-only">احتفظ بالأصوات وأزِل الموسيقى الخلفية — مباشرةً على تلفزيونك.</h1>
+  <h1 class="en-only">Keep voices. Remove background music — live on your TV.</h1>
+
+  <p class="hero-sub ar-only">تطبيق مجاني ومفتوح المصدر لتلفزيونات Android TV وGoogle TV يزيل الموسيقى الخلفية لحظيًا من يوتيوب والمتصفحات ومشغلات الفيديو بينما يُبقي الكلام والأناشيد صافية — بالكامل على التلفزيون دون إرسال أي صوت للإنترنت.</p>
+  <p class="hero-sub en-only">A free, open-source app for Android TV &amp; Google TV that strips background instrumental music in real time across YouTube, browsers, and media players while keeping speech and vocals clear — 100% locally on your TV with zero cloud audio.</p>
+
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#download">
+      <span class="ar-only">تنزيل للتلفزيون (<span data-cfg="version">v2.0</span>)</span>
+      <span class="en-only">Download for TV (<span data-cfg="version">v2.0</span>)</span>
+    </a>
+    <a class="btn btn-blue" href="#demo">
+      <span class="ar-only">اسمع الفرق (قبل / بعد)</span>
+      <span class="en-only">Hear Before / After Demo</span>
+    </a>
+    <a class="btn btn-ghost" href="#checker">
+      <span class="ar-only">هل يعمل على تلفزيوني؟</span>
+      <span class="en-only">Will It Work on My TV?</span>
+    </a>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 1. Interactive 15-Second Before / After Audio Demo -->
+  <section id="demo">
+    <div class="section-head">
+      <h2 class="ar-only">اسمع النتيجة الحقيقية لنموذج الذكاء الاصطناعي (<span class="mono">clean_v5_75k</span>)</h2>
+      <h2 class="en-only">Hear the Real On-Device AI Model (<span class="mono">clean_v5_75k</span>)</h2>
+      <p class="ar-only">شغّل المقطع (15 ثانية) وبدّل فورًا بين <strong>قبل</strong> و<strong>بعد</strong> أثناء التشغيل — ستختفي الموسيقى الخلفية لحظيًا مع بقاء الصوت البشري صافيًا.</p>
+      <p class="en-only">Press play (15 s) and switch live between <strong>Before</strong> and <strong>After</strong> mid-playback — background music drops by over 63 dB while speech stays clear and aligned to the exact word.</p>
+    </div>
+
+    <div class="card demo-card">
+      <div class="demo-top">
+        <div class="ab-switch" role="group" aria-label="Before and After toggle">
+          <button id="btn-before" class="ab-btn active-before" type="button">
+            <span class="ar-only">قبل: الصوت الأصلي + موسيقى</span>
+            <span class="en-only">Before: Original + Music</span>
+          </button>
+          <button id="btn-after" class="ab-btn" type="button">
+            <span class="ar-only">بعد: فلتر الموسيقى (صوت فقط)</span>
+            <span class="en-only">After: Voice Only AI</span>
+          </button>
+        </div>
+        <span id="demo-badge" class="pill amber">
+          <span class="ar-only">تشغيل: الأصلي مع موسيقى</span>
+          <span class="en-only">Playing: Original with Music</span>
+        </span>
+      </div>
+
+      <div class="demo-controls">
+        <button id="demo-play" class="play-btn" type="button" aria-label="Play / Pause">▶</button>
+        <div class="timeline-wrap">
+          <input id="demo-seek" class="seek-bar" type="range" min="0" max="15" step="0.05" value="0" aria-label="Audio timeline">
+          <div class="time-meta">
+            <span id="demo-time" class="mono">0:00 / 0:15</span>
+            <span class="ar-only">0–2ث موسيقى فقط · 2–13.5ث كلام مع موسيقى · 13.5–15ث موسيقى فقط</span>
+            <span class="en-only">0–2s music intro · 2–13.5s speech + music · 13.5–15s music outro</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-bars" id="demo-bars" aria-hidden="true"></div>
+
+      <div class="demo-caption">
+        <span class="ar-only">مقطع نظيف الترخيص 100%: كلام عربي (Mozilla Common Voice — CC0 1.0) + موسيقى آلية (FluidR3_GM — MIT)، مُعالج مباشرةً بنموذج <code>gtcrn_k1.onnx</code>.</span>
+        <span class="en-only">100% clean-licensed audio: Arabic speech (Mozilla Common Voice — CC0 1.0) + instrumental music (FluidR3_GM — MIT), processed live by <code>gtcrn_k1.onnx</code>.</span>
+        <span class="pill green" style="font-size:11.5px">−63 dB music · 0.90 voice corr</span>
+      </div>
+
+      <audio id="audio-before" preload="auto" src="audio/demo-before.mp3"></audio>
+      <audio id="audio-after" preload="auto" src="audio/demo-after.mp3"></audio>
+    </div>
+  </section>
+
+  <!-- 2. Three Easy TV Install Cards -->
+  <section id="download">
+    <div class="section-head">
+      <h2 class="ar-only">ثبّته على تلفزيونك بسهولة في أقل من 3 دقائق</h2>
+      <h2 class="en-only">Install on Your TV in Under 3 Minutes</h2>
+      <p class="ar-only">اختر أسهل طريقة لتلفزيونك — بالريموت فقط، أو من هاتفك، أو بفلاش USB بدون إنترنت.</p>
+      <p class="en-only">Pick the easiest method for your living room — TV remote only, phone transfer, or offline FAT32 USB stick.</p>
+    </div>
+
+    <div class="grid-3">
+      <!-- Card 1: Downloader 6-Digit Code -->
+      <div class="card install-card featured">
+        <div>
+          <span class="card-tag tag-green"><span class="ar-only">الأسهل — بالريموت فقط (موصى به)</span><span class="en-only">Fastest — TV Remote Only (Recommended)</span></span>
+          <h3 style="margin:6px 0 8px">
+            <span class="ar-only">1. عبر تطبيق Downloader (رمز من 6 أرقام)</span>
+            <span class="en-only">1. Downloader 6-Digit Code</span>
+          </h3>
+          <div class="code-box">
+            <div class="code-digits" data-cfg="downloaderCode">PENDING</div>
+            <div class="code-sub" data-cfg="shortApkUrl">https://musicfilter.org/apk</div>
+          </div>
+          <ol class="step-list" style="margin-top:12px">
+            <li class="ar-only">ثبّت تطبيق <strong>Downloader by AFTVnews</strong> المجاني من متجر التلفزيون.</li>
+            <li class="en-only">Install the free <strong>Downloader by AFTVnews</strong> app from your TV's Play Store.</li>
+            <li class="ar-only">اكتب الرمز أعلاه (أو الرابط المباشر <code data-cfg="shortApkUrl">https://musicfilter.org/apk</code>) واضغط <strong>Go</strong>.</li>
+            <li class="en-only">Type the 6-digit code above (or <code data-cfg="shortApkUrl">https://musicfilter.org/apk</code>) and click <strong>Go</strong>.</li>
+            <li class="ar-only">اضغط <strong>Install / تثبيت</strong> وافتح <strong>فلتر الموسيقى</strong>!</li>
+            <li class="en-only">Press <strong>Install</strong> and open <strong>Voice Only</strong>!</li>
+          </ol>
+        </div>
+        <div>
+          <a class="btn btn-primary" style="width:100%" href="apk/index.html">
+            <span class="ar-only">تنزيل APK مباشرةً على متصفح التلفزيون</span>
+            <span class="en-only">Direct APK Download (TV Browser)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 2: Phone -> TV -->
+      <div class="card install-card">
+        <div>
+          <span class="card-tag tag-blue"><span class="ar-only">الهاتف ← التلفزيون</span><span class="en-only">Phone → TV Transfer</span></span>
+          <h3 style="margin:6px 0 8px">
+            <span class="ar-only">2. إرسال الملف من هاتفك إلى التلفزيون</span>
+            <span class="en-only">2. Send from Your Phone</span>
+          </h3>
+          <ol class="step-list">
+            <li class="ar-only">نزّل ملف <code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code> على هاتفك بالزر أدناه.</li>
+            <li class="en-only">Download <code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code> onto your phone using the button below.</li>
+            <li class="ar-only">ثبّت تطبيق <strong>Send Files to TV</strong> على الهاتف والتلفزيون (على نفس الـ Wi-Fi).</li>
+            <li class="en-only">Install <strong>Send Files to TV</strong> on both your phone and TV (same Wi-Fi).</li>
+            <li class="ar-only">أرسل الملف للتلفزيون ثم افتحه من <strong>File Manager+</strong> أو <strong>X-plore</strong> للتثبيت.</li>
+            <li class="en-only">Send the APK to your TV, then open it via <strong>File Manager+</strong> or <strong>X-plore</strong> to install.</li>
+          </ol>
+          <p style="font-size:12px;color:var(--muted);margin-top:10px">
+            SHA-256: <code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code>
+          </p>
+        </div>
+        <div>
+          <a class="btn btn-blue" style="width:100%" data-cfg-href="apkUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk">
+            <span class="ar-only">تنزيل VoiceOnly-TV-v2.0.apk (20 MB)</span>
+            <span class="en-only">Download VoiceOnly-TV-v2.0.apk (20 MB)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 3: FAT32 USB Drive Kit -->
+      <div class="card install-card">
+        <div>
+          <span class="card-tag tag-amber"><span class="ar-only">بدون إنترنت / للعائلة</span><span class="en-only">Offline / Share with Family</span></span>
+          <h3 style="margin:6px 0 8px">
+            <span class="ar-only">3. حزمة فلاش USB (بصيغة FAT32)</span>
+            <span class="en-only">3. FAT32 USB Drive Kit</span>
+          </h3>
+          <ol class="step-list">
+            <li class="ar-only">نزّل حزمة USB التي تضم التطبيق + الأدلة العربية والإنجليزية القابلة للطباعة + ملف <code>SHA256SUMS.txt</code>.</li>
+            <li class="en-only">Download the full USB kit (APK + printable AR/EN manuals + <code>SHA256SUMS.txt</code>).</li>
+            <li class="ar-only">انسخ الملفات إلى فلاش مهيّأ بصيغة <strong>FAT32</strong> (مهم: كثير من تلفزيونات أندرويد لا تقرأ <code>exFAT</code> أو <code>NTFS</code>!).</li>
+            <li class="en-only">Copy files onto a <strong>FAT32</strong>-formatted USB stick (important: many Android TVs hide <code>exFAT</code>/<code>NTFS</code> drives!).</li>
+            <li class="ar-only">وصّل الفلاش بالتلفزيون وثبّت التطبيق عبر <strong>X-plore</strong> أو <strong>File Manager+</strong>.</li>
+            <li class="en-only">Plug into your TV and install via <strong>X-plore</strong> or <strong>File Manager+</strong>.</li>
+          </ol>
+        </div>
+        <div>
+          <a class="btn btn-ghost" style="width:100%" data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip">
+            <span class="ar-only">تنزيل حزمة USB الكاملة (ZIP)</span>
+            <span class="en-only">Download Full USB Kit (ZIP)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:16px">
+      <strong class="ar-only">تحديثات مستقبلية بضغطة واحدة من داخل التطبيق:</strong>
+      <strong class="en-only">Effortless future updates inside the app:</strong>
+      <span class="ar-only">بعد التثبيت مرة واحدة لن تحتاج لفلاش USB أو Downloader مجددًا — اضغط <strong>التحقق من التحديثات</strong> داخل التطبيق لتنزيل التحديثات مع تحقق صارم من SHA-256. <a href="install/index.html">اقرأ دليل الإعداد الكامل ←</a></span>
+      <span class="en-only">Once installed, you never need USB or Downloader again — press <strong>Check for Updates</strong> inside Voice Only for SHA-256 verified in-place upgrades. <a href="install/index.html">Read the full step-by-step setup guide →</a></span>
+    </div>
+  </section>
+
+  <!-- 3. Interactive "Will It Work on My TV?" Checker -->
+  <section id="checker">
+    <div class="section-head">
+      <h2 class="ar-only">هل يعمل التطبيق على تلفزيوني؟</h2>
+      <h2 class="en-only">Will It Work on My TV?</h2>
+      <p class="ar-only">ابحث عن علامة تلفزيونك أو جهاز البث لمعرفة التوافق فورًا — ومعرفة حل صندوق HDMI إذا كان تلفزيونك سامسونج أو LG أو VIDAA.</p>
+      <p class="en-only">Search or choose your TV brand or streaming box to check native compatibility — or see the exact HDMI box workaround for Samsung, LG, or VIDAA TVs.</p>
+    </div>
+
+    <div class="card">
+      <div class="checker-controls">
+        <div class="field">
+          <label for="tv-search">
+            <span class="ar-only">ابحث باسم الشركة أو الطراز (مثال: Sony، Samsung، TCL، Xiaomi، Wansa، LG)</span>
+            <span class="en-only">Search by brand or model (e.g., Sony, Samsung, TCL, Xiaomi, LG, Wansa)</span>
+          </label>
+          <input id="tv-search" type="search" placeholder="Sony, TCL, Samsung, Xiaomi, LG, Hisense...">
+        </div>
+        <div class="field">
+          <label for="tv-select">
+            <span class="ar-only">اختر جهازك من القائمة</span>
+            <span class="en-only">Select your TV or streaming box</span>
+          </label>
+          <select id="tv-select"></select>
+        </div>
+      </div>
+
+      <div id="checker-result" class="verdict"></div>
+    </div>
+  </section>
+
+  <!-- 4. Core Features & Trust -->
+  <section>
+    <div class="section-head">
+      <h2 class="ar-only">مصمم للأمان والخصوصية والأداء الثابت على كل التلفزيونات</h2>
+      <h2 class="en-only">Built for Privacy, Safety &amp; Smooth Performance on Every TV</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3 style="margin-top:0"><span class="ar-only">فحص تلقائي للسرعة</span><span class="en-only">Auto Speed Self-Check</span></h3>
+        <p style="color:var(--muted);margin-bottom:0">
+          <span class="ar-only">يفحص التطبيق عند أول تشغيل نظام أندرويد و<code>DynamicsProcessing</code> وسرعة المعالج ليختار تلقائيًا وضع <strong>التأخير المنخفض (K=1)</strong> للتلفزيونات السريعة أو <strong>Lite (K=4)</strong> للتلفزيونات الأبطأ — ولا يشغّل صوتًا متقطعًا أبدًا.</span>
+          <span class="en-only">On first launch, probes Android API ≥ 29, <code>DynamicsProcessing</code> HAL, and CPU latency — picking <strong>Low-Latency (K=1)</strong> on fast TVs, <strong>Lite (K=4)</strong> on slower TVs, or failing safe on underpowered boards.</span>
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0"><span class="ar-only">يدعم Android TV 10 حتى 16</span><span class="en-only">Android TV 10–16 Ready</span></h3>
+        <p style="color:var(--muted);margin-bottom:0">
+          <span class="ar-only">يدعم المسار التقليدي <code>:5555</code> لأجهزة Android 10–12، ومزوّد بنظام <strong>اقتران QR عبر الهاتف</strong> لتصحيح الأخطاء اللاسلكي TLS 1.3 على أجهزة Android TV 14+ مع استعادة تلقائية بعد إعادة التشغيل.</span>
+          <span class="en-only">Supports classic Route A (<code>:5555</code>) on Android TV 10–12 AND built-in pure-Java TLS 1.3 / SPAKE2 <strong>Phone QR Pairing</strong> on Android TV 14–16 with unattended reboot recovery.</span>
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0"><span class="ar-only">آمن بالكامل ويلغي التثبيت بنظافة</span><span class="en-only">Fail-Safe &amp; Clean Uninstall</span></h3>
+        <p style="color:var(--muted);margin-bottom:0">
+          <span class="ar-only">لا يرفع مستوى الصوت مطلقًا، ويستعيد الصوت الطبيعي فورًا عند التوقف، ويحترم التطبيقات المحمية (DRM)، ويضم زر <strong>حذف التطبيق بأمان</strong> الذي ينظف كل ملف مؤقت قبل الحذف.</span>
+          <span class="en-only">Never boosts volume, restores normal TV audio immediately if stopped, steps aside automatically for DRM apps, and includes one-click <strong>Uninstall Safely</strong>.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-grid">
+    <div>
+      <strong class="ar-only">فلتر الموسيقى للتلفزيون (Voice Only)</strong>
+      <strong class="en-only">Voice Only TV (org.voiceonly.tv)</strong>
+      <div style="margin-top:4px;font-size:12.5px">
+        <span class="ar-only">بصمة شهادة التوقيع الرسمية (SHA-256):</span>
+        <span class="en-only">Official APK Signing Certificate SHA-256:</span><br>
+        <code data-cfg="signingFingerprint">3F:CF:42:6F:CB:DC:8E:29:5D:E7:9C:78:6E:2E:9B:B7:9A:31:63:C5:9D:70:05:CA:B5:3B:4B:E1:C9:3A:73:0B</code>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="install/index.html"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install</span></a>
+      <a href="privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="licenses/index.html"><span class="ar-only">التراخيص وبيانات التدريب</span><span class="en-only">Licenses &amp; Data</span></a>
+      <a href="latest.json">latest.json</a>
+      <a data-cfg-href="repoUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv" target="_blank" rel="noopener">GitHub (MIT)</a>
+    </div>
+  </div>
+</footer>
+
+<script src="checker.js"></script>
+<script>
+/* Seamless sample-aligned Before / After audio A/B player */
+(function () {
+  var aBefore = document.getElementById("audio-before");
+  var aAfter = document.getElementById("audio-after");
+  var btnBefore = document.getElementById("btn-before");
+  var btnAfter = document.getElementById("btn-after");
+  var playBtn = document.getElementById("demo-play");
+  var seek = document.getElementById("demo-seek");
+  var timeEl = document.getElementById("demo-time");
+  var badge = document.getElementById("demo-badge");
+  var barsEl = document.getElementById("demo-bars");
+  var mode = "before";
+  var playing = false;
+  var bars = [];
+
+  for (var i = 0; i < 36; i++) {
+    var sp = document.createElement("span");
+    barsEl.appendChild(sp);
+    bars.push(sp);
+  }
+
+  function activeAudio() { return mode === "after" ? aAfter : aBefore; }
+  function inactiveAudio() { return mode === "after" ? aBefore : aAfter; }
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function updateBadge() {
+    var ar = window.VoiceOnlyI18n && window.VoiceOnlyI18n.getLang() === "ar";
+    if (mode === "after") {
+      btnBefore.className = "ab-btn";
+      btnAfter.className = "ab-btn active-after";
+      badge.className = "pill green";
+      badge.textContent = ar ? "تشغيل: فلتر الموسيقى (الموسيقى مُزالة)" : "Playing: Voice Only AI (Music Removed)";
+    } else {
+      btnBefore.className = "ab-btn active-before";
+      btnAfter.className = "ab-btn";
+      badge.className = "pill amber";
+      badge.textContent = ar ? "تشغيل: الصوت الأصلي مع موسيقى" : "Playing: Original with Music";
+    }
+  }
+
+  function setMode(next) {
+    if (mode === next) return;
+    var t = activeAudio().currentTime || 0;
+    mode = next;
+    updateBadge();
+    if (playing) {
+      inactiveAudio().pause();
+      var act = activeAudio();
+      try { act.currentTime = t; } catch (e) {}
+      act.play().catch(function () {});
+    } else {
+      try { activeAudio().currentTime = t; } catch (e) {}
+    }
+  }
+
+  function togglePlay() {
+    var act = activeAudio();
+    if (!playing) {
+      playing = true;
+      playBtn.textContent = "❚❚";
+      act.play().catch(function () { playing = false; playBtn.textContent = "▶"; });
+    } else {
+      playing = false;
+      playBtn.textContent = "▶";
+      aBefore.pause();
+      aAfter.pause();
+    }
+  }
+
+  function tick() {
+    var act = activeAudio();
+    var dur = act.duration && isFinite(act.duration) ? act.duration : 15;
+    var cur = act.currentTime || 0;
+    seek.max = dur;
+    seek.value = cur;
+    timeEl.textContent = fmt(cur) + " / " + fmt(dur);
+
+    var inSpeech = cur >= 2.0 && cur <= 13.5;
+    for (var i = 0; i < bars.length; i++) {
+      var h;
+      if (!playing) {
+        h = 18;
+      } else if (mode === "after" && !inSpeech) {
+        h = 7 + ((i * 7) % 5); // Music-only intro/outro silenced by -63 dB!
+      } else {
+        var wave = Math.abs(Math.sin(cur * 6.5 + i * 0.55));
+        h = (mode === "after" ? 22 : 34) + wave * (mode === "after" ? 56 : 62);
+      }
+      bars[i].style.height = Math.min(96, Math.round(h)) + "%";
+      bars[i].style.background = mode === "after" ? "var(--green)" : "var(--amber)";
+    }
+    requestAnimationFrame(tick);
+  }
+
+  btnBefore.addEventListener("click", function () { setMode("before"); });
+  btnAfter.addEventListener("click", function () { setMode("after"); });
+  playBtn.addEventListener("click", togglePlay);
+  seek.addEventListener("input", function () {
+    var t = parseFloat(seek.value) || 0;
+    try { aBefore.currentTime = t; aAfter.currentTime = t; } catch (e) {}
+  });
+  [aBefore, aAfter].forEach(function (el) {
+    el.addEventListener("ended", function () {
+      playing = false;
+      playBtn.textContent = "▶";
+      aBefore.currentTime = 0;
+      aAfter.currentTime = 0;
+    });
+  });
+  window.addEventListener("voiceonly:langchange", updateBadge);
+  updateBadge();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

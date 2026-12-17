@@ -1,0 +1,74 @@
+/* Lightweight zero-dependency Arabic (RTL) / English (LTR) language switcher + config binder. */
+(function () {
+  var KEY = "voiceonly_lang";
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved === "ar" || saved === "en") return saved;
+    } catch (e) {}
+    var nav = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+    return nav.indexOf("ar") === 0 ? "ar" : "en";
+  }
+
+  function applyLang(lang) {
+    var html = document.documentElement;
+    html.lang = lang;
+    html.dir = lang === "ar" ? "rtl" : "ltr";
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    var btns = document.querySelectorAll("[data-lang-toggle]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].textContent = lang === "ar" ? "English" : "العربية";
+      btns[i].setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+    }
+    var titleEl = document.querySelector("title");
+    if (titleEl && titleEl.dataset.ar && titleEl.dataset.en) {
+      titleEl.textContent = lang === "ar" ? titleEl.dataset.ar : titleEl.dataset.en;
+    }
+    window.dispatchEvent(new CustomEvent("voiceonly:langchange", { detail: { lang: lang } }));
+  }
+
+  function bindConfig() {
+    var cfg = window.VOICEONLY_CONFIG;
+    if (!cfg) return;
+    var map = {
+      version: "v" + cfg.version,
+      downloaderCode: cfg.downloaderCode,
+      shortApkUrl: cfg.shortApkUrl,
+      apkFilename: cfg.apkFilename,
+      apkSha256: cfg.apkSha256,
+      signingFingerprint: cfg.signingFingerprint,
+      domain: cfg.domain
+    };
+    Object.keys(map).forEach(function (k) {
+      var els = document.querySelectorAll('[data-cfg="' + k + '"]');
+      for (var i = 0; i < els.length; i++) els[i].textContent = map[k];
+    });
+    var hrefMap = {
+      apkUrl: cfg.apkUrl,
+      usbKitUrl: cfg.usbKitUrl,
+      repoUrl: cfg.repoUrl,
+      shortApkUrl: cfg.shortApkUrl
+    };
+    Object.keys(hrefMap).forEach(function (k) {
+      var links = document.querySelectorAll('[data-cfg-href="' + k + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute("href", hrefMap[k]);
+    });
+  }
+
+  window.VoiceOnlyI18n = {
+    getLang: function () { return document.documentElement.lang === "ar" ? "ar" : "en"; },
+    setLang: applyLang,
+    toggle: function () { applyLang(this.getLang() === "ar" ? "en" : "ar"); }
+  };
+
+  applyLang(detectLang());
+  document.addEventListener("DOMContentLoaded", function () {
+    applyLang(detectLang());
+    bindConfig();
+    var btns = document.querySelectorAll("[data-lang-toggle]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () { window.VoiceOnlyI18n.toggle(); });
+    }
+  });
+})();

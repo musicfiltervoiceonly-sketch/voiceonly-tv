@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-ar="دليل التثبيت والإعداد — فلتر الموسيقى للتلفزيون" data-en="Step-by-Step Install Guide — Voice Only TV">Step-by-Step Install Guide — Voice Only TV</title>
+<link rel="stylesheet" href="../styles.css">
+<script src="../config.js"></script>
+<script src="../i18n.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-dot">V</span>
+      <span class="ar-only">فلتر الموسيقى</span>
+      <span class="en-only">Voice Only</span>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
+      <a href="../index.html#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
+      <a class="active" href="index.html"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
+      <a href="../privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="../licenses/index.html"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+      <button class="lang-btn" data-lang-toggle>العربية</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container" style="padding-top:34px">
+  <div class="section-head">
+    <div class="pill-row" style="margin-bottom:10px">
+      <span class="pill green" data-cfg="version">v2.0</span>
+      <span class="pill blue">Android TV &amp; Google TV 10–16</span>
+    </div>
+    <h1 style="margin:0 0 8px;text-align:start;font-size:clamp(26px,4vw,38px)">
+      <span class="ar-only">دليل التثبيت والإعداد خطوة بخطوة</span>
+      <span class="en-only">Step-by-Step TV Install &amp; Setup Guide</span>
+    </h1>
+    <p class="ar-only">يُعدّ التطبيق مرة واحدة فقط في أقل من 3 دقائق بدون كمبيوتر، وبعدها يعمل تلقائيًا حتى بعد إعادة تشغيل التلفزيون.</p>
+    <p class="en-only">Set up once in under 3 minutes with no computer — afterwards Voice Only starts and recovers automatically after every TV reboot.</p>
+  </div>
+
+  <!-- Step 1: Install APK -->
+  <section class="card" style="margin-bottom:18px">
+    <h2 style="margin-top:0"><span class="ar-only">الخطوة 1 — تثبيت التطبيق على التلفزيون</span><span class="en-only">Step 1 — Install the APK on Your TV</span></h2>
+    <div class="grid-3">
+      <div>
+        <h3 style="margin-top:0;color:var(--green)"><span class="ar-only">أ. بالريموت فقط (Downloader)</span><span class="en-only">A. Remote Only (Downloader)</span></h3>
+        <ol class="step-list">
+          <li class="ar-only">افتح متجر التطبيقات على التلفزيون وثبّت <strong>Downloader by AFTVnews</strong>.</li>
+          <li class="en-only">Open your TV's Play Store and install <strong>Downloader by AFTVnews</strong>.</li>
+          <li class="ar-only">أدخل الرمز <code data-cfg="downloaderCode">PENDING</code> أو الرابط <code data-cfg="shortApkUrl">https://musicfilter.org/apk</code>.</li>
+          <li class="en-only">Enter code <code data-cfg="downloaderCode">PENDING</code> or URL <code data-cfg="shortApkUrl">https://musicfilter.org/apk</code>.</li>
+          <li class="ar-only">إذا طلب أندرويد <em>«تثبيت تطبيقات غير معروفة»</em>: اختر الإعدادات ← اسمح لـ Downloader ← رجوع ← <strong>تثبيت</strong>.</li>
+          <li class="en-only">If asked about <em>"Install unknown apps"</em>: open Settings → allow Downloader → press Back → <strong>Install</strong>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="margin-top:0;color:#64b5ff"><span class="ar-only">ب. من هاتفك (Send Files to TV)</span><span class="en-only">B. From Phone (Send Files to TV)</span></h3>
+        <ol class="step-list">
+          <li class="ar-only">نزّل <a data-cfg-href="apkUrl" href="../apk/index.html"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> على هاتفك.</li>
+          <li class="en-only">Download <a data-cfg-href="apkUrl" href="../apk/index.html"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> on your phone.</li>
+          <li class="ar-only">أرسله للتلفزيون عبر تطبيق <strong>Send Files to TV</strong> على نفس شبكة Wi-Fi.</li>
+          <li class="en-only">Transfer it to the TV with <strong>Send Files to TV</strong> on the same Wi-Fi.</li>
+          <li class="ar-only">افتحه من <strong>X-plore</strong> أو <strong>File Manager+</strong> واضغط <strong>تثبيت</strong>.</li>
+          <li class="en-only">Open it via <strong>X-plore</strong> or <strong>File Manager+</strong> and press <strong>Install</strong>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="margin-top:0;color:var(--amber)"><span class="ar-only">ج. بفلاش USB (بصيغة FAT32)</span><span class="en-only">C. Offline FAT32 USB Drive</span></h3>
+        <ol class="step-list">
+          <li class="ar-only">هيّئ الفلاش بصيغة <strong>FAT32</strong> (تجنّب <code>exFAT</code> و<code>NTFS</code> لأن كثيرًا من التلفزيونات تخفيها!).</li>
+          <li class="en-only">Format the USB drive as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them!).</li>
+          <li class="ar-only">انسخ <code>VoiceOnly-TV-v2.0.apk</code> إلى الفلاش ووصّله بالتلفزيون.</li>
+          <li class="en-only">Copy <code>VoiceOnly-TV-v2.0.apk</code> to the USB stick and plug it into your TV.</li>
+          <li class="ar-only">افتح <strong>X-plore</strong> أو <strong>File Manager+</strong> (اسمح بالوصول لكل الملفات) ← ثبّت التطبيق.</li>
+          <li class="en-only">Open <strong>X-plore</strong> or <strong>File Manager+</strong> (grant All Files access) → install the APK.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2: Unlock Developer Options -->
+  <section class="card" style="margin-bottom:18px">
+    <h2 style="margin-top:0"><span class="ar-only">الخطوة 2 — تفعيل «خيارات المطوّر» (مرة واحدة)</span><span class="en-only">Step 2 — Unlock Developer Options (One-Time)</span></h2>
+    <p class="ar-only">افتح <strong>فلتر الموسيقى</strong> — سيجري تلقائيًا فحصًا سريعًا لمدة 5 ثوانٍ للتأكد من توافق التلفزيون واختيار الوضع الأسرع (<code>K=1</code> أو <code>K=4</code>). ثم اضغط <strong>تجهيز الفلتر على هذا التلفزيون ← افتح إعدادات التلفزيون الآن</strong>:</p>
+    <p class="en-only">Open <strong>Voice Only</strong> — it automatically runs a 5-second Hardware Self-Check to pick the fastest mode (<code>K=1</code> or <code>K=4</code>). Then open <strong>Set Up on This TV → Open TV Settings Now</strong>:</p>
+    <ol class="step-list">
+      <li class="ar-only">اذهب إلى <strong>الإعدادات ← النظام (System)</strong> على Google TV، أو <strong>تفضيلات الجهاز (Device Preferences)</strong> على Android TV.</li>
+      <li class="en-only">Go to <strong>Settings → System</strong> (Google TV) or <strong>Device Preferences</strong> (Android TV).</li>
+      <li class="ar-only">اختر <strong>حول / لمحة (About)</strong> ← انزل إلى <strong>رقم الإصدار (Build / Android TV OS build)</strong> واضغط <strong>OK سبع مرات (7×)</strong> حتى تظهر رسالة <em>«أصبحت الآن مطوّر برامج»</em>.</li>
+      <li class="en-only">Select <strong>About</strong> → scroll to <strong>Build / Android TV OS build</strong> and press <strong>OK 7 times</strong> until <em>"You are now a developer"</em> appears.</li>
+    </ol>
+  </section>
+
+  <!-- Step 3: Route A vs Route B Tabs -->
+  <section class="card" style="margin-bottom:18px" id="routes">
+    <h2 style="margin-top:0"><span class="ar-only">الخطوة 3 — اختر مسار التفعيل حسب إصدار تلفزيونك</span><span class="en-only">Step 3 — Choose Your Activation Route (Android Version)</span></h2>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="route-a" type="button">
+        <span class="ar-only">المسار A — Android TV 10 / 11 / 12 (الأشهر)</span>
+        <span class="en-only">Route A — Android TV 10 / 11 / 12 (Standard)</span>
+      </button>
+      <button class="tab-btn" data-tab="route-b" type="button">
+        <span class="ar-only">المسار B — Android TV 14 / 15 / 16 (اقتران QR بالهاتف)</span>
+        <span class="en-only">Route B — Android TV 14 / 15 / 16 (Wireless QR Pairing)</span>
+      </button>
+    </div>
+
+    <div id="route-a" class="tab-panel active">
+      <p class="ar-only">مناسب لأغلب تلفزيونات <strong>Sony BRAVIA (10/12)</strong> و<strong>TCL (11/12)</strong> و<strong>Skyworth</strong> و<strong>Wansa / Nikai / Haier (11/12)</strong> و<strong>Nvidia Shield</strong> و<strong>EQ KM7 Plus</strong>:</p>
+      <p class="en-only">For most <strong>Sony BRAVIA (10/12)</strong>, <strong>TCL (11/12)</strong>, <strong>Skyworth</strong>, <strong>Wansa / Nikai / Haier (11/12)</strong>, <strong>Nvidia Shield</strong>, and <strong>EQ KM7 Plus</strong> devices:</p>
+      <ol class="step-list">
+        <li class="ar-only">افتح <strong>خيارات المطوّر (Developer options)</strong> ← فعّل <strong>تصحيح أخطاء USB (USB debugging)</strong> (وفعّل <strong>تصحيح أخطاء الشبكة / Network debugging</strong> إن وجد).</li>
+        <li class="en-only">Open <strong>Developer options</strong> → turn ON <strong>USB debugging</strong> (and <strong>Network debugging</strong> if listed).</li>
+        <li class="ar-only">عُد إلى تطبيق <strong>فلتر الموسيقى</strong> ← فعّل <strong>إزالة الموسيقى من التلفزيون</strong> (أو اضغط <strong>ربط وتشغيل الفلتر الآن</strong>).</li>
+        <li class="en-only">Return to <strong>Voice Only</strong> → toggle <strong>Remove Music from TV</strong> ON (or tap <strong>Connect &amp; Start Filtering</strong>).</li>
+        <li class="ar-only">عندما تظهر نافذة <em>«هل تسمح بتصحيح أخطاء USB؟»</em>: حدّد <strong>«السماح دائمًا من هذا الكمبيوتر»</strong> ثم اضغط <strong>موافق (OK)</strong>.</li>
+        <li class="en-only">When <em>"Allow USB debugging?"</em> appears: tick <strong>"Always allow from this computer"</strong> and press <strong>OK</strong>.</li>
+      </ol>
+      <div class="callout ok">
+        <span class="ar-only"><strong>تم!</strong> سيتصل التطبيق محليًا على <code>127.0.0.1:5555</code> فقط ويبدأ الفلترة فورًا، ويعيد التشغيل تلقائيًا بعد إطفاء التلفزيون.</span>
+        <span class="en-only"><strong>Done!</strong> Voice Only connects strictly to local loopback <code>127.0.0.1:5555</code>, starts filtering immediately, and auto-recovers after reboots.</span>
+      </div>
+    </div>
+
+    <div id="route-b" class="tab-panel">
+      <p class="ar-only">مناسب لأجهزة <strong>Android TV 14 / 15 / 16</strong> مثل <strong>Xiaomi TV Box S (الجيل 2 و3)</strong> و<strong>Google TV Streamer 4K</strong> و<strong>Chromecast (14)</strong> و<strong>Walmart Onn 4K/Pro/Plus</strong> وتلفزيونات <strong>TCL / Sony / Philips</strong> المحدثة إلى Android 14:</p>
+      <p class="en-only">For <strong>Android TV 14 / 15 / 16</strong> devices including <strong>Xiaomi TV Box S (2nd/3rd Gen)</strong>, <strong>Google TV Streamer 4K</strong>, <strong>Chromecast (Android 14)</strong>, <strong>Walmart Onn 4K/Pro/Plus</strong>, and 2024–2026 Android 14 TVs:</p>
+      <ol class="step-list">
+        <li class="ar-only">في تطبيق <strong>فلتر الموسيقى</strong> افتح <strong>تجهيز الفلتر على هذا التلفزيون ← الاقتران اللاسلكي عبر QR</strong>.</li>
+        <li class="en-only">In <strong>Voice Only</strong>, open <strong>Set Up on This TV → Pair with Wireless Debugging (QR)</strong>.</li>
+        <li class="ar-only">امسح رمز <strong>QR</strong> بكاميرا هاتفك (المتصل بنفس شبكة Wi-Fi المنزلية) لفتح صفحة الإدخال المحلية المؤقتة.</li>
+        <li class="en-only">Scan the <strong>QR code</strong> with your phone (on the same home Wi-Fi) to open the temporary local-LAN pairing page.</li>
+        <li class="ar-only">على التلفزيون اضغط <strong>افتح إعدادات التلفزيون الآن ← خيارات المطوّرين ← فعّل تصحيح الأخطاء اللاسلكي (Wireless debugging)</strong> ← اختر <strong>إقران جهاز باستخدام رمز الإقران (Pair device with pairing code)</strong> و<strong>اترك هذه النافذة مفتوحة على التلفزيون</strong>!</li>
+        <li class="en-only">On your TV, click <strong>Open TV Settings → Developer options → turn ON Wireless debugging → Pair device with pairing code</strong> and <strong>keep that dialog open on the TV</strong>!</li>
+        <li class="ar-only">أدخل الرمز المكوّن من 6 أرقام في هاتفك واضغط <strong>إقران التلفزيون الآن</strong> — سيقترن التطبيق تلقائيًا في الخلفية عبر TLS 1.3 + SPAKE2 ويمنح نفسه إذن الاستعادة التلقائية بعد إعادة التشغيل (<code>WRITE_SECURE_SETTINGS</code>).</li>
+        <li class="en-only">Type the 6-digit code on your phone and tap <strong>Pair TV Now</strong> — Voice Only pairs in the background via TLS 1.3 + SPAKE2 and automatically enables unattended reboot recovery (<code>WRITE_SECURE_SETTINGS</code>).</li>
+      </ol>
+      <div class="callout warn">
+        <strong class="ar-only">تنبيه مهم جدًا لمستخدمي سلك الإيثرنت (Ethernet) على Android TV 14+:</strong>
+        <strong class="en-only">Important Android TV 14+ Ethernet Rule:</strong>
+        <span class="ar-only">يُعطّل أندرويد 14 ميزة <em>Wireless Debugging</em> تلقائيًا إذا أطفأت الـ Wi-Fi حتى لو كان سلك الشبكة موصولًا. <strong>اترك زر Wi-Fi مُفعّلًا</strong> في إعدادات الشبكة.</span>
+        <span class="en-only">Android TV 14 disables <em>Wireless Debugging</em> whenever Wi-Fi is switched OFF — even while plugged into Ethernet. <strong>Leave Wi-Fi toggled ON</strong> in TV Network Settings.</span>
+      </div>
+    </div>
+
+    <div class="callout warn" style="margin-bottom:0">
+      <strong class="ar-only">احرص على إبقاء «خيارات المطوّر» مُفعّلة:</strong>
+      <strong class="en-only">Keep "Developer options" turned ON:</strong>
+      <span class="ar-only">إغلاق خيارات المطوّر لاحقًا يُغلق تصحيح الأخطاء تلقائيًا. وإذا لم تظهر نافذة السماح في المسار A، أوقف «تصحيح أخطاء USB» ثم شغّله مجددًا واضغط إعادة المحاولة.</span>
+      <span class="en-only">Switching Developer options OFF later disables debugging automatically. If the "Allow USB debugging" dialog fails to appear on Route A, toggle USB debugging OFF → ON and press Retry.</span>
+    </div>
+  </section>
+
+  <!-- Step 4: Stereo PCM & DRM & Safe Uninstall -->
+  <section class="grid-2">
+    <div class="card">
+      <h2 style="margin-top:0"><span class="ar-only">ضبط الصوت (Stereo PCM) للساوندبار</span><span class="en-only">Soundbar / HDMI-ARC: Use Stereo PCM</span></h2>
+      <p class="ar-only" style="color:var(--muted)">إذا كنت تستخدم ساوندبار أو مسرح منزلي عبر HDMI ARC/eARC أو Optical، اضبط مخرج الصوت في التلفزيون أو صندوق البث على <strong>PCM (Stereo)</strong> بدلًا من Dolby/DTS Passthrough. تمرير الصوت المشفّر (Bitstream) يتجاوز مازج الصوت في أندرويد، لذا لن يتمكن الفلتر من سماعه.</p>
+      <p class="en-only" style="color:var(--muted)">If you use a soundbar or AV receiver over HDMI ARC/eARC or Optical, set Digital Audio Output on your TV/streaming box to <strong>Stereo PCM</strong> instead of Dolby/DTS Passthrough. Raw bitstream bypasses Android's software mixer so <code>AudioPlaybackCapture</code> cannot hear it.</p>
+      <p class="ar-only" style="color:var(--muted);margin-bottom:0"><strong>اختبر الصوت فورًا:</strong> افتح داخل التطبيق <em>فحص التلفزيون وتجربة الفلتر (5 ثوانٍ) ← تجربة الفلتر الآن</em> للتأكد من وضوح الإزالة وعدم وجود تأخير.</p>
+      <p class="en-only" style="color:var(--muted);margin-bottom:0"><strong>Verify immediately:</strong> Run <em>Hardware Self-Check → Test Filter Now (5 s Audio Demo)</em> inside the app to confirm clean filtering on your soundbar.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0"><span class="ar-only">التطبيقات المحمية (DRM) وحذف التطبيق بأمان</span><span class="en-only">DRM Apps &amp; Safe Uninstall</span></h2>
+      <p class="ar-only" style="color:var(--muted)">تطبيقات البث المحمية مثل <strong>Netflix</strong> و<strong>Shahid</strong> و<strong>Disney+</strong> و<strong>Apple TV+</strong> تمنع نظام أندرويد من التقاط الصوت (<code>ALLOW_CAPTURE_BY_NONE</code>). لا يحاول فلتر الموسيقى تجاوز ذلك مطلقًا — بل يتنحّى تلقائيًا ويترك الصوت الطبيعي يعمل، ويعود للفلترة فور عودتك ليوتيوب أو غيره.</p>
+      <p class="en-only" style="color:var(--muted)">DRM-protected apps like <strong>Netflix</strong>, <strong>Shahid</strong>, <strong>Disney+</strong>, and <strong>Apple TV+</strong> disallow Android audio capture (<code>ALLOW_CAPTURE_BY_NONE</code>). Voice Only never bypasses DRM — it steps aside automatically for normal audio and resumes seamlessly on YouTube, SmartTube, browsers, and media players.</p>
+      <p class="ar-only" style="color:var(--muted);margin-bottom:0"><strong>حذف التطبيق بأمان:</strong> استخدم زر <em>حذف التطبيق بأمان</em> داخل التطبيق ليوقف الفلتر ويحذف كل ملف مؤقت قبل إلغاء التثبيت.</p>
+      <p class="en-only" style="color:var(--muted);margin-bottom:0"><strong>Clean removal anytime:</strong> Press <em>Uninstall Safely</em> inside Voice Only to stop helpers and wipe all temporary files before uninstalling.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-grid">
+    <span><span class="ar-only">فلتر الموسيقى للتلفزيون — MIT</span><span class="en-only">Voice Only TV — MIT License</span></span>
+    <div class="footer-links">
+      <a href="../index.html"><span class="ar-only">الرئيسية</span><span class="en-only">Home</span></a>
+      <a href="../privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="../licenses/index.html"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll(".tab-btn");
+  var panels = document.querySelectorAll(".tab-panel");
+  function activate(id) {
+    btns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === id); });
+    panels.forEach(function (p) { p.classList.toggle("active", p.id === id); });
+  }
+  btns.forEach(function (b) { b.addEventListener("click", function () { activate(b.dataset.tab); }); });
+  if (location.hash === "#route-b") activate("route-b");
+})();
+</script>
+</body>
+</html>

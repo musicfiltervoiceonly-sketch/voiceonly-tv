@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="1;url=https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk">
+<title data-ar="تنزيل فلتر الموسيقى للتلفزيون (APK)" data-en="Download Voice Only TV (APK)">Download Voice Only TV (APK)</title>
+<link rel="stylesheet" href="../styles.css">
+<script src="../config.js"></script>
+<script src="../i18n.js"></script>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot">V</span><span class="ar-only">فلتر الموسيقى</span><span class="en-only">Voice Only</span></a>
+    <button class="lang-btn" data-lang-toggle>العربية</button>
+  </div>
+</nav>
+<main class="container" style="padding-top:48px;max-width:680px">
+  <div class="card" style="text-align:center">
+    <div class="pill-row"><span class="pill green" data-cfg="version">v2.0</span><span class="pill blue">Android TV / Google TV 10–16</span></div>
+    <h1 style="font-size:28px" class="ar-only">جارٍ تنزيل تطبيق فلتر الموسيقى للتلفزيون…</h1>
+    <h1 style="font-size:28px" class="en-only">Downloading Voice Only TV…</h1>
+    <p class="ar-only" style="color:var(--muted)">إذا لم يبدأ التنزيل تلقائيًا في متصفح التلفزيون أو تطبيق Downloader، اضغط على الزر أدناه:</p>
+    <p class="en-only" style="color:var(--muted)">If the download doesn't start automatically on your TV browser or Downloader app, press the button below:</p>
+    <p style="margin:22px 0">
+      <a id="apk-direct-link" class="btn btn-primary" data-cfg-href="apkUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk">
+        <span class="ar-only">تنزيل VoiceOnly-TV-v2.0.apk</span>
+        <span class="en-only">Download VoiceOnly-TV-v2.0.apk</span>
+      </a>
+    </p>
+    <p style="font-size:13px;color:var(--muted)">
+      <span class="ar-only">بصمة SHA-256 للتحقق:</span>
+      <span class="en-only">Verify SHA-256:</span><br>
+      <code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code>
+    </p>
+    <p style="margin-top:18px">
+      <a class="btn btn-ghost" href="../install/index.html">
+        <span class="ar-only">عرض خطوات التثبيت</span>
+        <span class="en-only">View Install Guide</span>
+      </a>
+    </p>
+  </div>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.VOICEONLY_CONFIG && window.VOICEONLY_CONFIG.apkUrl) {
+    setTimeout(function () { window.location.href = window.VOICEONLY_CONFIG.apkUrl; }, 600);
+  }
+});
+</script>
+</body>
+</html>

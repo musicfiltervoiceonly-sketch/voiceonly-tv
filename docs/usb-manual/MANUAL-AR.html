@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فلتر الموسيقى للتلفزيون — دليل التثبيت السهل</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm 13mm;
+  }
+  :root {
+    --ink: #111827;
+    --muted: #4b5563;
+    --accent: #0b5ed7;
+    --ok: #15803d;
+    --warn: #b45309;
+    --purple: #6d28d9;
+    --border: #e5e7eb;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 18px 14px;
+    background: #f4f6fb;
+    color: var(--ink);
+    font-family: "Noto Sans Arabic", "Noto Naskh Arabic UI", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 5px;
+    font-family: "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #e0f2fe;
+  }
+  .note-strip {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-right: 4px solid var(--purple);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .step {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 11px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+  }
+  .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .num.green { background: var(--ok); }
+  .step-title {
+    margin: 0;
+    font-family: "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  ol, ul {
+    margin: 4px 0;
+    padding-right: 22px;
+  }
+  li {
+    margin: 4px 0;
+  }
+  p {
+    margin: 4px 0;
+  }
+  .btn {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12.8px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .file {
+    background: #eef2f7;
+    color: #0f172a;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11.8px;
+    font-weight: 700;
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .key {
+    background: #1f2937;
+    color: #ffffff;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+  .sub-box {
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-size: 12.6px;
+    color: #334155;
+  }
+  .done-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-right: 4px solid var(--ok);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .warn-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-right: 4px solid var(--warn);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-family: "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--accent);
+    border-bottom: 2px solid #e5edff;
+    padding-bottom: 5px;
+  }
+  .qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .qa {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .qa.highlight {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-right: 4px solid var(--warn);
+  }
+  .qa-q {
+    font-family: "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
+    font-weight: 800;
+    font-size: 13.8px;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+  .qa-a {
+    font-size: 13px;
+    color: #374151;
+    margin: 0;
+  }
+  .privacy-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .tiny-note {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11.8px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.68;
+    }
+    .page {
+      max-width: none;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+    }
+    .hero {
+      padding: 15px 19px;
+      margin-bottom: 11px;
+    }
+    .step {
+      padding: 11px 14px;
+      margin-bottom: 9px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- PAGE 1: THE 4 SIMPLE STEPS -->
+  <div class="hero">
+    <h1>فلتر الموسيقى للتلفزيون — خطوات التثبيت السهلة</h1>
+    <p>يزيل الموسيقى تلقائيًا ويُبقي الصوت والكلام نقيًا في يوتيوب والتطبيقات · لتلفزيونات <span class="ltr">Google TV</span> و <span class="ltr">Android TV</span> · بدون كمبيوتر</p>
+  </div>
+
+  <div class="note-strip">
+    <strong>هل ثبّتّ النسخة القديمة من قبل؟</strong> <strong>لا تحذفها!</strong> فقط افتح الفلاش واضغط على <span class="file">VoiceOnly-TV-v2.0.apk</span> واختر <strong>تحديث</strong> — سيتحدّث تلقائيًا مع حفظ كل شيء.
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step">
+    <div class="step-head">
+      <span class="num">1</span>
+      <h3 class="step-title">وصّل الفلاش وثبّت التطبيق (دقيقة واحدة)</h3>
+    </div>
+    <ol>
+      <li>أدخل الفلاش ميموري في فتحة <span class="ltr">USB</span> في التلفزيون.</li>
+      <li>افتح برنامج <strong>مدير الملفات</strong> على التلفزيون. <span style="color:#4b5563;">(إذا لم تجد واحدًا: افتح متجر التطبيقات على التلفزيون وابحث عن <span class="file">File Manager+</span> أو <span class="file">X-plore</span> وحمّله مجانًا).</span></li>
+      <li>افتح مدير الملفات ← وافق على <strong>السماح بالوصول لكل الملفات</strong> إن ظهرت ← افتح الفلاش ← اضغط على ملف واحد فقط: <span class="file">VoiceOnly-TV-v2.0.apk</span>.</li>
+      <li>إذا طلب التلفزيون السماح بتثبيت التطبيقات: اضغط <strong>الإعدادات</strong> ← فعّل المفتاح لمدير الملفات ← اضغط رجوع ← ثم <strong>تثبيت</strong>.</li>
+    </ol>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step">
+    <div class="step-head">
+      <span class="num">2</span>
+      <h3 class="step-title">افتح القائمة المخفية في التلفزيون (مرة واحدة فقط)</h3>
+    </div>
+    <ol>
+      <li>افتح تطبيق <span class="btn">فلتر الموسيقى</span> <span style="color:#4b5563;">(يمكنك تغيير اللغة عربي/إنجليزي من زر <span class="btn">تغيير اللغة</span> في الأسفل)</span>.</li>
+      <li>اضغط <span class="btn">تجهيز الفلتر على هذا التلفزيون</span> ← ثم <span class="btn">افتح إعدادات التلفزيون الآن</span>.</li>
+      <li>اختر <strong>حول / لمحة</strong> <span class="ltr">(About)</span> ← انزل إلى <strong>رقم الإصدار</strong> <span class="ltr">(Build)</span> واضغط زر <span class="key">OK</span> <strong>سبع مرات متتالية</strong> حتى تظهر رسالة <em>«أصبحت الآن مطوّر برامج»</em>.</li>
+    </ol>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step">
+    <div class="step-head">
+      <span class="num">3</span>
+      <h3 class="step-title">شغّل السماح للتلفزيون (مرة واحدة فقط)</h3>
+    </div>
+    <ol>
+      <li>من <strong>خيارات المطوّرين</strong> فعّل <strong>تصحيح أخطاء <span class="ltr">USB</span></strong> <span class="ltr">(USB debugging)</span>.</li>
+      <li>ارجع لتطبيق <span class="btn">فلتر الموسيقى</span> وشغّل مفتاح <span class="btn">إزالة الموسيقى من التلفزيون</span>.</li>
+      <li>ستظهر رسالة تسألك <em>«السماح بتصحيح أخطاء <span class="ltr">USB</span>&#x200F;؟»</em> — ضع علامة صح على <strong>«السماح دائمًا»</strong> واضغط <span class="key">OK</span>.</li>
+    </ol>
+    <div class="sub-box">
+      <strong>ملاحظة للأجهزة الحديثة جدًا</strong> (مثل <span class="ltr">Xiaomi Box</span> الجديد أو <span class="ltr">Google TV Streamer</span>): إذا لم يعمل الخيار أعلاه، افتح داخل التطبيق <span class="btn">تجهيز الفلتر</span> ← <span class="btn">الاقتران اللاسلكي عبر <span class="ltr">QR</span></span>، صوّر الرمز بكاميرا هاتفك، ثم فعّل <strong>تصحيح الأخطاء اللاسلكي</strong> على التلفزيون واختر <strong>إقران برمز</strong> و<strong>أبقِ نافذة الرمز مفتوحة على التلفزيون</strong> بينما تكتب الأرقام الستة في هاتفك!
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="done-box">
+    <div class="step-head" style="margin-bottom:4px;">
+      <span class="num green">✓</span>
+      <h3 class="step-title" style="color:#14532d;">انتهى! التطبيق يعمل الآن تلقائيًا</h3>
+    </div>
+    <p>بمجرد ظهور علامة <strong>«يعمل الآن»</strong> باللون الأخضر، اضغط زر الرئيسية وافتح <strong>يوتيوب</strong> أو أي تطبيق عادي — سيعمل الفلتر تلقائيًا، وحتى لو أطفأت التلفزيون وشغّلته يعود وحده خلال نصف دقيقة!</p>
+    <p style="margin-top:6px;"><strong>مهم إذا عندك سماعة خارجية (ساوند بار):</strong> من <strong>إعدادات الصوت في التلفزيون ← إخراج الصوت الرقمي</strong> اختر <strong><span class="ltr">PCM</span></strong>.</p>
+  </div>
+
+  <!-- PAGE 2: SIMPLE Q&A & HELP -->
+  <div class="page-break"></div>
+
+  <h2>إذا واجهت أي مشكلة بسيطة — الحل هنا في ثوانٍ</h2>
+
+  <div class="qa-list">
+    <div class="qa highlight">
+      <div class="qa-q">١. لم تظهر رسالة «السماح بتصحيح أخطاء <span class="ltr">USB</span>&#x200F;؟» أو ظهر «لم تتم الموافقة بعد»</div>
+      <p class="qa-a">حلّها بسيط جدًا: ادخل <strong>خيارات المطوّرين</strong> ← <strong>أطفئ</strong> خيار <strong>تصحيح أخطاء <span class="ltr">USB</span></strong> ← انتظر <strong>3 ثوانٍ</strong> ← <strong>أعد تشغيله</strong> (أو أعد تشغيل التلفزيون)، ثم ارجع للتطبيق واضغط <span class="btn">إصلاح أو إعادة ربط الصوت</span> — ستظهر الرسالة فورًا!</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">٢. كيف أتأكد إن الفلتر يعمل قبل فتح يوتيوب؟</div>
+      <p class="qa-a">من داخل التطبيق افتح <span class="btn">فحص التلفزيون، التحديثات، التراخيص والحذف الآمن</span> ← <span class="btn">فحص التلفزيون وتجربة الفلتر (5 ثوانٍ)</span> ← اضغط <span class="btn">تجربة الفلتر الآن</span>. ستسمع صوتًا مع موسيقى ثم نفس الكلام بدون موسيقى فورًا!</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">٣. الفلاش لا يظهر داخل مدير الملفات؟</div>
+      <p class="qa-a">تأكد أنك وافقت على صلاحية <strong>«الوصول لكل الملفات»</strong> عند فتح <span class="file">File Manager+</span> أو <span class="file">X-plore</span>. <span style="color:#4b5563;">(إذا نسخت الملفات لفلاش آخر، يجب أن يكون بصيغة <span class="ltr">FAT32</span>).</span></p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">٤. لماذا ما زال يوجد موسيقى في نتفليكس أو شاهد أو ديزني؟</div>
+      <p class="qa-a">هذا طبيعي جدًا: هذه التطبيقات محمية من شركاتها ولا تسمح للتلفزيون بتعديل صوتها، فيتوقف الفلتر عنها مؤقتًا (ويعرض <strong>«تطبيق محمي»</strong>) حتى لا يتقطع الصوت، ويعود للعمل تلقائيًا فور فتح يوتيوب أو غيره.</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">٥. هل يعمل على بلايستيشن أو الرسيفر أو تلفزيونات سامسونج و <span class="ltr">LG</span>؟</div>
+      <p class="qa-a">الفلتر يعمل على <strong>تطبيقات تلفزيون أندرويد/جوجل نفسه فقط</strong> (لا يصل لأجهزة <span class="ltr">HDMI</span> الخارجية). ولا يتثبّت مباشرة على سامسونج أو <span class="ltr">LG</span> — لكن يمكنك تشغيله عليها بسهولة إذا ركّبت جهاز <span class="ltr">Google TV</span> صغير مثل <span class="ltr">Xiaomi TV Box S</span>.</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">٦. مهم جدًا حتى لا يتوقف الفلتر لاحقًا</div>
+      <p class="qa-a"><strong>اترك «خيارات المطوّرين» شغّالة</strong> ولا تُغلقها بعد الانتهاء. وإذا كان تلفزيونك الحديث موصولًا بسلك إنترنت، اترك زر <strong><span class="ltr">Wi-Fi</span></strong> شغّالًا أيضًا.</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">٧. كيف أحذف التطبيق بأمان لو أردت إزالته؟</div>
+      <p class="qa-a">افتح داخل التطبيق <span class="btn">فحص التلفزيون، التحديثات، التراخيص والحذف الآمن</span> ← واضغط <span class="btn">حذف التطبيق بأمان</span>. سيعيد صوت التلفزيون طبيعيًا ويحذف كل شيء بنظافة.</p>
+    </div>
+  </div>
+
+  <div class="privacy-box">
+    <strong>الخصوصية والأمان 100%:</strong> عزل الصوت يعمل بالكامل <strong>داخل التلفزيون نفسه بدون إنترنت</strong> — لا يُسجّل أي صوت، لا يفتح الميكروفون، لا يصوّر الشاشة، ولا يُرسل أي بيانات لأي مكان (تُستخدم الشبكة فقط عند الضغط يدويًا على «التحقق من التحديثات» أو لاقتران QR المحلي).
+  </div>
+
+  <div class="tiny-note">
+    فلتر الموسيقى للتلفزيون (<span class="ltr">Voice Only TV v2.0</span>) — مجاني ومفتوح المصدر (<span class="ltr">MIT</span>)
+  </div>
+
+</div>
+</body>
+</html>

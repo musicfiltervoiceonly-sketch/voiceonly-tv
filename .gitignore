@@ -1,0 +1,10 @@
+# Local build artifacts & signing secrets (never commit)
+share/build/
+share/*.apk
+share/*.idsig
+dist/
+ort/
+*.jks
+*.keystore
+signing.properties
+.DS_Store

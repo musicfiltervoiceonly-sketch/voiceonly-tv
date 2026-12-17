@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Only TV — Easy Step-by-Step Guide</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm 13mm;
+  }
+  :root {
+    --ink: #111827;
+    --muted: #4b5563;
+    --accent: #0b5ed7;
+    --ok: #15803d;
+    --warn: #b45309;
+    --purple: #6d28d9;
+    --border: #e5e7eb;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 18px 14px;
+    background: #f4f6fb;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Roboto, Arial, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    margin: 0 0 5px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: #e0f2fe;
+  }
+  .note-strip {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-left: 4px solid var(--purple);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.8px;
+  }
+  .step {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-bottom: 11px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+  }
+  .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .num.green { background: var(--ok); }
+  .step-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  ol, ul {
+    margin: 4px 0;
+    padding-left: 22px;
+  }
+  li {
+    margin: 4px 0;
+  }
+  p {
+    margin: 4px 0;
+  }
+  .btn {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12.4px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .file {
+    background: #eef2f7;
+    color: #0f172a;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .key {
+    background: #1f2937;
+    color: #ffffff;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11.2px;
+    font-weight: 700;
+    display: inline-block;
+  }
+  .sub-box {
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-size: 12.4px;
+    color: #334155;
+  }
+  .done-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid var(--ok);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--accent);
+    border-bottom: 2px solid #e5edff;
+    padding-bottom: 5px;
+  }
+  .qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .qa {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .qa.highlight {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-left: 4px solid var(--warn);
+  }
+  .qa-q {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+  .qa-a {
+    font-size: 12.8px;
+    color: #374151;
+    margin: 0;
+  }
+  .privacy-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-top: 12px;
+    font-size: 12.8px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .tiny-note {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      font-size: 12.6px;
+      line-height: 1.58;
+    }
+    .page {
+      max-width: none;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+    }
+    .hero {
+      padding: 15px 19px;
+      margin-bottom: 11px;
+    }
+    .step {
+      padding: 11px 14px;
+      margin-bottom: 9px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- PAGE 1: THE 4 SIMPLE STEPS -->
+  <div class="hero">
+    <h1>Voice Only TV — Easy Install Guide</h1>
+    <p>Automatically removes background music and keeps clean voices on YouTube &amp; TV apps · For Google TV &amp; Android TV · No computer needed</p>
+  </div>
+
+  <div class="note-strip">
+    <strong>Already have the older version installed?</strong> <strong>Do NOT uninstall it!</strong> Just open the USB drive, click <span class="file">VoiceOnly-TV-v2.0.apk</span>, and choose <strong>Update</strong> — it upgrades cleanly while keeping everything saved.
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step">
+    <div class="step-head">
+      <span class="num">1</span>
+      <h3 class="step-title">Plug in the USB &amp; Install the App (1 Minute)</h3>
+    </div>
+    <ol>
+      <li>Plug this USB flash drive into a USB port on your TV.</li>
+      <li>Open a <strong>File Manager</strong> app on your TV. <span style="color:#4b5563;">(Don't have one? Open your TV's App Store / Google Play, search for <span class="file">File Manager+</span> or <span class="file">X-plore</span>, and install it for free.)</span></li>
+      <li>Open the file manager → allow <strong>"All files access"</strong> if asked → open the USB drive → click just this one file: <span class="file">VoiceOnly-TV-v2.0.apk</span>.</li>
+      <li>If your TV asks about <em>"Install unknown apps"</em>: press <strong>Settings</strong> → switch it ON for your file manager → press Back → press <strong>Install</strong>.</li>
+    </ol>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step">
+    <div class="step-head">
+      <span class="num">2</span>
+      <h3 class="step-title">Unlock the Hidden TV Menu (One Time Only)</h3>
+    </div>
+    <ol>
+      <li>Open <span class="btn">Voice Only</span> <span style="color:#4b5563;">(you can flip between English and Arabic anytime using <span class="btn">Change Language</span>)</span>.</li>
+      <li>Click <span class="btn">Set Up on This TV</span> → then click <span class="btn">Open TV Settings Now</span>.</li>
+      <li>Open <strong>About</strong> → scroll to <strong>Build</strong> → press <span class="key">OK</span> <strong>7 times in a row</strong> until it says <em>"You are now a developer"</em>.</li>
+    </ol>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step">
+    <div class="step-head">
+      <span class="num">3</span>
+      <h3 class="step-title">Allow Local Sound Control (One Time Only)</h3>
+    </div>
+    <ol>
+      <li>In <strong>Developer options</strong>, turn ON <strong>USB debugging</strong>.</li>
+      <li>Go back to <span class="btn">Voice Only</span> and turn ON <span class="btn">Remove Music from TV</span>.</li>
+      <li>When the TV pops up <em>"Allow USB debugging?"</em> — tick <strong>"Always allow"</strong> and press <span class="key">OK</span>.</li>
+    </ol>
+    <div class="sub-box">
+      <strong>Newer TV or streaming box?</strong> (e.g. new Xiaomi TV Box S or Google TV Streamer): if the option above doesn't connect, open <span class="btn">Set Up on This TV</span> → <span class="btn">Pair with Wireless Debugging (QR)</span>, scan the QR code with your phone camera, turn ON <strong>Wireless debugging</strong> → <strong>Pair device with pairing code</strong>, and <strong>keep that popup open on your TV</strong> while typing the 6 digits on your phone!
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="done-box">
+    <div class="step-head" style="margin-bottom:4px;">
+      <span class="num green">✓</span>
+      <h3 class="step-title" style="color:#14532d;">All Done! Music Removal Works Automatically</h3>
+    </div>
+    <p>Once you see the green <strong>"Active"</strong> badge, press Home and watch <strong>YouTube</strong> or regular TV apps as usual. Even after restarting your TV, Voice Only turns itself back on within ~30 seconds!</p>
+    <p style="margin-top:6px;"><strong>Using a soundbar?</strong> Go to <strong>TV Sound Settings → Digital Audio Output</strong> and pick <strong>PCM</strong>.</p>
+  </div>
+
+  <!-- PAGE 2: SIMPLE Q&A & HELP -->
+  <div class="page-break"></div>
+
+  <h2>Quick Help — Simple Fixes in Seconds</h2>
+
+  <div class="qa-list">
+    <div class="qa highlight">
+      <div class="qa-q">1. The "Allow USB debugging?" popup didn't show up?</div>
+      <p class="qa-a">Easy fix: go to <strong>Developer options</strong> → switch <strong>USB debugging</strong> <strong>OFF</strong> → wait <strong>3 seconds</strong> → switch it back <strong>ON</strong> (or restart the TV), then go back to Voice Only and press <span class="btn">Reconnect Sound Filter</span> — the popup will appear right away!</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">2. How do I test that it's working before opening YouTube?</div>
+      <p class="qa-a">Inside Voice Only, open <span class="btn">Hardware Check, Updates, Licenses &amp; Safe Uninstall</span> → <span class="btn">TV Hardware Self-Check &amp; 5 s Sound Test</span> → press <span class="btn">Test Filter Now</span>. You'll immediately hear 2.5 seconds with music followed by 2.5 seconds of clean voice only!</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">3. The USB drive doesn't show up in the File Manager?</div>
+      <p class="qa-a">Make sure you allowed <strong>"All files access"</strong> inside <span class="file">File Manager+</span> or <span class="file">X-plore</span>. <span style="color:#4b5563;">(If you ever copy these files to a different USB stick, format it as FAT32.)</span></p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">4. Why do Netflix, Shahid, or Disney+ still have music?</div>
+      <p class="qa-a">Totally normal: those paid streaming apps lock their audio so no TV app can modify it. Voice Only pauses itself safely (<strong>"Protected App"</strong>) so sound stays smooth, then automatically resumes when you switch back to YouTube.</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">5. Does it work on PlayStation, cable boxes, or Samsung / LG TVs?</div>
+      <p class="qa-a">It filters apps running <strong>inside your Android TV / Google TV</strong> (not external HDMI consoles/boxes). Samsung and LG TVs don't run Android apps natively — but plugging an affordable Google TV box (like Xiaomi TV Box S) into HDMI makes it work on any TV!</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">6. One small rule so it keeps working forever</div>
+      <p class="qa-a"><strong>Leave "Developer options" switched ON</strong> — turning it off later stops the filter. On newer Android TVs plugged into an internet cable, leave the TV's <strong>Wi-Fi</strong> switch ON as well.</p>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">7. How do I uninstall it cleanly anytime?</div>
+      <p class="qa-a">Inside Voice Only, open <span class="btn">Hardware Check, Updates, Licenses &amp; Safe Uninstall</span> → press <span class="btn">Uninstall Safely</span>. It restores normal TV sound and cleans everything up automatically.</p>
+    </div>
+  </div>
+
+  <div class="privacy-box">
+    <strong>100% Private &amp; On-Device Audio:</strong> Audio filtering runs <strong>inside your TV with no internet needed</strong> — zero audio is ever recorded or uploaded, your TV mic and screen are never recorded (network is used only for manual Update Checks or local-LAN QR pairing).
+  </div>
+
+  <div class="tiny-note">
+    Voice Only TV (v2.0) — Free &amp; Open Source (MIT)
+  </div>
+
+</div>
+</body>
+</html>
