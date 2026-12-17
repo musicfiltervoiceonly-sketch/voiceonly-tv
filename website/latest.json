@@ -1,9 +1,9 @@
 {
-  "versionCode": 4,
-  "versionName": "2.0",
+  "versionCode": 5,
+  "versionName": "2.1",
   "minSdk": 29,
-  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0.apk",
-  "sha256": "db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f",
-  "notesEn": "Voice Only v2.0: clean-licensed neural model (clean_v5_75k, 16 ch, 2-frame look-ahead), silent 5-second Hardware Self-Check, Android TV 11-16 Wireless Debugging with Phone QR Pairing, and one-click SHA-256 manual updater.",
-  "notesAr": "الإصدار 2.0: نموذج ذكاء اصطناعي نظيف الترخيص (clean_v5_75k)، فحص تلقائي صامت للتلفزيون خلال 5 ثوانٍ، دعم Android TV 11-16 عبر تصحيح الأخطاء اللاسلكي واقتران QR بالهاتف، وتحديث يدوي آمن بضغطة واحدة مع التحقق من SHA-256."
+  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.1/VoiceOnly-TV-v2.1.apk",
+  "sha256": "44df60db24b290bb347c02cc22a73b33105e32ec231236de21e8c08352a80561",
+  "notesEn": "Voice Only v2.1: Espresso & Forged Gold 3-window Android TV dashboard with looping language wheel, 100% silent Hardware Self-Check, Android TV 10-16 & 16 KB page-size hardening, and stability fixes across audio capture, Quiet helper, and Route B Wireless Debugging.",
+  "notesAr": "الإصدار 2.1: واجهة التلفزيون الجديدة بـ 3 نوافذ سلسة وعجلة اللغة الدوّارة، فحص تلقائي صامت للعتاد 100%، تحسينات وتقوية لأنظمة Android TV 10-16 وأجهزة صفحات 16 KB، وإصلاحات شاملة للاستقرار في التقاط الصوت والمساعد الصوتي والتصحيح اللاسلكي."
 }
