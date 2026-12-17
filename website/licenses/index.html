@@ -20,11 +20,15 @@
 <script src="../i18n.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">
+  <span class="ar-only">تجاوز إلى المحتوى الرئيسي</span>
+  <span class="en-only">Skip to main content</span>
+</a>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <div class="nav-inner">
     <a class="brand" href="../">
-      <span class="brand-dot">V</span>
+      <span class="brand-dot" aria-hidden="true">V</span>
       <span class="ar-only">فلتر الموسيقى</span>
       <span class="en-only">Voice Only</span>
     </a>
@@ -32,15 +36,16 @@
       <a href="../#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
       <a href="../#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
       <a href="../#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
+      <a href="../#faq"><span class="ar-only">الأسئلة الشائعة</span><span class="en-only">FAQ</span></a>
       <a href="../install/"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
       <a href="../privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a class="active" href="./"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+      <a class="active" aria-current="page" href="./"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
     </div>
-    <button class="lang-btn" data-lang-toggle>العربية</button>
+    <button class="lang-btn" type="button" data-lang-toggle>العربية</button>
   </div>
 </nav>
 
-<main class="container" style="padding-top:34px">
+<main id="main-content" class="container" tabindex="-1" style="padding-top:34px">
   <div class="section-head">
     <h1 style="margin:0 0 8px;text-align:start;font-size:clamp(26px,4vw,38px)">
       <span class="ar-only">التراخيص مفتوحة المصدر ومصادر تدريب نموذج الذكاء الاصطناعي</span>
@@ -64,11 +69,11 @@
         <tbody>
           <tr>
             <td><strong>APK Signing Certificate</strong> (<code>org.voiceonly.tv</code>)</td>
-            <td><code data-cfg="signingFingerprint">3F:CF:42:6F:CB:DC:8E:29:5D:E7:9C:78:6E:2E:9B:B7:9A:31:63:C5:9D:70:05:CA:B5:3B:4B:E1:C9:3A:73:0B</code> <button class="copy-btn" type="button" data-copy-cfg="signingFingerprint" aria-label="Copy signing fingerprint">Copy</button></td>
+            <td><code data-cfg="signingFingerprint">3F:CF:42:6F:CB:DC:8E:29:5D:E7:9C:78:6E:2E:9B:B7:9A:31:63:C5:9D:70:05:CA:B5:3B:4B:E1:C9:3A:73:0B</code> <button class="copy-btn" type="button" data-copy-cfg="signingFingerprint" data-label-en="APK signing certificate SHA-256" data-label-ar="بصمة شهادة توقيع التطبيق" aria-label="Copy APK signing certificate SHA-256">Copy</button></td>
           </tr>
           <tr>
             <td><strong>VoiceOnly-TV-v2.0.apk</strong> (<code>versionCode 4</code>)</td>
-            <td><code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code> <button class="copy-btn" type="button" data-copy-cfg="apkSha256" aria-label="Copy APK SHA-256">Copy</button></td>
+            <td><code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code> <button class="copy-btn" type="button" data-copy-cfg="apkSha256" data-label-en="APK SHA-256 checksum" data-label-ar="بصمة SHA-256 للتطبيق" aria-label="Copy APK SHA-256 checksum">Copy</button></td>
           </tr>
           <tr>
             <td><strong>gtcrn_k1.onnx</strong> (<code>clean_v5_75k</code>, Low-Latency K=1, 16 ch, la=2)</td>

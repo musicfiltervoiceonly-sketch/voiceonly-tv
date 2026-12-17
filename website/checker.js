@@ -248,7 +248,28 @@
       hdmiHtml + installCta;
   }
 
-  function populateSelect(filterText) {
+  function updateSearchStatus(count, query, announceOnly) {
+    var statusEl = document.getElementById("checker-status");
+    if (!statusEl) return;
+    var ar = window.VoiceOnlyI18n && window.VoiceOnlyI18n.getLang() === "ar";
+    if (!query) {
+      statusEl.textContent = announceOnly
+        ? ""
+        : (ar ? ("يعرض جميع الفئات المدعومة (" + count + ")") : ("Showing all " + count + " TV & box categories"));
+      return;
+    }
+    if (count === 0) {
+      statusEl.textContent = ar
+        ? "لا توجد نتائج مطابقة — جرّب اسم الشركة (مثل Sony أو Samsung أو Xiaomi)"
+        : "No matching TVs found — try a brand name (e.g., Sony, Samsung, Xiaomi)";
+    } else if (count === 1) {
+      statusEl.textContent = ar ? "نتيجة واحدة مطابقة" : "1 matching TV / box category";
+    } else {
+      statusEl.textContent = ar ? (count + " نتائج مطابقة") : (count + " matching TV / box categories");
+    }
+  }
+
+  function populateSelect(filterText, userTriggered) {
     var sel = document.getElementById("tv-select");
     if (!sel) return;
     var ar = window.VoiceOnlyI18n && window.VoiceOnlyI18n.getLang() === "ar";
@@ -260,6 +281,7 @@
       return hay.indexOf(q) !== -1;
     });
     sel.innerHTML = "";
+    updateSearchStatus(matches.length, q, !userTriggered && !q);
     if (!matches.length) {
       var opt0 = document.createElement("option");
       opt0.value = "";
@@ -283,16 +305,16 @@
     var search = document.getElementById("tv-search");
     var sel = document.getElementById("tv-select");
     if (!sel) return;
-    populateSelect("");
+    populateSelect("", false);
     if (search) {
-      search.addEventListener("input", function () { populateSelect(search.value); });
+      search.addEventListener("input", function () { populateSelect(search.value, true); });
     }
     sel.addEventListener("change", function () {
       var found = DEVICES.find(function (d) { return d.id === sel.value; });
       renderVerdict(found || null);
     });
     window.addEventListener("voiceonly:langchange", function () {
-      populateSelect(search ? search.value : "");
+      populateSelect(search ? search.value : "", false);
     });
   });
 })();

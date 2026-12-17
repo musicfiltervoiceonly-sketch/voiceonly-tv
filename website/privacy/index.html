@@ -20,11 +20,15 @@
 <script src="../i18n.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">
+  <span class="ar-only">تجاوز إلى المحتوى الرئيسي</span>
+  <span class="en-only">Skip to main content</span>
+</a>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <div class="nav-inner">
     <a class="brand" href="../">
-      <span class="brand-dot">V</span>
+      <span class="brand-dot" aria-hidden="true">V</span>
       <span class="ar-only">فلتر الموسيقى</span>
       <span class="en-only">Voice Only</span>
     </a>
@@ -32,15 +36,16 @@
       <a href="../#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
       <a href="../#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
       <a href="../#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
+      <a href="../#faq"><span class="ar-only">الأسئلة الشائعة</span><span class="en-only">FAQ</span></a>
       <a href="../install/"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
-      <a class="active" href="./"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a class="active" aria-current="page" href="./"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
       <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
     </div>
-    <button class="lang-btn" data-lang-toggle>العربية</button>
+    <button class="lang-btn" type="button" data-lang-toggle>العربية</button>
   </div>
 </nav>
 
-<main class="container" style="padding-top:34px;max-width:860px">
+<main id="main-content" class="container" tabindex="-1" style="padding-top:34px;max-width:860px">
   <div class="callout ok" style="margin-top:0">
     <h1 style="margin:0 0 8px;text-align:start;font-size:clamp(24px,3.8vw,34px)">
       <span class="ar-only">ضمان الخصوصية: معالجة محلية 100% على التلفزيون</span>

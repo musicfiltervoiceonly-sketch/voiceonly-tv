@@ -20,11 +20,15 @@
 <script src="../i18n.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">
+  <span class="ar-only">تجاوز إلى المحتوى الرئيسي</span>
+  <span class="en-only">Skip to main content</span>
+</a>
 
-<nav class="nav">
+<nav class="nav" aria-label="Primary">
   <div class="nav-inner">
     <a class="brand" href="../">
-      <span class="brand-dot">V</span>
+      <span class="brand-dot" aria-hidden="true">V</span>
       <span class="ar-only">فلتر الموسيقى</span>
       <span class="en-only">Voice Only</span>
     </a>
@@ -32,15 +36,16 @@
       <a href="../#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
       <a href="../#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
       <a href="../#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
-      <a class="active" href="./"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
+      <a href="../#faq"><span class="ar-only">الأسئلة الشائعة</span><span class="en-only">FAQ</span></a>
+      <a class="active" aria-current="page" href="./"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
       <a href="../privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
       <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
     </div>
-    <button class="lang-btn" data-lang-toggle>العربية</button>
+    <button class="lang-btn" type="button" data-lang-toggle>العربية</button>
   </div>
 </nav>
 
-<main class="container" style="padding-top:34px">
+<main id="main-content" class="container" tabindex="-1" style="padding-top:34px">
   <div class="section-head">
     <div class="pill-row" style="margin-bottom:10px">
       <span class="pill green" data-cfg="version">v2.0</span>
@@ -110,18 +115,18 @@
   <!-- Step 3: Route A vs Route B Tabs -->
   <section class="card" style="margin-bottom:18px" id="routes">
     <h2 style="margin-top:0"><span class="ar-only">الخطوة 3 — اختر مسار التفعيل حسب إصدار تلفزيونك</span><span class="en-only">Step 3 — Choose Your Activation Route (Android Version)</span></h2>
-    <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="route-a" type="button">
+    <div class="tabs" role="tablist" aria-label="Android TV activation routes">
+      <button id="tab-route-a" class="tab-btn active" role="tab" aria-selected="true" aria-controls="route-a" tabindex="0" data-tab="route-a" type="button">
         <span class="ar-only">المسار A — Android TV 10 / 11 / 12 (الأشهر)</span>
         <span class="en-only">Route A — Android TV 10 / 11 / 12 (Standard)</span>
       </button>
-      <button class="tab-btn" data-tab="route-b" type="button">
+      <button id="tab-route-b" class="tab-btn" role="tab" aria-selected="false" aria-controls="route-b" tabindex="-1" data-tab="route-b" type="button">
         <span class="ar-only">المسار B — Android TV 14 / 15 / 16 (اقتران QR بالهاتف)</span>
         <span class="en-only">Route B — Android TV 14 / 15 / 16 (Wireless QR Pairing)</span>
       </button>
     </div>
 
-    <div id="route-a" class="tab-panel active">
+    <div id="route-a" class="tab-panel active" role="tabpanel" aria-labelledby="tab-route-a" tabindex="0">
       <p class="ar-only">مناسب لأغلب تلفزيونات <strong>Sony BRAVIA (10/12)</strong> و<strong>TCL (11/12)</strong> و<strong>Skyworth</strong> و<strong>Wansa / Nikai / Haier (11/12)</strong> و<strong>Nvidia Shield</strong> و<strong>EQ KM7 Plus</strong>:</p>
       <p class="en-only">For most <strong>Sony BRAVIA (10/12)</strong>, <strong>TCL (11/12)</strong>, <strong>Skyworth</strong>, <strong>Wansa / Nikai / Haier (11/12)</strong>, <strong>Nvidia Shield</strong>, and <strong>EQ KM7 Plus</strong> devices:</p>
       <ol class="step-list">
@@ -138,7 +143,7 @@
       </div>
     </div>
 
-    <div id="route-b" class="tab-panel">
+    <div id="route-b" class="tab-panel" role="tabpanel" aria-labelledby="tab-route-b" tabindex="0" hidden>
       <p class="ar-only">مناسب لأجهزة <strong>Android TV 14 / 15 / 16</strong> مثل <strong>Xiaomi TV Box S (الجيل 2 و3)</strong> و<strong>Google TV Streamer 4K</strong> و<strong>Chromecast (14)</strong> و<strong>Walmart Onn 4K/Pro/Plus</strong> وتلفزيونات <strong>TCL / Sony / Philips</strong> المحدثة إلى Android 14:</p>
       <p class="en-only">For <strong>Android TV 14 / 15 / 16</strong> devices including <strong>Xiaomi TV Box S (2nd/3rd Gen)</strong>, <strong>Google TV Streamer 4K</strong>, <strong>Chromecast (Android 14)</strong>, <strong>Walmart Onn 4K/Pro/Plus</strong>, and 2024–2026 Android 14 TVs:</p>
       <ol class="step-list">
@@ -200,14 +205,38 @@
 
 <script>
 (function () {
-  var btns = document.querySelectorAll(".tab-btn");
-  var panels = document.querySelectorAll(".tab-panel");
-  function activate(id) {
-    btns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === id); });
-    panels.forEach(function (p) { p.classList.toggle("active", p.id === id); });
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel[role="tabpanel"]'));
+  function activate(id, focusTab) {
+    btns.forEach(function (b) {
+      var active = b.dataset.tab === id;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+      b.setAttribute("tabindex", active ? "0" : "-1");
+      if (active && focusTab) b.focus();
+    });
+    panels.forEach(function (p) {
+      var active = p.id === id;
+      p.classList.toggle("active", active);
+      p.hidden = !active;
+    });
   }
-  btns.forEach(function (b) { b.addEventListener("click", function () { activate(b.dataset.tab); }); });
-  if (location.hash === "#route-b") activate("route-b");
+  btns.forEach(function (b, idx) {
+    b.addEventListener("click", function () { activate(b.dataset.tab, false); });
+    b.addEventListener("keydown", function (e) {
+      var rtl = document.documentElement.dir === "rtl";
+      var nextIdx = null;
+      if (e.key === "ArrowRight") nextIdx = (idx + (rtl ? -1 : 1) + btns.length) % btns.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx + (rtl ? 1 : -1) + btns.length) % btns.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = btns.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        activate(btns[nextIdx].dataset.tab, true);
+      }
+    });
+  });
+  if (location.hash === "#route-b") activate("route-b", false);
 })();
 </script>
 </body>
