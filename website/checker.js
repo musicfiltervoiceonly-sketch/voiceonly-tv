@@ -232,7 +232,7 @@
     }
 
     var installCta = item.tier <= 2
-      ? '<p style="margin-top:12px"><a class="btn btn-primary" href="install/index.html#' + (item.tier === 2 ? 'route-b' : 'route-a') + '">' +
+      ? '<p style="margin-top:12px"><a class="btn btn-primary" href="install/#' + (item.tier === 2 ? 'route-b' : 'route-a') + '">' +
         (ar ? (item.tier === 2 ? 'افتح دليل التثبيت (المسار B — اقتران QR)' : 'افتح دليل التثبيت (المسار A)')
             : (item.tier === 2 ? 'Open Install Guide (Route B — QR Pairing)' : 'Open Install Guide (Route A)')) +
         '</a></p>'
@@ -256,7 +256,7 @@
     var prev = sel.value;
     var matches = DEVICES.filter(function (d) {
       if (!q) return true;
-      var hay = (d.nameEn + " " + d.nameAr + " " + d.osEn + " " + d.brands.join(" ")).toLowerCase();
+      var hay = (d.nameEn + " " + d.nameAr + " " + d.osEn + " " + d.osAr + " " + d.brands.join(" ")).toLowerCase();
       return hay.indexOf(q) !== -1;
     });
     sel.innerHTML = "";

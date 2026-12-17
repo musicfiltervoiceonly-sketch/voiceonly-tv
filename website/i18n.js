@@ -4,6 +4,8 @@
 
   function detectLang() {
     try {
+      var m = /[?&]lang=(ar|en)(?:&|$)/i.exec(location.search || "");
+      if (m) return m[1].toLowerCase();
       var saved = localStorage.getItem(KEY);
       if (saved === "ar" || saved === "en") return saved;
     } catch (e) {}
@@ -24,6 +26,16 @@
     var titleEl = document.querySelector("title");
     if (titleEl && titleEl.dataset.ar && titleEl.dataset.en) {
       titleEl.textContent = lang === "ar" ? titleEl.dataset.ar : titleEl.dataset.en;
+    }
+    var phEls = document.querySelectorAll("[data-placeholder-ar][data-placeholder-en]");
+    for (var j = 0; j < phEls.length; j++) {
+      phEls[j].setAttribute("placeholder", lang === "ar" ? phEls[j].dataset.placeholderAr : phEls[j].dataset.placeholderEn);
+    }
+    var copyBtns = document.querySelectorAll("[data-copy], [data-copy-cfg]");
+    for (var k = 0; k < copyBtns.length; k++) {
+      if (!copyBtns[k].classList.contains("copied")) {
+        copyBtns[k].textContent = lang === "ar" ? "نسخ" : "Copy";
+      }
     }
     window.dispatchEvent(new CustomEvent("voiceonly:langchange", { detail: { lang: lang } }));
   }
@@ -62,10 +74,54 @@
     toggle: function () { applyLang(this.getLang() === "ar" ? "en" : "ar"); }
   };
 
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        resolve();
+      } catch (err) { reject(err); }
+    });
+  }
+
+  function bindCopyButtons() {
+    var btns = document.querySelectorAll("[data-copy], [data-copy-cfg]");
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          var cfg = window.VOICEONLY_CONFIG || {};
+          var val = btn.dataset.copyCfg ? cfg[btn.dataset.copyCfg] : btn.dataset.copy;
+          if (!val) return;
+          copyText(String(val)).then(function () {
+            var ar = window.VoiceOnlyI18n.getLang() === "ar";
+            btn.classList.add("copied");
+            btn.textContent = ar ? "تم النسخ ✓" : "Copied ✓";
+            clearTimeout(btn._copyTimer);
+            btn._copyTimer = setTimeout(function () {
+              btn.classList.remove("copied");
+              var isAr = window.VoiceOnlyI18n.getLang() === "ar";
+              btn.textContent = isAr ? "نسخ" : "Copy";
+            }, 1800);
+          }).catch(function () {});
+        });
+      })(btns[i]);
+    }
+  }
+
   applyLang(detectLang());
   document.addEventListener("DOMContentLoaded", function () {
     applyLang(detectLang());
     bindConfig();
+    bindCopyButtons();
     var btns = document.querySelectorAll("[data-lang-toggle]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener("click", function () { window.VoiceOnlyI18n.toggle(); });

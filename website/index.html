@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-ar="فلتر الموسيقى للتلفزيون (Voice Only) — إزالة الموسيقى مباشرةً على Android TV وGoogle TV" data-en="Voice Only TV — Remove Background Music Live on Android TV &amp; Google TV">Voice Only TV — Remove Background Music Live on Android TV &amp; Google TV</title>
 <meta name="description" content="Keep voices, remove background music live on your Android TV &amp; Google TV. 100% free, open-source (MIT), offline on-device AI.">
+<meta name="theme-color" content="#08090d">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://musicfilter.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voice Only TV">
+<meta property="og:title" content="Voice Only TV — Remove Background Music Live on Your TV">
+<meta property="og:description" content="Keep voices, remove background music live on Android TV &amp; Google TV (10–16). 100% free, open-source (MIT), offline on-device AI.">
+<meta property="og:url" content="https://musicfilter.org/">
+<meta property="og:image" content="https://musicfilter.org/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Voice Only TV — Remove Background Music Live on Your TV">
+<meta name="twitter:description" content="Keep voices, remove background music live on Android TV &amp; Google TV. 100% free, open-source (MIT), offline on-device AI.">
+<meta name="twitter:image" content="https://musicfilter.org/og-card.png">
 <link rel="stylesheet" href="styles.css">
 <script src="config.js"></script>
 <script src="i18n.js"></script>
@@ -13,7 +28,7 @@
 
 <nav class="nav">
   <div class="nav-inner">
-    <a class="brand" href="index.html">
+    <a class="brand" href="./">
       <span class="brand-dot">V</span>
       <span class="ar-only">فلتر الموسيقى</span>
       <span class="en-only">Voice Only</span>
@@ -22,11 +37,11 @@
       <a href="#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
       <a href="#download"><span class="ar-only">التنزيل للتلفزيون</span><span class="en-only">TV Download</span></a>
       <a href="#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
-      <a href="install/index.html"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
-      <a href="privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a href="licenses/index.html"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
-      <button class="lang-btn" data-lang-toggle>العربية</button>
+      <a href="install/"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
+      <a href="privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
     </div>
+    <button class="lang-btn" data-lang-toggle>العربية</button>
   </div>
 </nav>
 
@@ -57,6 +72,25 @@
       <span class="en-only">Will It Work on My TV?</span>
     </a>
   </div>
+
+  <div class="stats-strip" aria-label="Key highlights">
+    <div class="stat-item">
+      <div class="stat-val green">−63 dB</div>
+      <div class="stat-label"><span class="ar-only">إزالة للموسيقى الخلفية</span><span class="en-only">Background Music Drop</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val blue">0 B</div>
+      <div class="stat-label"><span class="ar-only">صوت يُرسل للإنترنت</span><span class="en-only">Audio Sent to Cloud</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">~8 ms</div>
+      <div class="stat-label"><span class="ar-only">زمن المعالجة على التلفزيون</span><span class="en-only">On-TV AI Inference</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val green">MIT</div>
+      <div class="stat-label"><span class="ar-only">مجاني ومفتوح المصدر</span><span class="en-only">Free &amp; Open Source</span></div>
+    </div>
+  </div>
 </header>
 
 <main class="container">
@@ -83,7 +117,7 @@
           </button>
         </div>
         <span id="demo-badge" class="pill amber">
-          <span class="ar-only">تشغيل: الأصلي مع موسيقى</span>
+          <span class="ar-only">تشغيل: الصوت الأصلي مع موسيقى</span>
           <span class="en-only">Playing: Original with Music</span>
         </span>
       </div>
@@ -94,7 +128,7 @@
           <input id="demo-seek" class="seek-bar" type="range" min="0" max="15" step="0.05" value="0" aria-label="Audio timeline">
           <div class="time-meta">
             <span id="demo-time" class="mono">0:00 / 0:15</span>
-            <span class="ar-only">0–2ث موسيقى فقط · 2–13.5ث كلام مع موسيقى · 13.5–15ث موسيقى فقط</span>
+            <span class="ar-only" dir="rtl">0–2ث موسيقى فقط · 2–13.5ث كلام مع موسيقى · 13.5–15ث موسيقى فقط</span>
             <span class="en-only">0–2s music intro · 2–13.5s speech + music · 13.5–15s music outro</span>
           </div>
         </div>
@@ -105,7 +139,10 @@
       <div class="demo-caption">
         <span class="ar-only">مقطع نظيف الترخيص 100%: كلام عربي (Mozilla Common Voice — CC0 1.0) + موسيقى آلية (FluidR3_GM — MIT)، مُعالج مباشرةً بنموذج <code>gtcrn_k1.onnx</code>.</span>
         <span class="en-only">100% clean-licensed audio: Arabic speech (Mozilla Common Voice — CC0 1.0) + instrumental music (FluidR3_GM — MIT), processed live by <code>gtcrn_k1.onnx</code>.</span>
-        <span class="pill green" style="font-size:11.5px">−63 dB music · 0.90 voice corr</span>
+        <span class="pill green" style="font-size:11.5px">
+          <span class="ar-only">−63 dB إزالة موسيقى · وضوح صوت 0.90</span>
+          <span class="en-only">−63 dB music · 0.90 voice corr</span>
+        </span>
       </div>
 
       <audio id="audio-before" preload="auto" src="audio/demo-before.mp3"></audio>
@@ -132,7 +169,10 @@
             <span class="en-only">1. Direct TV URL (Downloader)</span>
           </h3>
           <div class="code-box">
-            <div class="code-digits" data-cfg="shortDisplayUrl">musicfilter.org/apk</div>
+            <div class="copy-row">
+              <div class="code-digits" data-cfg="shortDisplayUrl">musicfilter.org/apk</div>
+              <button class="copy-btn" type="button" data-copy-cfg="shortDisplayUrl" aria-label="Copy link">Copy</button>
+            </div>
             <div class="code-sub"><span class="ar-only">رابط رسمي مباشر — بدون أي وسيط</span><span class="en-only">Official direct link — no third-party shortener</span></div>
           </div>
           <ol class="step-list" style="margin-top:12px">
@@ -145,7 +185,7 @@
           </ol>
         </div>
         <div>
-          <a class="btn btn-primary" style="width:100%" href="apk/index.html">
+          <a class="btn btn-primary" style="width:100%" href="apk/">
             <span class="ar-only">تنزيل APK مباشرةً على متصفح التلفزيون</span>
             <span class="en-only">Direct APK Download (TV Browser)</span>
           </a>
@@ -165,11 +205,12 @@
             <li class="en-only">Download <code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code> onto your phone using the button below.</li>
             <li class="ar-only">ثبّت تطبيق <strong>Send Files to TV</strong> على الهاتف والتلفزيون (على نفس الـ Wi-Fi).</li>
             <li class="en-only">Install <strong>Send Files to TV</strong> on both your phone and TV (same Wi-Fi).</li>
-            <li class="ar-only">أرسل الملف للتلفزيون ثم افتحه من <strong>File Manager+</strong> أو <strong>X-plore</strong> للتثبيت.</li>
+            <li class="ar-only">أرسل الملف للتلفزيون ثم افتحه من <strong dir="ltr">File Manager+</strong> أو <strong dir="ltr">X-plore</strong> للتثبيت.</li>
             <li class="en-only">Send the APK to your TV, then open it via <strong>File Manager+</strong> or <strong>X-plore</strong> to install.</li>
           </ol>
-          <p style="font-size:12px;color:var(--muted);margin-top:10px">
-            SHA-256: <code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code>
+          <p style="font-size:12px;color:var(--muted);margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>SHA-256: <code data-cfg="apkSha256">db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f</code></span>
+            <button class="copy-btn" type="button" data-copy-cfg="apkSha256" aria-label="Copy SHA-256">Copy</button>
           </p>
         </div>
         <div>
@@ -193,7 +234,7 @@
             <li class="en-only">Download the full USB kit (APK + printable AR/EN manuals + <code>SHA256SUMS.txt</code>).</li>
             <li class="ar-only">انسخ الملفات إلى فلاش مهيّأ بصيغة <strong>FAT32</strong> (مهم: كثير من تلفزيونات أندرويد لا تقرأ <code>exFAT</code> أو <code>NTFS</code>!).</li>
             <li class="en-only">Copy files onto a <strong>FAT32</strong>-formatted USB stick (important: many Android TVs hide <code>exFAT</code>/<code>NTFS</code> drives!).</li>
-            <li class="ar-only">وصّل الفلاش بالتلفزيون وثبّت التطبيق عبر <strong>X-plore</strong> أو <strong>File Manager+</strong>.</li>
+            <li class="ar-only">وصّل الفلاش بالتلفزيون وثبّت التطبيق عبر <strong dir="ltr">X-plore</strong> أو <strong dir="ltr">File Manager+</strong>.</li>
             <li class="en-only">Plug into your TV and install via <strong>X-plore</strong> or <strong>File Manager+</strong>.</li>
           </ol>
         </div>
@@ -209,8 +250,8 @@
     <div class="callout info" style="margin-top:16px">
       <strong class="ar-only">تحديثات مستقبلية بضغطة واحدة من داخل التطبيق:</strong>
       <strong class="en-only">Effortless future updates inside the app:</strong>
-      <span class="ar-only">بعد التثبيت مرة واحدة لن تحتاج لفلاش USB أو Downloader مجددًا — اضغط <strong>التحقق من التحديثات</strong> داخل التطبيق لتنزيل التحديثات مع تحقق صارم من SHA-256. <a href="install/index.html">اقرأ دليل الإعداد الكامل ←</a></span>
-      <span class="en-only">Once installed, you never need USB or Downloader again — press <strong>Check for Updates</strong> inside Voice Only for SHA-256 verified in-place upgrades. <a href="install/index.html">Read the full step-by-step setup guide →</a></span>
+      <span class="ar-only">بعد التثبيت مرة واحدة لن تحتاج لفلاش USB أو Downloader مجددًا — اضغط <strong>التحقق من التحديثات</strong> داخل التطبيق لتنزيل التحديثات مع تحقق صارم من SHA-256. <a href="install/">اقرأ دليل الإعداد الكامل ←</a></span>
+      <span class="en-only">Once installed, you never need USB or Downloader again — press <strong>Check for Updates</strong> inside Voice Only for SHA-256 verified in-place upgrades. <a href="install/">Read the full step-by-step setup guide →</a></span>
     </div>
   </section>
 
@@ -230,7 +271,7 @@
             <span class="ar-only">ابحث باسم الشركة أو الطراز (مثال: Sony، Samsung، TCL، Xiaomi، Wansa، LG)</span>
             <span class="en-only">Search by brand or model (e.g., Sony, Samsung, TCL, Xiaomi, LG, Wansa)</span>
           </label>
-          <input id="tv-search" type="search" placeholder="Sony, TCL, Samsung, Xiaomi, LG, Hisense...">
+          <input id="tv-search" type="search" placeholder="Sony, TCL, Samsung, Xiaomi, LG, Hisense..." data-placeholder-en="Sony, TCL, Samsung, Xiaomi, LG, Hisense..." data-placeholder-ar="سوني، TCL، سامسونج، شاومي، LG، هايسنس، ونسا...">
         </div>
         <div class="field">
           <label for="tv-select">
@@ -290,9 +331,9 @@
       </div>
     </div>
     <div class="footer-links">
-      <a href="install/index.html"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install</span></a>
-      <a href="privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a href="licenses/index.html"><span class="ar-only">التراخيص وبيانات التدريب</span><span class="en-only">Licenses &amp; Data</span></a>
+      <a href="install/"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install</span></a>
+      <a href="privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="licenses/"><span class="ar-only">التراخيص وبيانات التدريب</span><span class="en-only">Licenses &amp; Data</span></a>
       <a href="latest.json">latest.json</a>
       <a data-cfg-href="repoUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv" target="_blank" rel="noopener">GitHub (MIT)</a>
     </div>
@@ -301,7 +342,7 @@
 
 <script src="checker.js"></script>
 <script>
-/* Seamless sample-aligned Before / After audio A/B player */
+/* Seamless sample-aligned Before / After audio A/B player (0% idle CPU, instant crossfade) */
 (function () {
   var aBefore = document.getElementById("audio-before");
   var aAfter = document.getElementById("audio-after");
@@ -314,7 +355,9 @@
   var barsEl = document.getElementById("demo-bars");
   var mode = "before";
   var playing = false;
+  var rafId = 0;
   var bars = [];
+  var audioCtx = null, gainBefore = null, gainAfter = null, analyser = null, freqBins = null;
 
   for (var i = 0; i < 36; i++) {
     var sp = document.createElement("span");
@@ -331,6 +374,52 @@
     return m + ":" + (r < 10 ? "0" : "") + r;
   }
 
+  function initWebAudio() {
+    if (audioCtx || (location.protocol !== "http:" && location.protocol !== "https:")) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      audioCtx = new AC();
+      var sB = audioCtx.createMediaElementSource(aBefore);
+      var sA = audioCtx.createMediaElementSource(aAfter);
+      gainBefore = audioCtx.createGain();
+      gainAfter = audioCtx.createGain();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.72;
+      freqBins = new Uint8Array(analyser.frequencyBinCount);
+      sB.connect(gainBefore);
+      sA.connect(gainAfter);
+      gainBefore.connect(analyser);
+      gainAfter.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      aBefore.muted = false;
+      aAfter.muted = false;
+      applyMix(true);
+    } catch (e) {
+      audioCtx = null;
+      analyser = null;
+    }
+  }
+
+  function applyMix(immediate) {
+    if (audioCtx && gainBefore && gainAfter) {
+      var now = audioCtx.currentTime;
+      var targetB = mode === "before" ? 1 : 0;
+      var targetA = mode === "after" ? 1 : 0;
+      if (immediate) {
+        gainBefore.gain.setValueAtTime(targetB, now);
+        gainAfter.gain.setValueAtTime(targetA, now);
+      } else {
+        gainBefore.gain.setTargetAtTime(targetB, now, 0.015);
+        gainAfter.gain.setTargetAtTime(targetA, now, 0.015);
+      }
+    } else {
+      aBefore.muted = mode === "after";
+      aAfter.muted = mode !== "after";
+    }
+  }
+
   function updateBadge() {
     var ar = window.VoiceOnlyI18n && window.VoiceOnlyI18n.getLang() === "ar";
     if (mode === "after") {
@@ -344,60 +433,97 @@
       badge.className = "pill amber";
       badge.textContent = ar ? "تشغيل: الصوت الأصلي مع موسيقى" : "Playing: Original with Music";
     }
+    var col = mode === "after" ? "var(--green)" : "var(--amber)";
+    for (var i = 0; i < bars.length; i++) bars[i].style.background = col;
+  }
+
+  function setIdleBars() {
+    var col = mode === "after" ? "var(--green)" : "var(--amber)";
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].style.height = "18%";
+      bars[i].style.background = col;
+    }
+  }
+
+  function stopLoop() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    setIdleBars();
   }
 
   function setMode(next) {
     if (mode === next) return;
-    var t = activeAudio().currentTime || 0;
     mode = next;
     updateBadge();
+    applyMix(false);
     if (playing) {
-      inactiveAudio().pause();
-      var act = activeAudio();
-      try { act.currentTime = t; } catch (e) {}
-      act.play().catch(function () {});
-    } else {
-      try { activeAudio().currentTime = t; } catch (e) {}
+      var act = activeAudio(), other = inactiveAudio();
+      if (Math.abs((act.currentTime || 0) - (other.currentTime || 0)) > 0.04) {
+        try { act.currentTime = other.currentTime; } catch (e) {}
+      }
     }
   }
 
   function togglePlay() {
-    var act = activeAudio();
     if (!playing) {
+      initWebAudio();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+      applyMix(true);
+      var t = activeAudio().currentTime || 0;
+      try { aBefore.currentTime = t; aAfter.currentTime = t; } catch (e) {}
       playing = true;
       playBtn.textContent = "❚❚";
-      act.play().catch(function () { playing = false; playBtn.textContent = "▶"; });
+      Promise.all([aBefore.play(), aAfter.play()]).catch(function () {
+        playing = false;
+        playBtn.textContent = "▶";
+        aBefore.pause();
+        aAfter.pause();
+        stopLoop();
+      });
+      if (!rafId) rafId = requestAnimationFrame(tick);
     } else {
       playing = false;
       playBtn.textContent = "▶";
       aBefore.pause();
       aAfter.pause();
+      stopLoop();
     }
   }
 
   function tick() {
-    var act = activeAudio();
+    rafId = 0;
+    var act = activeAudio(), other = inactiveAudio();
     var dur = act.duration && isFinite(act.duration) ? act.duration : 15;
     var cur = act.currentTime || 0;
     seek.max = dur;
     seek.value = cur;
     timeEl.textContent = fmt(cur) + " / " + fmt(dur);
 
-    var inSpeech = cur >= 2.0 && cur <= 13.5;
-    for (var i = 0; i < bars.length; i++) {
-      var h;
-      if (!playing) {
-        h = 18;
-      } else if (mode === "after" && !inSpeech) {
-        h = 7 + ((i * 7) % 5); // Music-only intro/outro silenced by -63 dB!
-      } else {
-        var wave = Math.abs(Math.sin(cur * 6.5 + i * 0.55));
-        h = (mode === "after" ? 22 : 34) + wave * (mode === "after" ? 56 : 62);
-      }
-      bars[i].style.height = Math.min(96, Math.round(h)) + "%";
-      bars[i].style.background = mode === "after" ? "var(--green)" : "var(--amber)";
+    if (playing && Math.abs((other.currentTime || 0) - cur) > 0.08) {
+      try { other.currentTime = cur; } catch (e) {}
     }
-    requestAnimationFrame(tick);
+
+    var col = mode === "after" ? "var(--green)" : "var(--amber)";
+    if (analyser && freqBins && playing) {
+      analyser.getByteFrequencyData(freqBins);
+      var usable = Math.min(freqBins.length, 44);
+      for (var i = 0; i < bars.length; i++) {
+        var bin = Math.min(usable - 1, Math.floor((i * usable) / bars.length));
+        var level = freqBins[bin] / 255;
+        var h = 7 + Math.round(level * 89);
+        bars[i].style.height = Math.min(96, h) + "%";
+        bars[i].style.background = col;
+      }
+    } else if (playing) {
+      var inSpeech = cur >= 2.0 && cur <= 13.5;
+      for (var j = 0; j < bars.length; j++) {
+        var fh = (mode === "after" && !inSpeech)
+          ? 7 + ((j * 7) % 5)
+          : (mode === "after" ? 22 : 34) + Math.abs(Math.sin(cur * 6.5 + j * 0.55)) * (mode === "after" ? 56 : 62);
+        bars[j].style.height = Math.min(96, Math.round(fh)) + "%";
+        bars[j].style.background = col;
+      }
+    }
+    if (playing) rafId = requestAnimationFrame(tick);
   }
 
   btnBefore.addEventListener("click", function () { setMode("before"); });
@@ -406,18 +532,26 @@
   seek.addEventListener("input", function () {
     var t = parseFloat(seek.value) || 0;
     try { aBefore.currentTime = t; aAfter.currentTime = t; } catch (e) {}
+    var dur = activeAudio().duration && isFinite(activeAudio().duration) ? activeAudio().duration : 15;
+    timeEl.textContent = fmt(t) + " / " + fmt(dur);
   });
   [aBefore, aAfter].forEach(function (el) {
     el.addEventListener("ended", function () {
+      if (!playing) return;
       playing = false;
       playBtn.textContent = "▶";
+      aBefore.pause();
+      aAfter.pause();
       aBefore.currentTime = 0;
       aAfter.currentTime = 0;
+      seek.value = 0;
+      timeEl.textContent = "0:00 / 0:15";
+      stopLoop();
     });
   });
   window.addEventListener("voiceonly:langchange", updateBadge);
   updateBadge();
-  requestAnimationFrame(tick);
+  setIdleBars();
 })();
 </script>
 </body>

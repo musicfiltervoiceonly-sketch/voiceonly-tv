@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-ar="دليل التثبيت والإعداد — فلتر الموسيقى للتلفزيون" data-en="Step-by-Step Install Guide — Voice Only TV">Step-by-Step Install Guide — Voice Only TV</title>
+<meta name="description" content="Install and set up Voice Only TV on Android TV &amp; Google TV (10–16) in under 3 minutes — Downloader, phone transfer, or FAT32 USB, plus Route A and Route B QR Pairing.">
+<meta name="theme-color" content="#08090d">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="canonical" href="https://musicfilter.org/install/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voice Only TV">
+<meta property="og:title" content="Step-by-Step TV Install Guide — Voice Only TV">
+<meta property="og:description" content="Set up Voice Only TV in under 3 minutes on Android TV &amp; Google TV 10–16 with no computer required.">
+<meta property="og:url" content="https://musicfilter.org/install/">
+<meta property="og:image" content="https://musicfilter.org/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../styles.css">
 <script src="../config.js"></script>
 <script src="../i18n.js"></script>
@@ -12,19 +23,20 @@
 
 <nav class="nav">
   <div class="nav-inner">
-    <a class="brand" href="../index.html">
+    <a class="brand" href="../">
       <span class="brand-dot">V</span>
       <span class="ar-only">فلتر الموسيقى</span>
       <span class="en-only">Voice Only</span>
     </a>
     <div class="nav-links">
-      <a href="../index.html#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
-      <a href="../index.html#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
-      <a class="active" href="index.html"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
-      <a href="../privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a href="../licenses/index.html"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
-      <button class="lang-btn" data-lang-toggle>العربية</button>
+      <a href="../#demo"><span class="ar-only">جرّب الصوت</span><span class="en-only">Audio Demo</span></a>
+      <a href="../#download"><span class="ar-only">التنزيل</span><span class="en-only">Download</span></a>
+      <a href="../#checker"><span class="ar-only">هل يعمل على تلفزيوني؟</span><span class="en-only">TV Checker</span></a>
+      <a class="active" href="./"><span class="ar-only">دليل التثبيت</span><span class="en-only">Install Guide</span></a>
+      <a href="../privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
     </div>
+    <button class="lang-btn" data-lang-toggle>العربية</button>
   </div>
 </nav>
 
@@ -60,11 +72,11 @@
       <div>
         <h3 style="margin-top:0;color:#64b5ff"><span class="ar-only">ب. من هاتفك (Send Files to TV)</span><span class="en-only">B. From Phone (Send Files to TV)</span></h3>
         <ol class="step-list">
-          <li class="ar-only">نزّل <a data-cfg-href="apkUrl" href="../apk/index.html"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> على هاتفك.</li>
-          <li class="en-only">Download <a data-cfg-href="apkUrl" href="../apk/index.html"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> on your phone.</li>
+          <li class="ar-only">نزّل <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> على هاتفك.</li>
+          <li class="en-only">Download <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">VoiceOnly-TV-v2.0.apk</code></a> on your phone.</li>
           <li class="ar-only">أرسله للتلفزيون عبر تطبيق <strong>Send Files to TV</strong> على نفس شبكة Wi-Fi.</li>
           <li class="en-only">Transfer it to the TV with <strong>Send Files to TV</strong> on the same Wi-Fi.</li>
-          <li class="ar-only">افتحه من <strong>X-plore</strong> أو <strong>File Manager+</strong> واضغط <strong>تثبيت</strong>.</li>
+          <li class="ar-only">افتحه من <strong dir="ltr">X-plore</strong> أو <strong dir="ltr">File Manager+</strong> واضغط <strong>تثبيت</strong>.</li>
           <li class="en-only">Open it via <strong>X-plore</strong> or <strong>File Manager+</strong> and press <strong>Install</strong>.</li>
         </ol>
       </div>
@@ -73,9 +85,9 @@
         <ol class="step-list">
           <li class="ar-only">هيّئ الفلاش بصيغة <strong>FAT32</strong> (تجنّب <code>exFAT</code> و<code>NTFS</code> لأن كثيرًا من التلفزيونات تخفيها!).</li>
           <li class="en-only">Format the USB drive as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them!).</li>
-          <li class="ar-only">انسخ <code>VoiceOnly-TV-v2.0.apk</code> إلى الفلاش ووصّله بالتلفزيون.</li>
-          <li class="en-only">Copy <code>VoiceOnly-TV-v2.0.apk</code> to the USB stick and plug it into your TV.</li>
-          <li class="ar-only">افتح <strong>X-plore</strong> أو <strong>File Manager+</strong> (اسمح بالوصول لكل الملفات) ← ثبّت التطبيق.</li>
+          <li class="ar-only">نزّل <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip">حزمة USB الكاملة (ZIP)</a> وانسخ ملفاتها إلى الفلاش ووصّله بالتلفزيون.</li>
+          <li class="en-only">Download the <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.0/VoiceOnly-TV-v2.0-USB-Kit.zip">full USB Kit (ZIP)</a>, copy its files to the USB stick, and plug it into your TV.</li>
+          <li class="ar-only">افتح <strong dir="ltr">X-plore</strong> أو <strong dir="ltr">File Manager+</strong> (اسمح بالوصول لكل الملفات) ← ثبّت التطبيق.</li>
           <li class="en-only">Open <strong>X-plore</strong> or <strong>File Manager+</strong> (grant All Files access) → install the APK.</li>
         </ol>
       </div>
@@ -179,9 +191,9 @@
   <div class="container footer-grid">
     <span><span class="ar-only">فلتر الموسيقى للتلفزيون — MIT</span><span class="en-only">Voice Only TV — MIT License</span></span>
     <div class="footer-links">
-      <a href="../index.html"><span class="ar-only">الرئيسية</span><span class="en-only">Home</span></a>
-      <a href="../privacy/index.html"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
-      <a href="../licenses/index.html"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
+      <a href="../"><span class="ar-only">الرئيسية</span><span class="en-only">Home</span></a>
+      <a href="../privacy/"><span class="ar-only">الخصوصية</span><span class="en-only">Privacy</span></a>
+      <a href="../licenses/"><span class="ar-only">التراخيص</span><span class="en-only">Licenses</span></a>
     </div>
   </div>
 </footer>
