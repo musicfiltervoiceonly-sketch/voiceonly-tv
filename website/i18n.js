@@ -33,7 +33,7 @@
     if (!cfg) return;
     var map = {
       version: "v" + cfg.version,
-      downloaderCode: cfg.downloaderCode,
+      shortDisplayUrl: cfg.shortDisplayUrl,
       shortApkUrl: cfg.shortApkUrl,
       apkFilename: cfg.apkFilename,
       apkSha256: cfg.apkSha256,

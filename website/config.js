@@ -1,13 +1,11 @@
 /* Single-file release & domain configuration for Voice Only TV website.
- * Update DOMAIN, GITHUB_ORG, and DOWNLOADER_CODE once your public repo, domain,
- * and AFTVnews Downloader short code are created. */
+ * Update version, versionCode, and apkSha256 when cutting a new release. */
 window.VOICEONLY_CONFIG = {
   version: "2.0",
   versionCode: 4,
   domain: "musicfilter.org",
   githubOrg: "musicfiltervoiceonly-sketch",
   githubRepo: "voiceonly-tv",
-  downloaderCode: "PENDING", // Replace with your 6-digit go.aftvnews.com code pointing to https://<domain>/apk
   apkFilename: "VoiceOnly-TV-v2.0.apk",
   apkSha256: "db4c45ca6b2f8f4655601cbbc86cc56b7762e36d5dfa41abd7449f8568874a2f",
   usbKitFilename: "VoiceOnly-TV-v2.0-USB-Kit.zip",
@@ -23,6 +21,9 @@ window.VOICEONLY_CONFIG = {
   },
   get usbKitUrl() {
     return this.releaseBaseUrl + "/" + this.usbKitFilename;
+  },
+  get shortDisplayUrl() {
+    return this.domain + "/apk";
   },
   get shortApkUrl() {
     return "https://" + this.domain + "/apk";

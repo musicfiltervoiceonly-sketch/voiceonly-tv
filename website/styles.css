@@ -376,9 +376,12 @@ section { padding: 28px 0; }
 }
 .code-digits {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 30px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  direction: ltr;
+  unicode-bidi: isolate;
+  word-break: break-word;
   color: var(--green);
   direction: ltr;
   unicode-bidi: isolate;
