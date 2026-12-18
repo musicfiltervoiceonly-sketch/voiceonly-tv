@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Reviews, Tested TVs & General Questions (Discussions)"
+    url: "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/discussions"
+    about: "Share a review, ask a setup question, or tell others how Music Filter works on your TV."
+  - name: "Email Support (No GitHub Account Needed)"
+    url: "mailto:support@musicfilter.org?subject=Music%20Filter%20TV%20Support"
+    about: "Email support@musicfilter.org with your TV brand/model, Android TV version, and issue."

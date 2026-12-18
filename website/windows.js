@@ -325,4 +325,56 @@
     requestAnimationFrame(function () { window.scrollTo(0, 0); });
     setTimeout(function () { window.scrollTo(0, 0); }, 60);
   }
+
+  // Download section 3-platform switcher (TV · PC · Phones)
+  var dlTablist = document.querySelector("[data-dl-tablist]");
+  if (dlTablist) {
+    var dlTabs = Array.prototype.slice.call(dlTablist.querySelectorAll("[data-dl-tab]"));
+    var dlPanels = Array.prototype.slice.call(document.querySelectorAll("[data-dl-panel]"));
+
+    function setDlPlatform(id) {
+      for (var d = 0; d < dlTabs.length; d++) {
+        var on = dlTabs[d].dataset.dlTab === id;
+        dlTabs[d].classList.toggle("is-active", on);
+        dlTabs[d].setAttribute("aria-selected", on ? "true" : "false");
+        dlTabs[d].setAttribute("tabindex", on ? "0" : "-1");
+      }
+      for (var p = 0; p < dlPanels.length; p++) {
+        var show = dlPanels[p].dataset.dlPanel === id;
+        dlPanels[p].classList.toggle("is-active", show);
+        dlPanels[p].hidden = !show;
+      }
+    }
+
+    dlTablist.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-dl-tab]");
+      if (!btn) return;
+      setDlPlatform(btn.dataset.dlTab);
+    });
+
+    dlTablist.addEventListener("keydown", function (ev) {
+      var btn = ev.target.closest("[data-dl-tab]");
+      if (!btn) return;
+      var idx = dlTabs.indexOf(btn);
+      if (idx === -1) return;
+      var rtl = isRtl();
+      var nextIdx = -1;
+      if (ev.key === "ArrowRight") nextIdx = (idx + (rtl ? -1 : 1) + dlTabs.length) % dlTabs.length;
+      else if (ev.key === "ArrowLeft") nextIdx = (idx + (rtl ? 1 : -1) + dlTabs.length) % dlTabs.length;
+      else if (ev.key === "Home") nextIdx = 0;
+      else if (ev.key === "End") nextIdx = dlTabs.length - 1;
+      if (nextIdx !== -1) {
+        ev.preventDefault();
+        setDlPlatform(dlTabs[nextIdx].dataset.dlTab);
+        dlTabs[nextIdx].focus();
+      }
+    });
+
+    try {
+      var initDl = new URLSearchParams(location.search).get("dl");
+      if (initDl === "tv" || initDl === "pc" || initDl === "phones") {
+        setDlPlatform(initDl);
+      }
+    } catch (e) {}
+  }
 })();

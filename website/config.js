@@ -4,6 +4,7 @@ window.VOICEONLY_CONFIG = {
   version: "2.1",
   versionCode: 5,
   domain: "musicfilter.org",
+  supportEmail: "support@musicfilter.org",
   githubOrg: "musicfiltervoiceonly-sketch",
   githubRepo: "voiceonly-tv",
   apkFilename: "VoiceOnly-TV-v2.1.apk",
@@ -12,6 +13,17 @@ window.VOICEONLY_CONFIG = {
   signingFingerprint: "3F:CF:42:6F:CB:DC:8E:29:5D:E7:9C:78:6E:2E:9B:B7:9A:31:63:C5:9D:70:05:CA:B5:3B:4B:E1:C9:3A:73:0B",
   get repoUrl() {
     return "https://github.com/" + this.githubOrg + "/" + this.githubRepo;
+  },
+  get issuesUrl() {
+    return this.repoUrl + "/issues/new/choose";
+  },
+  get discussionsUrl() {
+    return this.repoUrl + "/discussions";
+  },
+  get supportMailto() {
+    return "mailto:" + this.supportEmail +
+      "?subject=Music%20Filter%20TV%20Support" +
+      "&body=TV%20Brand%20%26%20Model%3A%20%0AAndroid%20TV%20%2F%20Google%20TV%20Version%3A%20%0AWhat%20happened%3A%20%0A";
   },
   get releaseBaseUrl() {
     return this.repoUrl + "/releases/download/v" + this.version;

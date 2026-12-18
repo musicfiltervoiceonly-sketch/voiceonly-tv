@@ -1,0 +1,51 @@
+name: "Bug / TV Setup Issue"
+description: "Report an installation, audio, connection, or crash issue so we can fix it."
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for reporting an issue! Fill in what you know — no technical jargon required."
+  - type: input
+    id: tv_model
+    attributes:
+      label: "TV Brand & Model (or Streaming Box)"
+      placeholder: "e.g., Sony BRAVIA X90J, TCL C645, Xiaomi TV Box S 3rd Gen"
+    validations:
+      required: true
+  - type: dropdown
+    id: android_version
+    attributes:
+      label: "Android TV / Google TV Version"
+      options:
+        - "Android TV 10"
+        - "Android TV 11"
+        - "Android TV / Google TV 12"
+        - "Android TV / Google TV 13"
+        - "Android TV / Google TV 14"
+        - "Android TV / Google TV 15 / 16"
+        - "Not sure"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup_route
+    attributes:
+      label: "Setup Method Used"
+      options:
+        - "Route A (USB Debugging / Local ADB)"
+        - "Route B (Wireless Debugging + Phone QR Pairing)"
+        - "Failed during APK install"
+        - "Not sure"
+  - type: textarea
+    id: description
+    attributes:
+      label: "What happened?"
+      description: "Describe the issue and what app you were watching when it occurred."
+      placeholder: "e.g., Filter connects and turns green, but audio drops out after pausing..."
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Extra details (optional)"
+      description: "Soundbar / HDMI ARC / Optical setup, Self-Check result (K=1 or K=4), or screenshots."

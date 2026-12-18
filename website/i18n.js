@@ -169,7 +169,8 @@
       usbKitFilename: cfg.usbKitFilename,
       apkSha256: cfg.apkSha256,
       signingFingerprint: cfg.signingFingerprint,
-      domain: cfg.domain
+      domain: cfg.domain,
+      supportEmail: cfg.supportEmail
     };
     Object.keys(map).forEach(function (k) {
       var els = document.querySelectorAll('[data-cfg="' + k + '"]');
@@ -179,7 +180,10 @@
       apkUrl: cfg.apkUrl,
       usbKitUrl: cfg.usbKitUrl,
       repoUrl: cfg.repoUrl,
-      shortApkUrl: cfg.shortApkUrl
+      shortApkUrl: cfg.shortApkUrl,
+      supportMailto: cfg.supportMailto,
+      issuesUrl: cfg.issuesUrl,
+      discussionsUrl: cfg.discussionsUrl
     };
     Object.keys(hrefMap).forEach(function (k) {
       var links = document.querySelectorAll('[data-cfg-href="' + k + '"]');

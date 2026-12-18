@@ -1,65 +1,65 @@
 /* ==========================================================================
- * Music Filter TV — Brand & Editorial Palette Tokens
+ * Music Filter TV — Brand & Editorial Palette Tokens (Madinah Dusk)
  * --------------------------------------------------------------------------
- * Derived from official #02 Roman · Walnut (Espresso & Forged Gold) mark.
+ * Paired with Crisp Minimal Olive mark (Cypress Olive + Burnished Gold).
  * Design system follows 3 principles:
  *   1. Three overlapping Z-planes for depth (Back Type -> Subject -> Foreground)
- *   2. Ink & Paper + ONE Signal Color (Forged Gold strictly means "Tap This")
- *   3. Extreme typographic scale (Huge editorial display + crisp tiny micro-type)
+ *   2. Warm Desert Clay & Travertine Paper + ONE Signal Color (Cypress Olive)
+ *   3. Quiet Islamic geometric craft (subtle 8-point star + pointed arch)
  * ========================================================================== */
 
 :root {
-  /* ONE Signal Color — Forged Gold strictly means "Tap This" */
-  --signal: #e3b352;
-  --signal-rgb: 227, 179, 82;
-  --signal-light: #f4d284;
-  --signal-deep: #ba8525;
-  --signal-ink: #160e07;
+  /* ONE Signal Color — Deep Cypress Olive strictly means "Tap This" */
+  --signal: #1d503d;
+  --signal-rgb: 29, 80, 61;
+  --signal-light: #27684f;
+  --signal-deep: #143a2c;
+  --signal-ink: #f7f3ea;
 
-  /* Backward-compatible semantic aliases (harmonized to Ink & Paper + Gold) */
+  /* Backward-compatible semantic aliases */
   --brand-primary: var(--signal);
   --brand-primary-rgb: var(--signal-rgb);
   --brand-primary-ink: var(--signal-ink);
 
-  --brand-secondary: #d6be94;          /* Warm Sandstone (quiet ink, never competes) */
-  --brand-secondary-rgb: 214, 190, 148;
-  --brand-secondary-light: #ecd9b5;
+  --brand-secondary: #8c6620;          /* Antique Burnished Gold (quiet craft accent) */
+  --brand-secondary-rgb: 140, 102, 32;
+  --brand-secondary-light: #a67c2c;
 
-  --brand-warm: #b57b4a;               /* Muted Walnut Amber for Before-music waveform */
-  --brand-warm-rgb: 181, 123, 74;
-  --brand-warm-ink: #160e07;
+  --brand-warm: #9d5c2d;               /* Warm Desert Terracotta for Before-music waveform */
+  --brand-warm-rgb: 157, 92, 45;
+  --brand-warm-ink: #f7f3ea;
 
-  --brand-danger: #c86452;             /* Restrained Terracotta for non-Android notice */
-  --brand-danger-rgb: 200, 100, 82;
+  --brand-danger: #a84234;             /* Restrained Clay Red for non-Android notice */
+  --brand-danger-rgb: 168, 66, 52;
 
-  /* Espresso & Walnut Paper Hierarchy */
-  --bg-void: #0a0705;
-  --bg: #110c08;                       /* Primary Espresso Paper */
-  --bg-elev: #19120d;                  /* Elevated Walnut Paper */
-  --card: rgba(27, 20, 14, 0.86);
-  --card-hover: rgba(36, 27, 19, 0.94);
-  --card-solid: #1b140e;
-  --surface-inset: rgba(11, 8, 5, 0.78);
+  /* Madinah Dusk — Warm Desert Clay & Shaded Travertine Paper */
+  --bg-void: #b8aa93;
+  --bg: #c5b8a2;                       /* Primary Madinah Dusk Clay */
+  --bg-elev: #d1c6b2;                  /* Elevated Travertine Card */
+  --card: rgba(211, 200, 180, 0.90);
+  --card-hover: #dad0be;
+  --card-solid: #d1c6b2;
+  --surface-inset: rgba(176, 163, 141, 0.64);
 
   /* Editorial Hairline Rules */
-  --border: rgba(214, 190, 148, 0.14);
-  --border-strong: rgba(227, 179, 82, 0.28);
-  --border-specular: rgba(250, 240, 220, 0.20);
+  --border: rgba(34, 26, 16, 0.17);
+  --border-strong: rgba(120, 84, 22, 0.40);
+  --border-specular: rgba(242, 235, 220, 0.45);
 
-  /* Parchment Ink Scale */
-  --text: #faf0dc;                     /* Primary Parchment Ivory */
-  --muted: #bca88a;                    /* Warm Sandstone */
-  --subtle: #82705a;                   /* Quiet Walnut Bronze */
+  /* Deep Espresso Ink Scale (high-contrast on warm dusk clay) */
+  --text: #191510;                     /* Primary Deep Ink */
+  --muted: #3f362a;                    /* Warm Umber */
+  --subtle: #5c5041;                   /* Quiet Stone */
 
-  /* Derived Soft Tints (Used by audio visualizer & checker verdicts) */
+  /* Derived Soft Tints (Used by signal diagram & checker verdicts) */
   --accent: var(--signal);
-  --accent-soft: rgba(var(--signal-rgb), 0.13);
-  --green: var(--signal);              /* Active Music Filter waveform = Forged Gold */
-  --green-soft: rgba(var(--signal-rgb), 0.14);
-  --amber: var(--brand-warm);          /* Original + Music waveform = Muted Terracotta */
-  --amber-soft: rgba(var(--brand-warm-rgb), 0.16);
+  --accent-soft: rgba(var(--signal-rgb), 0.12);
+  --green: var(--signal);              /* Active Music Filter waveform = Cypress Olive */
+  --green-soft: rgba(var(--signal-rgb), 0.13);
+  --amber: var(--brand-warm);          /* Original + Music waveform = Warm Terracotta */
+  --amber-soft: rgba(var(--brand-warm-rgb), 0.15);
   --coral: var(--brand-danger);
-  --coral-soft: rgba(var(--brand-danger-rgb), 0.15);
+  --coral-soft: rgba(var(--brand-danger-rgb), 0.14);
 
   /* Classic Editorial Typography (100% local / zero third-party font requests) */
   --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
