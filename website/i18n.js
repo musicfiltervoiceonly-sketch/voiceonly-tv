@@ -1,13 +1,15 @@
 /* Global 20-language zero-dependency i18n engine + release config binder.
- * Supports LTR & RTL scripts, auto-detection (?lang -> localStorage -> browser),
- * on-demand locale script loading (works on https://, http://, and file://),
- * and full accessibility announcements. */
+ * Arabic (ar) is the primary default language; supports LTR & RTL scripts,
+ * override detection (?lang -> localStorage -> Arabic default),
+ * on-demand locale script loading with cache-busting (works on https://, http://, and file://),
+ * native Share / Copy actions, and full accessibility announcements. */
 (function () {
   var KEY = "voiceonly_lang";
+  var LOCALE_VER = "6";
 
   var LANGUAGES = [
-    { code: "en", label: "English",          dir: "ltr" },
     { code: "ar", label: "العربية",          dir: "rtl" },
+    { code: "en", label: "English",          dir: "ltr" },
     { code: "es", label: "Español",          dir: "ltr" },
     { code: "fr", label: "Français",         dir: "ltr" },
     { code: "de", label: "Deutsch",          dir: "ltr" },
@@ -49,7 +51,7 @@
   var INFLIGHT = {};
   var DEFAULT_SNAPSHOT = { text: [], html: [], placeholder: [], aria: [], title: null };
   var snapshotCaptured = false;
-  var currentLang = "en";
+  var currentLang = "ar";
   var requestSeq = 0;
   var renderedSeq = 0;
 
@@ -78,14 +80,7 @@
       var saved = normalizeLang(localStorage.getItem(KEY));
       if (saved) return saved;
     } catch (e) {}
-    var prefs = navigator.languages && navigator.languages.length
-      ? navigator.languages
-      : [navigator.language || navigator.userLanguage || "en"];
-    for (var p = 0; p < prefs.length; p++) {
-      var matched = normalizeLang(prefs[p]);
-      if (matched) return matched;
-    }
-    return "en";
+    return "ar";
   }
 
   function captureEnglishSnapshot() {
@@ -134,7 +129,7 @@
     if (INFLIGHT[code]) return INFLIGHT[code];
     INFLIGHT[code] = new Promise(function (resolve) {
       var script = document.createElement("script");
-      script.src = BASE_URL + "locales/" + code + ".js";
+      script.src = BASE_URL + "locales/" + code + ".js?v=" + LOCALE_VER;
       script.async = true;
       script.onload = function () {
         delete INFLIGHT[code];
@@ -602,7 +597,7 @@
   }
 
   function renderDom(lang, dict) {
-    var meta = LANG_MAP[lang] || LANG_MAP.en;
+    var meta = LANG_MAP[lang] || LANG_MAP.ar;
     var html = document.documentElement;
     html.lang = meta.code;
     html.dir = meta.dir;
@@ -656,7 +651,7 @@
   }
 
   function applyLang(rawLang, userInitiated) {
-    var lang = normalizeLang(rawLang) || "en";
+    var lang = normalizeLang(rawLang) || "ar";
     var meta = LANG_MAP[lang];
     currentLang = lang;
     document.documentElement.lang = meta.code;
@@ -756,28 +751,68 @@
     }
   }
 
+  function bindShareButtons() {
+    var btns = document.querySelectorAll("[data-share-site]");
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          var cfg = window.VOICEONLY_CONFIG || {};
+          var shareUrl = "https://" + (cfg.domain || "musicfilter.org") + "/";
+          var shareTitle = t("brand.name", "Music Filter") + " TV";
+          var shareText = t("home.heroLead", "You don't have to listen to music on your TV anymore.");
+          var labelEl = btn.querySelector("[data-share-label]") || btn;
+
+          function showFeedback() {
+            btn.classList.add("copied");
+            labelEl.textContent = t("home.shareCopied", "Link copied ✓");
+            announce(t("home.shareCopied", "Link copied ✓"));
+            clearTimeout(btn._shareTimer);
+            btn._shareTimer = setTimeout(function () {
+              btn.classList.remove("copied");
+              labelEl.textContent = t("home.shareBtn", "Share Website");
+            }, 2000);
+          }
+
+          if (navigator.share) {
+            navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(function (err) {
+              if (err && err.name === "AbortError") return;
+              copyText(shareUrl).then(showFeedback).catch(function () {});
+            });
+          } else {
+            copyText(shareUrl).then(showFeedback).catch(function () {
+              announce(t("common.copyFailed", "Copy failed — please copy the text manually"));
+            });
+          }
+        });
+      })(btns[i]);
+    }
+  }
+
   window.VoiceOnlyI18n = {
     LANGUAGES: LANGUAGES,
     getLang: function () { return currentLang; },
-    getDir: function () { return (LANG_MAP[currentLang] || LANG_MAP.en).dir; },
+    getDir: function () { return (LANG_MAP[currentLang] || LANG_MAP.ar).dir; },
     setLang: function (code) { applyLang(code, true); },
     t: t,
     getDict: function () { return LOCALES[currentLang] || {}; },
     announce: announce
   };
 
-  // Apply direction & start fetching locale immediately before DOMContentLoaded to minimize flash
+  // Set direction immediately before paint to prevent RTL/LTR shift; preload non-AR/EN locales early
   var initial = detectLang();
-  applyLang(initial, false);
+  var initialMeta = LANG_MAP[initial] || LANG_MAP.ar;
+  currentLang = initialMeta.code;
+  document.documentElement.lang = initialMeta.code;
+  document.documentElement.dir = initialMeta.dir;
+  if (initialMeta.code !== "en" && initialMeta.code !== "ar") {
+    loadLocale(initialMeta.code);
+  }
 
   document.addEventListener("DOMContentLoaded", function () {
     captureEnglishSnapshot();
-    populateLanguageSelects();
     bindConfig();
     bindCopyButtons();
-    if (renderedSeq !== requestSeq && (currentLang === "en" || (LOCALES[currentLang] && Object.keys(LOCALES[currentLang]).length > 0))) {
-      renderedSeq = requestSeq;
-      renderDom(currentLang, LOCALES[currentLang] || {});
-    }
+    bindShareButtons();
+    applyLang(currentLang, false);
   });
 })();
