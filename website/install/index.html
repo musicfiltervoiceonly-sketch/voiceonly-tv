@@ -20,8 +20,8 @@
 <meta property="og:url" content="https://musicfilter.org/install/">
 <meta property="og:image" content="https://musicfilter.org/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../brand.css?v=3">
-<link rel="stylesheet" href="../styles.css?v=3">
+<link rel="stylesheet" href="../brand.css?v=5">
+<link rel="stylesheet" href="../styles.css?v=5">
 <script src="../config.js"></script>
 <script src="../i18n.js"></script>
 </head>
@@ -66,7 +66,7 @@
       <span data-i18n="nav.install">Install Guide</span>
     </div>
     <div class="pill-row" style="justify-content:flex-start;margin-bottom:14px">
-      <span class="pill green"><span class="pill-dot" aria-hidden="true"></span><span data-cfg="version">v2.1</span></span>
+      <span class="pill green"><span class="pill-dot" aria-hidden="true"></span><span data-cfg="version">v2.3</span></span>
       <span class="pill blue">Android TV &amp; Google TV 10–16</span>
     </div>
     <h1 data-i18n="install.h1">Step-by-Step TV Install &amp; Setup Guide</h1>
@@ -91,7 +91,7 @@
       <div class="sub-card">
         <h3 style="color:var(--amber)" data-i18n="install.s1cTitle">Best Pick B — USB Stick + File Manager+</h3>
         <ol class="step-list">
-          <li data-i18n-html="install.s1c1Html">Format a USB stick as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them), then download the <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.1/VoiceOnly-TV-v2.1-USB-Kit.zip">USB Kit (ZIP)</a> on your phone/PC and copy the APK onto the USB stick.</li>
+          <li data-i18n-html="install.s1c1Html">Format a USB stick as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them), then download the <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3-USB-Kit.zip">USB Kit (ZIP)</a> on your phone/PC and copy the APK onto the USB stick.</li>
           <li data-i18n-html="install.s1c2Html">Plug the USB stick into the back or side of your TV. Open your TV's <strong>Google Play Store</strong> and install <strong>File Manager+</strong> (free).</li>
           <li data-i18n-html="install.s1c3Html">Open <strong>File Manager+</strong> → press <strong>Allow</strong> (<em>All files access</em>) → click your <strong>USB drive</strong> → click the APK file → if asked, allow <em>Install unknown apps</em> → click <strong>Install</strong> → <strong>Open</strong>!</li>
         </ol>
@@ -99,7 +99,7 @@
       <div class="sub-card">
         <h3 style="color:var(--brand-secondary-light)" data-i18n="install.s1bTitle">Option C — From Phone (Send Files to TV)</h3>
         <ol class="step-list">
-          <li data-i18n-html="install.s1b1Html">Download <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">VoiceOnly-TV-v2.1.apk</code></a> on your phone.</li>
+          <li data-i18n-html="install.s1b1Html">Download <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">MusicFilter-TV-v2.3.apk</code></a> on your phone.</li>
           <li data-i18n-html="install.s1b2Html">Install <strong>Send Files to TV</strong> on both phone &amp; TV (same Wi-Fi), then tap <strong>Send</strong> on phone and <strong>Receive</strong> on TV.</li>
           <li data-i18n-html="install.s1b3Html">Open <strong>File Manager+</strong> on your TV → open <strong>Downloads</strong> → click the APK file and press <strong>Install</strong> → <strong>Open</strong>!</li>
         </ol>
@@ -163,6 +163,7 @@
         <h2 data-i18n="install.s4Title">Soundbar / HDMI-ARC: Use Stereo PCM</h2>
       </div>
       <p style="color:var(--muted)" data-i18n-html="install.s4Body1Html">If you use a soundbar or AV receiver over HDMI ARC/eARC or Optical, set Digital Audio Output on your TV/streaming box to <strong>Stereo PCM</strong> instead of Dolby/DTS Passthrough. Raw bitstream bypasses Android's software mixer so <code>AudioPlaybackCapture</code> cannot hear it.</p>
+      <p style="color:var(--muted)" data-i18n-html="install.s4HdmiInHtml"><strong>External HDMI inputs (consoles, satellite/cable boxes on HDMI 1/2/3):</strong> Audio coming <em>into</em> your TV over HDMI bypasses Android completely in hardware, so the TV app cannot filter external HDMI devices — it filters apps running on Android TV / Google TV itself (or on an HDMI Google TV box plugged into any TV).</p>
       <p style="color:var(--muted);margin-bottom:0" data-i18n-html="install.s4Body2Html"><strong>Verify immediately:</strong> Run <em>Hardware Self-Check</em> inside the app to silently verify Android API, DynamicsProcessing HAL, and TV CPU speed.</p>
     </div>
 

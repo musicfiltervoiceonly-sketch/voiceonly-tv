@@ -78,6 +78,7 @@ public class WirelessPairingActivity extends Activity {
 
         LinearLayout titleCol = new LinearLayout(this);
         titleCol.setOrientation(LinearLayout.VERTICAL);
+        titleCol.setLayoutDirection(dir);
         titleCol.setGravity(Gravity.START);
 
         titleCol.addView(TvOsUi.eyebrow(this,
@@ -93,8 +94,11 @@ public class WirelessPairingActivity extends Activity {
         sub.setTextSize(11.5f);
         sub.setTextColor(TvOsUi.TEXT_SECONDARY);
         sub.setTextDirection(TvOsUi.textDir(this));
-        titleCol.addView(sub);
-        header.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1f));
+        sub.setGravity(Gravity.START);
+        titleCol.addView(sub, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        tcLp.setMarginEnd(TvOsUi.dp(this, 12));
+        header.addView(titleCol, tcLp);
 
         badge = new TvOsUi.StatusBadge(this);
         header.addView(badge);
@@ -219,7 +223,7 @@ public class WirelessPairingActivity extends Activity {
         col.addView(ethWarnCard, rowLp(0));
 
         scroll.addView(wrap);
-        setContentView(TvOsUi.stageRoot(this, Lang.t(this, "اقتران", "PAIR"), scroll));
+        setContentView(TvOsUi.stageRoot(this, scroll));
 
         startOrAttachServer();
         updateUi();
@@ -485,8 +489,8 @@ public class WirelessPairingActivity extends Activity {
         } else if (lastSeenPort > 0) {
             badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "تم رصد المنفذ", "Port Ready"));
             statusCard.setData(TvOsUi.STATE_WARN,
-                    Lang.t(this, "تم اكتشاف منفذ الاقتران تلقائيًا (" + lastSeenPort + ")",
-                            "Pairing port detected automatically (" + lastSeenPort + ")"),
+                    Lang.fmt(this, "تم اكتشاف منفذ الاقتران تلقائيًا (%d)",
+                            "Pairing port detected automatically (%d)", lastSeenPort),
                     Lang.t(this, "أدخل الرمز المكوّن من 6 أرقام في هاتفك الآن",
                             "Enter the 6-digit pairing code on your phone now"));
         } else if (lastStatus != null && !lastStatus.isEmpty() && !"PAIRED".equals(lastStatus)) {

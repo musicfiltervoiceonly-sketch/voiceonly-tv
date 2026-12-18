@@ -20,8 +20,8 @@
 <meta property="og:url" content="https://musicfilter.org/privacy/">
 <meta property="og:image" content="https://musicfilter.org/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../brand.css?v=3">
-<link rel="stylesheet" href="../styles.css?v=3">
+<link rel="stylesheet" href="../brand.css?v=5">
+<link rel="stylesheet" href="../styles.css?v=5">
 <script src="../config.js"></script>
 <script src="../i18n.js"></script>
 </head>
@@ -104,6 +104,15 @@
       <li data-i18n-html="privacy.item5Html"><strong>Transparent local ADB commands &amp; Safe Uninstall (<code>REQUEST_DELETE_PACKAGES</code>):</strong> After you explicitly approve local debugging, Music Filter grants itself <code>PROJECT_MEDIA</code>, <code>RECORD_AUDIO</code>, <code>APP_AUTO_START</code>, and Doze exemption (<code>dumpsys deviceidle whitelist +org.voiceonly.tv</code>) — and on Route B (Wireless Debugging) only, grants <code>WRITE_SECURE_SETTINGS</code> and saves your prior <code>adb_allowed_connection_time</code> before setting it to <code>0</code> so local pairing doesn't expire every 7 days. <strong>Uninstall Safely</strong> stops all helpers, wipes <code>/data/local/tmp/voiceonly-*</code>, removes the Doze exemption, restores any saved <code>adb_allowed_connection_time</code>, and opens Android's uninstaller.</li>
       <li data-i18n-html="privacy.item6Html"><strong>Respects app capture policies:</strong> Apps that set <code>ALLOW_CAPTURE_BY_NONE</code> are never bypassed; Music Filter respects each app's policy and steps aside automatically.</li>
       <li data-i18n-html="privacy.item7Html"><strong>Local-only storage:</strong> Language choice, CPU benchmark mode, opt-in Low-RAM toggle, and your TV's local ADB keypair live exclusively in app-private storage and are wiped on uninstall.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="terms" style="padding:28px;margin-top:20px">
+    <h2 style="margin:0 0 18px;font-size:clamp(20px,2.8vw,26px)" data-i18n="privacy.termsH2">Terms of Use &amp; Disclaimer</h2>
+    <ul class="disclosure-list">
+      <li data-i18n-html="privacy.terms1Html"><strong>Free, open-source software ("as-is"):</strong> Music Filter is released free of charge under the MIT License without warranty of any kind. You install and use it at your own discretion.</li>
+      <li data-i18n-html="privacy.terms2Html"><strong>Best-effort live filtering:</strong> Real-time background music reduction depends on the audio mix, each app's playback-capture policy, and your device hardware; results naturally vary by video and app.</li>
+      <li data-i18n-html="privacy.terms3Html"><strong>Independent project:</strong> Music Filter is an independent community project and is not affiliated with, sponsored by, or endorsed by Google, Android TV, or any TV manufacturer or streaming service.</li>
     </ul>
   </section>
 </main>

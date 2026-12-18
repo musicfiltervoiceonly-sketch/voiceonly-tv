@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Espresso & Forged Gold 16:9 TV Launcher Banner Backdrop (320x180dp) -->
+<!-- Madinah Dusk 16:9 TV Launcher Banner Backdrop (320x180dp) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="320dp"
@@ -7,7 +7,7 @@
     android:viewportWidth="320"
     android:viewportHeight="180">
 
-    <!-- 1. Espresso Walnut base stage -->
+    <!-- 1. Madinah Dusk warm desert clay stage -->
     <path android:pathData="M0,0 H320 V180 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -16,57 +16,44 @@
                 android:startY="0"
                 android:endX="320"
                 android:endY="180">
-                <item android:offset="0.0" android:color="#FF221811" />
-                <item android:offset="0.5" android:color="#FF110C08" />
-                <item android:offset="1.0" android:color="#FF090604" />
+                <item android:offset="0.0" android:color="#FFCEC2AE" />
+                <item android:offset="0.5" android:color="#FFC5B8A2" />
+                <item android:offset="1.0" android:color="#FFB5A68E" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- 2. Soft Forged Gold keylight behind emblem -->
+    <!-- 2. Soft antique-gold radial halo behind emblem -->
     <path android:pathData="M0,0 H320 V180 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
                 android:centerX="160"
-                android:centerY="84"
-                android:gradientRadius="130">
-                <item android:offset="0.0" android:color="#2CE3B352" />
-                <item android:offset="0.55" android:color="#0DE3B352" />
+                android:centerY="88"
+                android:gradientRadius="128">
+                <item android:offset="0.0" android:color="#2E8C6620" />
+                <item android:offset="0.55" android:color="#101D503D" />
                 <item android:offset="1.0" android:color="#00000000" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- 3. Quiet editorial acoustic hairlines (flanking the center emblem) -->
-    <path
-        android:pathData="M16,90 H82"
-        android:strokeColor="#24D6BE94"
-        android:strokeWidth="1" />
-    <path
-        android:pathData="M238,90 H304"
-        android:strokeColor="#24D6BE94"
-        android:strokeWidth="1" />
-    <!-- Subtle damped wave (left: music stripped) -->
-    <path
-        android:pathData="M26,90 Q36,74 46,90 T66,90 T82,90"
-        android:strokeColor="#26B57B4A"
-        android:strokeWidth="1.2"
-        android:strokeLineCap="round" />
-    <!-- Clean forged-gold voice wave (right: voice kept) -->
-    <path
-        android:pathData="M238,90 Q248,68 258,90 T278,90 T294,90"
-        android:strokeColor="#48E3B352"
-        android:strokeWidth="1.4"
-        android:strokeLineCap="round" />
+    <!-- 3. Quiet editorial acoustic hairlines (flanking the center circular emblem) -->
+    <path android:pathData="M18,90 H88" android:strokeColor="#38221A10" android:strokeWidth="1" />
+    <path android:pathData="M232,90 H302" android:strokeColor="#38221A10" android:strokeWidth="1" />
+    <!-- Subtle damped terracotta wave (left: music stripped) -->
+    <path android:pathData="M26,90 Q36,74 46,90 T66,90 T84,90" android:strokeColor="#669D5C2D" android:strokeWidth="1.4" android:strokeLineCap="round" />
+    <!-- Clean Cypress Olive voice wave (right: voice kept) -->
+    <path android:pathData="M236,90 Q246,68 256,90 T276,90 T294,90" android:strokeColor="#AA1D503D" android:strokeWidth="1.6" android:strokeLineCap="round" />
 
-    <!-- 4. Editorial hairline inner frame -->
-    <path
-        android:pathData="M14,8 H306 A6,6 0 0 1 312,14 V166 A6,6 0 0 1 306,172 H14 A6,6 0 0 1 8,166 V14 A6,6 0 0 1 14,8 Z"
-        android:strokeColor="#2EE3B352"
-        android:strokeWidth="1.2" />
-    <path
-        android:pathData="M16,12 H304 A4,4 0 0 1 308,16 V164 A4,4 0 0 1 304,168 H16 A4,4 0 0 1 12,164 V16 A4,4 0 0 1 16,12 Z"
-        android:strokeColor="#12FAF0DC"
-        android:strokeWidth="0.7" />
+    <!-- 4. Delicate pointed arch silhouette framing center emblem -->
+    <path android:pathData="M100,172 V86 C100,52 128,28 160,16 C192,28 220,52 220,86 V172"
+        android:strokeColor="#548C6620" android:strokeWidth="1.2" />
+    <path android:pathData="M160,14 A2.2,2.2 0 1,1 159.99,14 Z" android:fillColor="#B08C6620" />
+
+    <!-- 5. Editorial hairline inner frame -->
+    <path android:pathData="M14,8 H306 A6,6 0 0 1 312,14 V166 A6,6 0 0 1 306,172 H14 A6,6 0 0 1 8,166 V14 A6,6 0 0 1 14,8 Z"
+        android:strokeColor="#528C6620" android:strokeWidth="1.2" />
+    <path android:pathData="M16,12 H304 A4,4 0 0 1 308,16 V164 A4,4 0 0 1 304,168 H16 A4,4 0 0 1 12,164 V16 A4,4 0 0 1 16,12 Z"
+        android:strokeColor="#38FAF4E8" android:strokeWidth="0.7" />
 </vector>

@@ -765,7 +765,7 @@ html[lang="ur"] .hero-lead {
   transition: transform 0.18s var(--ease-tv), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
 }
 .btn:hover { transform: translateY(-1.5px); }
-.btn:active { transform: translateY(0); }
+.btn:active { transform: translateY(0) scale(0.975); }
 .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
 /* Primary Signal CTA — Deep Cypress Olive */
@@ -1195,7 +1195,7 @@ section {
   flex-wrap: wrap;
 }
 
-/* Copy Trigger = Quiet Gold Outline -> Gold Fill on Tap */
+/* Copy Trigger = Quiet Olive Outline -> Olive Fill + Pulse Confirm on Tap */
 .copy-btn {
   display: inline-flex;
   align-items: center;
@@ -1208,16 +1208,35 @@ section {
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s var(--ease-tv), box-shadow 0.2s ease;
 }
 .copy-btn:hover {
   background: rgba(var(--signal-rgb), 0.22);
   color: var(--text);
 }
+.copy-btn:active {
+  transform: scale(0.95);
+}
 .copy-btn.copied {
   background: var(--signal);
   border-color: var(--signal);
   color: var(--signal-ink);
+  animation: mfConfirmPulse 0.42s var(--ease-tv);
+}
+
+@keyframes mfConfirmPulse {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(var(--signal-rgb), 0.48);
+  }
+  45% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 8px rgba(var(--signal-rgb), 0.16);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 12px rgba(var(--signal-rgb), 0);
+  }
 }
 
 .sha-chip {
@@ -1430,13 +1449,14 @@ section {
   font-size: 17px;
   color: var(--muted);
   border: 1px solid var(--border);
-  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.22s var(--ease-tv);
 }
 .faq-item[open] summary::after {
   content: "−";
   color: var(--signal-ink);
   background: var(--signal);
   border-color: var(--signal);
+  transform: rotate(180deg);
 }
 .faq-body {
   padding: 0 4px 14px;
@@ -1444,6 +1464,21 @@ section {
   font-size: 13.5px;
   max-width: 780px;
   line-height: 1.66;
+}
+.faq-item[open] .faq-body {
+  animation: mfSmoothReveal 0.22s var(--ease-tv);
+}
+@keyframes mfSmoothReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+    filter: blur(1.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
 .faq-body p { margin: 0; }
 .faq-body strong { color: var(--text); }
@@ -1536,7 +1571,7 @@ section {
 }
 .step-badge.blue {
   background: rgba(var(--brand-secondary-rgb), 0.16);
-  color: var(--brand-secondary-light);
+  color: #5e410d;
   border: 1px solid rgba(var(--brand-secondary-rgb), 0.36);
 }
 .step-heading h2 {
@@ -2306,6 +2341,9 @@ html.has-windows body.is-home .footer-brand-row {
   color: var(--text);
   background: rgba(25, 21, 16, 0.06);
 }
+.dl-platform-tab:active {
+  transform: scale(0.97);
+}
 .dl-platform-tab.is-active {
   background: linear-gradient(180deg, var(--signal-light) 0%, var(--signal) 100%);
   color: var(--signal-ink);
@@ -2345,6 +2383,9 @@ html.has-windows body.is-home .footer-brand-row {
 }
 
 .dl-panel[hidden] { display: none !important; }
+.dl-panel.is-active {
+  animation: mfSmoothReveal 0.22s var(--ease-tv);
+}
 
 .dl-plan-lead {
   margin: 0 0 12px;

@@ -61,6 +61,7 @@ public class SetupGuideActivity extends Activity {
 
         LinearLayout titleCol = new LinearLayout(this);
         titleCol.setOrientation(LinearLayout.VERTICAL);
+        titleCol.setLayoutDirection(dir);
         titleCol.setGravity(Gravity.START);
 
         titleCol.addView(TvOsUi.eyebrow(this,
@@ -76,8 +77,11 @@ public class SetupGuideActivity extends Activity {
         sub.setTextSize(12.5f);
         sub.setTextColor(TvOsUi.TEXT_SECONDARY);
         sub.setTextDirection(TvOsUi.textDir(this));
-        titleCol.addView(sub);
-        header.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1f));
+        sub.setGravity(Gravity.START);
+        titleCol.addView(sub, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        tcLp.setMarginEnd(TvOsUi.dp(this, 12));
+        header.addView(titleCol, tcLp);
 
         badge = new TvOsUi.StatusBadge(this);
         header.addView(badge);
@@ -162,14 +166,14 @@ public class SetupGuideActivity extends Activity {
         TvOsUi.StepCard step4 = new TvOsUi.StepCard(this, "04",
                 Lang.t(this, "لديك ساوند بار؟ اضبط الصوت على PCM", "Using a Soundbar? Pick Stereo PCM"),
                 Lang.t(this,
-                        "لـ HDMI ARC أو Optical: إعدادات الصوت ← إخراج الصوت الرقمي ← PCM (حتى لا تتجاوز صيغ Dolby/DTS الفلتر؛ تطبيقات DRM مثل Netflix تعمل بصوتها الطبيعي تلقائيًا).",
-                        "For HDMI ARC / Optical soundbars: Sound Settings → Digital Audio Output → PCM (Dolby/DTS bypasses filtering; DRM apps like Netflix play normally automatically)."));
+                        "لـ HDMI ARC أو Optical: إعدادات الصوت ← إخراج الصوت الرقمي ← PCM (حتى لا تتجاوز صيغ Dolby/DTS الفلتر؛ تطبيقات البث التي تمنع الالتقاط تعمل بصوتها الطبيعي تلقائيًا).",
+                        "For HDMI ARC / Optical soundbars: Sound Settings → Digital Audio Output → PCM (Dolby/DTS bypasses filtering; streaming apps that restrict capture play normally automatically)."));
 
         col.addView(twoColRow(dir, step1, step2, gridGap), rowLp(TvOsUi.dp(this, 6)));
         col.addView(twoColRow(dir, step3, step4, gridGap), rowLp(0));
 
         scroll.addView(wrap);
-        setContentView(TvOsUi.stageRoot(this, Lang.t(this, "إعداد", "SETUP"), scroll));
+        setContentView(TvOsUi.stageRoot(this, scroll));
 
         connectRow.requestFocus();
         updateBadge();

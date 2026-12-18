@@ -21,7 +21,7 @@ import java.util.Locale;
 
 /**
  * Compact 3-Window Editorial Living-Room dashboard for Music Filter (Voice Only TV).
- * Matches musicfilter.org's Espresso & Forged Gold design:
+ * Matches musicfilter.org's Madinah Dusk & Crisp Minimal Olive design:
  *   - Top bar with centered brand, infinite-looping 3-slot LangWheel, and live StatusBadge
  *   - Gliding Forged-Gold WindowDock switching smoothly between Home, Set Up, and Tools
  *   - Zero-scroll single-screen windows engineered for TV D-pad ergonomics (720p / 1080p / 4K)
@@ -83,9 +83,11 @@ public class MainActivity extends Activity {
         }
 
         FrameLayout centerWrap = new FrameLayout(this);
-        int colW = TvOsUi.contentWidthPx(this, 820, 22);
-        int padH = TvOsUi.dp(this, 22);
-        int padV = TvOsUi.dp(this, 10);
+        centerWrap.setClipChildren(false);
+        centerWrap.setClipToPadding(false);
+        int colW = TvOsUi.contentWidthPx(this, 820, 28);
+        int padH = TvOsUi.dp(this, 28);
+        int padV = TvOsUi.dp(this, 14);
         centerWrap.setPadding(padH, padV, padH, padV);
 
         LinearLayout root = new LinearLayout(this);
@@ -105,17 +107,17 @@ public class MainActivity extends Activity {
         topBar.setClipToPadding(false);
 
         FrameLayout iconBox = new FrameLayout(this);
-        int iconBoxSz = TvOsUi.dp(this, 44);
-        iconBox.setBackground(TvOsUi.pill(TvOsUi.BG_MID, TvOsUi.dp(this, 12),
-                Math.max(1, TvOsUi.dp(this, 1.2f)), TvOsUi.CARD_RIM_GOLD));
-        int ip = TvOsUi.dp(this, 2.5f);
+        int iconBoxSz = TvOsUi.dp(this, 46);
+        iconBox.setBackground(TvOsUi.pill(TvOsUi.BG_MID, iconBoxSz / 2f,
+                Math.max(1, TvOsUi.dp(this, 1.3f)), TvOsUi.CARD_RIM_GOLD));
+        int ip = TvOsUi.dp(this, 2f);
         iconBox.setPadding(ip, ip, ip, ip);
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(getPackageManager().getApplicationIcon(getApplicationInfo()));
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         icon.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), TvOsUi.dp(MainActivity.this, 10));
+                o.setOval(0, 0, v.getWidth(), v.getHeight());
             }
         });
         icon.setClipToOutline(true);
@@ -126,11 +128,15 @@ public class MainActivity extends Activity {
 
         LinearLayout brandRow = new LinearLayout(this);
         brandRow.setOrientation(LinearLayout.HORIZONTAL);
-        brandRow.setGravity(Gravity.CENTER_VERTICAL);
+        brandRow.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         brandRow.setLayoutDirection(dir);
 
-        TextView title = TvOsUi.editorialTitle(this, Lang.t(this, "فلتر الموسيقى", "Music Filter"), 22);
+        TextView title = TvOsUi.editorialTitle(this, Lang.t(this, "فلتر الموسيقى", "Music Filter"), 20.5f);
         title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.setMaxWidth(TvOsUi.dp(this, 235));
+        title.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         brandRow.addView(title);
 
         TextView tvTag = TvOsUi.brandTag(this, "TV");
@@ -138,7 +144,9 @@ public class MainActivity extends Activity {
         tagLp.setMarginStart(TvOsUi.dp(this, 8));
         brandRow.addView(tvTag, tagLp);
 
-        topBar.addView(brandRow, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        brLp.setMarginEnd(TvOsUi.dp(this, 10));
+        topBar.addView(brandRow, brLp);
 
         langWheel = new TvOsUi.LangWheel(this, delta -> {
             refocusLang = true;
@@ -146,12 +154,12 @@ public class MainActivity extends Activity {
             recreate();
         });
         langWheel.setId(View.generateViewId());
-        LinearLayout.LayoutParams lwLp = new LinearLayout.LayoutParams(-2, -2);
-        lwLp.setMarginEnd(TvOsUi.dp(this, 10));
-        topBar.addView(langWheel, lwLp);
+        topBar.addView(langWheel, new LinearLayout.LayoutParams(-2, -2));
 
         badge = new TvOsUi.StatusBadge(this);
-        topBar.addView(badge);
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(-2, -2);
+        badgeLp.setMarginStart(TvOsUi.dp(this, 12));
+        topBar.addView(badge, badgeLp);
 
         LinearLayout.LayoutParams tbLp = new LinearLayout.LayoutParams(-1, -2);
         tbLp.bottomMargin = TvOsUi.dp(this, 10);
@@ -200,7 +208,7 @@ public class MainActivity extends Activity {
 
         wireFocusRouting();
 
-        setContentView(TvOsUi.stageRoot(this, Lang.t(this, "صوت نقي", "MUSIC FILTER"), centerWrap));
+        setContentView(TvOsUi.stageRoot(this, centerWrap));
 
         show(false);
         final boolean focusLang = b != null && b.getBoolean(STATE_FOCUS_LANG, false);
@@ -242,6 +250,7 @@ public class MainActivity extends Activity {
                 return;
             }
             boolean nextOn = !Keeper.isOn(this);
+            masterToggle.pulseConfirm();
             Keeper.status = nextOn ? "Starting" : "Off";
             Keeper.set(this, nextOn);
             if (nextOn) KeeperJob.schedule(this);
@@ -492,7 +501,7 @@ public class MainActivity extends Activity {
         nextPane.setVisibility(View.VISIBLE);
         if (animate) {
             boolean forward = nextTab > prevTab;
-            if (Lang.isArabic(this)) forward = !forward;
+            if (Lang.isRtl(this)) forward = !forward;
             float slidePx = TvOsUi.dp(this, 24) * (forward ? 1f : -1f);
             nextPane.setAlpha(0f);
             nextPane.setTranslationX(slidePx);
@@ -643,9 +652,9 @@ public class MainActivity extends Activity {
                     "مفعّل — متوقّف مؤقتًا لأن التطبيق الحالي محمي (DRM)",
                     "Enabled — paused safely on DRM-protected app"));
             badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "متوقّف مؤقتًا (DRM)", "Paused (DRM)"));
-            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "تطبيق محمي (DRM)", "Protected App (DRM)"),
-                    Lang.t(this, "تطبيقات مثل Netflix و Shahid تمنع التقاط الصوت؛ يعود الفلتر تلقائيًا على YouTube.",
-                            "Apps like Netflix/Disney+/Shahid block audio capture; resumes automatically on YouTube."));
+            statusCard.setData(TvOsUi.STATE_WARN, Lang.t(this, "تطبيق محمي (سياسة التطبيق)", "Capture Restricted by App"),
+                    Lang.t(this, "بعض تطبيقات البث تمنع التقاط الصوت حسب سياستها؛ يعود الفلتر تلقائيًا عند فتح التطبيقات المدعومة.",
+                            "Some streaming apps restrict audio capture by policy; filtering resumes automatically on supported apps."));
         } else if (healthy) {
             masterToggle.setSubtitleText(Lang.t(this,
                     "متصل ويعمل الآن محليًا — اضغط OK للإيقاف",

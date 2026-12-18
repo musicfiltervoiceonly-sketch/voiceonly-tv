@@ -84,9 +84,9 @@ final class Updater {
     static String currentVersionName(Context c) {
         try {
             PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            return pi.versionName != null ? pi.versionName : "2.2";
+            return pi.versionName != null ? pi.versionName : "2.3";
         } catch (Throwable t) {
-            return "2.2";
+            return "2.3";
         }
     }
 
@@ -137,9 +137,10 @@ final class Updater {
                 Release rel = parseManifest(new String(body, StandardCharsets.UTF_8));
                 long cur = currentVersionCode(app);
                 if (rel.minSdk > Build.VERSION.SDK_INT) {
-                    cb.onError(Lang.t(app,
-                            "التحديث الجديد يتطلب Android API " + rel.minSdk + " أو أحدث",
-                            "New update requires Android API " + rel.minSdk + " or newer"));
+                    cb.onError(Lang.fmt(app,
+                            "التحديث الجديد يتطلب Android API %d أو أحدث",
+                            "New update requires Android API %d or newer",
+                            rel.minSdk));
                     return;
                 }
                 if (rel.versionCode <= cur) {
@@ -299,7 +300,7 @@ final class Updater {
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(readTimeoutMs);
-            c.setRequestProperty("User-Agent", "MusicFilter-TV/2.2");
+            c.setRequestProperty("User-Agent", "MusicFilter-TV/2.3");
             int code = c.getResponseCode();
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 String loc = c.getHeaderField("Location");

@@ -62,6 +62,7 @@ public class AdvancedActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(dir);
+        col.setGravity(Gravity.START);
         col.setClipChildren(false);
         col.setClipToPadding(false);
         wrap.addView(col, new FrameLayout.LayoutParams(
@@ -81,7 +82,8 @@ public class AdvancedActivity extends Activity {
         about.setTextSize(12.5f);
         about.setTextColor(TvOsUi.TEXT_SECONDARY);
         about.setTextDirection(TvOsUi.textDir(this));
-        col.addView(about);
+        about.setGravity(Gravity.START);
+        col.addView(about, new LinearLayout.LayoutParams(-1, -2));
 
         col.addView(TvOsUi.hairlineRule(this, 8));
 
@@ -96,8 +98,9 @@ public class AdvancedActivity extends Activity {
 
         updateRow = new TvOsUi.SettingRow(this,
                 Lang.t(this, "التحقق من التحديثات (يدوي · SHA-256)", "Check for Updates (Manual · SHA-256)"),
-                Lang.t(this, "الإصدار الحالي v" + Updater.currentVersionName(this) + " — لا يوجد أي اتصال خلفي؛ يتحقق فقط عند الضغط",
-                        "Current version v" + Updater.currentVersionName(this) + " — zero background pings; checks only when pressed"),
+                Lang.fmt(this, "الإصدار الحالي v%s — لا يوجد أي اتصال خلفي؛ يتحقق فقط عند الضغط",
+                        "Current version v%s — zero background pings; checks only when pressed",
+                        Updater.currentVersionName(this)),
                 false, false);
         updateRow.setOnClickListener(v -> onUpdateClicked());
         col.addView(updateRow, rowLp(gap));
@@ -136,7 +139,7 @@ public class AdvancedActivity extends Activity {
         col.addView(memoryCard, rowLp(0));
 
         scroll.addView(wrap);
-        setContentView(TvOsUi.stageRoot(this, Lang.t(this, "النظام", "SYSTEM"), scroll));
+        setContentView(TvOsUi.stageRoot(this, scroll));
 
         show(false);
         selfCheckRow.requestFocus();
@@ -207,9 +210,10 @@ public class AdvancedActivity extends Activity {
                 ui.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     updating = false;
-                    updateRow.setSubtitleText(Lang.t(AdvancedActivity.this,
-                            "✓ لديك أحدث إصدار بالفعل (v" + currentName + ")",
-                            "✓ You are on the latest version (v" + currentName + ")"));
+                    updateRow.setSubtitleText(Lang.fmt(AdvancedActivity.this,
+                            "✓ لديك أحدث إصدار بالفعل (v%s)",
+                            "✓ You are on the latest version (v%s)",
+                            currentName));
                 });
             }
 
@@ -217,9 +221,10 @@ public class AdvancedActivity extends Activity {
                 ui.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     updating = false;
-                    updateRow.setSubtitleText(Lang.t(AdvancedActivity.this,
-                            "يتوفر إصدار جديد v" + rel.versionName + " — اضغط للتنزيل والتثبيت",
-                            "Update available: v" + rel.versionName + " — press OK to download & install"));
+                    updateRow.setSubtitleText(Lang.fmt(AdvancedActivity.this,
+                            "يتوفر إصدار جديد v%s — اضغط للتنزيل والتثبيت",
+                            "Update available: v%s — press OK to download & install",
+                            rel.versionName));
                     showUpdateDialog(rel);
                 });
             }
@@ -239,7 +244,7 @@ public class AdvancedActivity extends Activity {
         dismissActiveDialog();
         String notes = Lang.isArabic(this) ? rel.notesAr : rel.notesEn;
         activeDialog = TvOsUi.dialogBuilder(this)
-                .setTitle(Lang.t(this, "تحديث متاح — الإصدار v" + rel.versionName, "Update Available — v" + rel.versionName))
+                .setTitle(Lang.fmt(this, "تحديث متاح — الإصدار v%s", "Update Available — v%s", rel.versionName))
                 .setMessage((notes != null && !notes.isEmpty() ? notes + "\n\n" : "")
                         + Lang.t(this,
                         "سيتم التحقق الصارم من بصمة SHA-256 قبل فتح مثبّت أندرويد (تُحفظ كل إعداداتك وموافقة التلفزيون).",
@@ -260,9 +265,10 @@ public class AdvancedActivity extends Activity {
                 ui.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     if (percent >= 0) {
-                        updateRow.setSubtitleText(Lang.t(AdvancedActivity.this,
-                                "جاري التنزيل والتحقق (" + percent + "%)…",
-                                "Downloading & verifying (" + percent + "%)…"));
+                        updateRow.setSubtitleText(Lang.fmt(AdvancedActivity.this,
+                                "جاري التنزيل والتحقق (%d%%)…",
+                                "Downloading & verifying (%d%%)…",
+                                percent));
                     } else {
                         updateRow.setSubtitleText(String.format(Locale.US,
                                 Lang.t(AdvancedActivity.this, "جاري التنزيل (%.1f MB)…", "Downloading (%.1f MB)…"),
@@ -374,9 +380,9 @@ public class AdvancedActivity extends Activity {
         int memColor = m[0] >= 250 ? TvOsUi.STATE_ACTIVE : m[0] >= 120 ? TvOsUi.STATE_WARN : TvOsUi.STATE_DANGER;
         String totStr = tot > 0 ? " / " + tot + " MB" : "";
         memoryCard.setData(memColor,
-                Lang.t(this, m[0] + " MB متاحة" + totStr, m[0] + " MB usable" + totStr),
-                Lang.t(this, "حرة " + m[1] + " MB · المبدّلة " + m[3] + " MB",
-                        "Free " + m[1] + " MB · Swap " + m[3] + " MB"));
+                Lang.fmt(this, "%d MB متاحة%s", "%d MB usable%s", m[0], totStr),
+                Lang.fmt(this, "حرة %d MB · المبدّلة %d MB",
+                        "Free %d MB · Swap %d MB", m[1], m[3]));
 
         SelfCheck.Result sc = SelfCheck.loadCached(this);
         if (!sc.completed) {

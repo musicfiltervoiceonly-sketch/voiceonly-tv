@@ -47,9 +47,9 @@
   --border-specular: rgba(242, 235, 220, 0.45);
 
   /* Deep Espresso Ink Scale (high-contrast on warm dusk clay) */
-  --text: #191510;                     /* Primary Deep Ink */
-  --muted: #3f362a;                    /* Warm Umber */
-  --subtle: #5c5041;                   /* Quiet Stone */
+  --text: #191510;                     /* Primary Deep Ink (9.3:1 on bg) */
+  --muted: #3f362a;                    /* Warm Umber (6.1:1 on bg) */
+  --subtle: #4f4437;                   /* Quiet Stone (4.86:1 on bg, 5.61:1 on card — WCAG AA) */
 
   /* Derived Soft Tints (Used by signal diagram & checker verdicts) */
   --accent: var(--signal);

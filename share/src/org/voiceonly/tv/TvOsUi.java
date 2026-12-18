@@ -16,59 +16,61 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Editorial Living-Room TV UI kit (#02 Roman · Walnut — Espresso & Forged Gold).
- * Follows the 3 brand principles (100% pure Android views, zero blur shaders, silky on 1.5 GB TVs):
- *   1. Three overlapping Z-planes: Espresso stage + colossal serif watermark -> Subject header -> Walnut action dock
- *   2. Ink & Paper + ONE Signal Color: Forged Gold (#E3B352) strictly means "Tap This" / Active
- *   3. Extreme typographic scale: Roman editorial serif headlines + crisp tracked micro-eyebrows
+ * Editorial Living-Room TV UI kit (Madinah Dusk — Warm Desert Clay & Deep Cypress Olive).
+ * Matches musicfilter.org (100% pure Android views, zero blur shaders, silky on 1.5 GB TVs):
+ *   1. Three overlapping Z-planes: Madinah Dusk stage + subtle 8-point star geometry + serif watermark
+ *   2. Warm Travertine Paper + ONE Signal Color: Deep Cypress Olive (#1D503D) strictly means "Focused / Tap This"
+ *   3. Extreme typographic scale: Editorial serif headlines + crisp tracked micro-eyebrows
  */
 final class TvOsUi {
-    // ---- Espresso & Walnut Paper Hierarchy ----
-    static final int BG_TOP = 0xFF1A120C;
-    static final int BG_MID = 0xFF110C08;
-    static final int BG_BOT = 0xFF0A0705;
+    // ---- Madinah Dusk Warm Desert Clay & Travertine Paper Hierarchy ----
+    static final int BG_TOP = 0xFFCCC0AB;
+    static final int BG_MID = 0xFFC5B8A2;
+    static final int BG_BOT = 0xFFB8AA93;
 
-    static final int CARD_REST = 0xEB1B140E;
-    static final int CARD_HERO_REST = 0xF2221912;
-    static final int CARD_INSET = 0xDB150F0B;
-    static final int CARD_QUIET_FOCUS = 0xF5261D15;
-    static final int CARD_RIM = 0x26D6BE94;          // rgba(214, 190, 148, 0.15)
-    static final int CARD_RIM_SUBTLE = 0x1CD6BE94;   // rgba(214, 190, 148, 0.11)
-    static final int CARD_RIM_GOLD = 0x52E3B352;     // rgba(227, 179, 82, 0.32)
-    static final int RULE_LINE = 0x24D6BE94;
+    static final int CARD_REST = 0xF0D4C8B4;
+    static final int CARD_HERO_REST = 0xF5D9CEBC;
+    static final int CARD_INSET = 0xCEB8AA93;
+    static final int CARD_QUIET_FOCUS = 0xFCE0D6C4;
+    static final int CARD_RIM = 0x33221A10;          // rgba(34, 26, 16, 0.20)
+    static final int CARD_RIM_SUBTLE = 0x26221A10;   // rgba(34, 26, 16, 0.15)
+    static final int CARD_RIM_GOLD = 0x6B8C6620;     // Antique Burnished Gold hairline
+    static final int RULE_LINE = 0x2E221A10;
 
-    // ---- ONE Signal Color: Forged Gold ("Tap This" & Active) ----
-    static final int SIGNAL_GOLD = 0xFFE3B352;
-    static final int SIGNAL_GOLD_LIGHT = 0xFFF4D284;
-    static final int SIGNAL_GOLD_DEEP = 0xFFBA8525;
-    static final int SIGNAL_INK = 0xFF160E07;
-    static final int SIGNAL_INK_SUB = 0xFF3E2D1B;
+    // ---- ONE Signal Color: Deep Cypress Olive ("Tap This" & Focused) ----
+    static final int SIGNAL_GOLD = 0xFF1D503D;       // Primary Cypress Olive
+    static final int SIGNAL_GOLD_LIGHT = 0xFF27684F; // Luminous top olive edge
+    static final int SIGNAL_GOLD_DEEP = 0xFF143A2C;  // Deep cypress edge
+    static final int SIGNAL_INK = 0xFFF7F3EA;        // Crisp Parchment Ivory on Olive focus
+    static final int SIGNAL_INK_SUB = 0xFFD8E4DE;    // Soft sage-ivory subtitle on Olive focus
 
-    // ---- Parchment Ink Scale ----
-    static final int TEXT_PRIMARY = 0xFFFAF0DC;      // Parchment Ivory
-    static final int TEXT_SECONDARY = 0xFFBCA88A;    // Warm Sandstone
-    static final int TEXT_MUTED = 0xFF82705A;        // Quiet Walnut Bronze
+    // ---- Deep Espresso Ink Scale (high-contrast on warm dusk clay — WCAG AA) ----
+    static final int TEXT_PRIMARY = 0xFF191510;      // Deep Espresso Ink
+    static final int TEXT_SECONDARY = 0xFF3F362A;    // Warm Umber
+    static final int TEXT_MUTED = 0xFF4F4437;        // Quiet Stone (4.86:1 on bg, 5.61:1 on card)
     static final int TEXT_DARK_PRIMARY = SIGNAL_INK;
     static final int TEXT_DARK_SECONDARY = SIGNAL_INK_SUB;
 
-    // ---- Distinct Living-Room Status Tones (high-contrast at 3 m viewing distance) ----
-    static final int STATE_ACTIVE = 0xFF34D399;      // Emerald Green: Connected / Working / Compatible
-    static final int STATE_WARN = 0xFFF59E0B;        // Bright Amber: Connecting / Waiting for Popup / DRM Paused
-    static final int STATE_DANGER = 0xFFF87171;      // Coral Red: Not Working / Missing Permission / Error / Blocked
-    static final int STATE_IDLE = 0xFF94A3B8;        // Cool Slate Grey: Turned Off / Idle
+    // ---- Distinct Living-Room Status Tones (high-contrast on warm dusk clay at 3 m) ----
+    static final int STATE_ACTIVE = 0xFF157347;      // Rich Emerald Green: Connected / Working / Compatible
+    static final int STATE_WARN = 0xFFB45309;        // Rich Burnt Amber: Connecting / Waiting / DRM Paused
+    static final int STATE_DANGER = 0xFFB91C1C;      // Rich Terracotta Crimson: Not Working / Error / Blocked
+    static final int STATE_IDLE = 0xFF57534E;        // Warm Stone Slate: Turned Off / Idle
 
     // ---- Switch Track Surfaces ----
-    static final int SWITCH_OFF_DARK = 0xFF2D2219;
-    static final int SWITCH_OFF_ON_GOLD = 0x45160E07;
+    static final int SWITCH_OFF_DARK = 0xFFA89B84;
+    static final int SWITCH_OFF_ON_GOLD = 0x550C241B;
 
     static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
@@ -80,7 +82,7 @@ final class TvOsUi {
     }
 
     static AlertDialog.Builder dialogBuilder(Activity a) {
-        return new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        return new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
     }
 
     static void applyDialogDirection(AlertDialog d, Context c) {
@@ -90,11 +92,11 @@ final class TvOsUi {
     }
 
     static int layoutDir(Context c) {
-        return Lang.isArabic(c) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR;
+        return Lang.isRtl(c) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR;
     }
 
     static int textDir(Context c) {
-        return Lang.isArabic(c) ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR;
+        return Lang.isRtl(c) ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR;
     }
 
     static Typeface displaySerif() {
@@ -105,11 +107,12 @@ final class TvOsUi {
         return Typeface.create("sans-serif-medium", bold ? Typeface.BOLD : Typeface.NORMAL);
     }
 
-    /** Plane 1: Espresso paper backdrop with subtle top-center Forged Gold ambient keylight. */
+    /** Plane 1: Madinah Dusk clay backdrop with warm antique-gold keylight & whisper-quiet 8-point geometry. */
     static Drawable espressoStageBg() {
         return new Drawable() {
             private final Paint basePaint = new Paint();
             private final Paint glowPaint = new Paint();
+            private final Paint patPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             private int lastW = -1, lastH = -1;
 
             private void ensureShaders(Rect b) {
@@ -120,13 +123,16 @@ final class TvOsUi {
                 basePaint.setShader(new LinearGradient(
                         0, 0, 0, h,
                         new int[]{BG_TOP, BG_MID, BG_BOT},
-                        new float[]{0f, 0.36f, 1f},
+                        new float[]{0f, 0.42f, 1f},
                         Shader.TileMode.CLAMP));
                 glowPaint.setShader(new RadialGradient(
-                        w * 0.5f, h * 0.04f, Math.max(w * 0.58f, 1f),
-                        new int[]{0x1AE3B352, 0x08B57B4A, 0x00000000},
-                        new float[]{0f, 0.52f, 1f},
+                        w * 0.5f, h * 0.04f, Math.max(w * 0.62f, 1f),
+                        new int[]{0x249A7226, 0x121D503D, 0x00000000},
+                        new float[]{0f, 0.55f, 1f},
                         Shader.TileMode.CLAMP));
+                patPaint.setStyle(Paint.Style.STROKE);
+                patPaint.setStrokeWidth(Math.max(1f, w / 1280f));
+                patPaint.setColor(0x138C6620);
             }
 
             @Override public void draw(Canvas canvas) {
@@ -134,6 +140,24 @@ final class TvOsUi {
                 ensureShaders(b);
                 canvas.drawRect(b, basePaint);
                 canvas.drawRect(b, glowPaint);
+                // Subtle architectural 8-point star lattice across top half
+                int w = b.width(), h = b.height();
+                float step = Math.max(72f, w / 14f);
+                float r = step * 0.36f;
+                float rIn = step * 0.13f;
+                int maxY = (int) (h * 0.72f);
+                for (float cy = step * 0.5f; cy < maxY; cy += step) {
+                    for (float cx = step * 0.5f; cx < w + step; cx += step) {
+                        canvas.drawLine(cx, cy - r, cx + rIn, cy - rIn, patPaint);
+                        canvas.drawLine(cx + rIn, cy - rIn, cx + r, cy, patPaint);
+                        canvas.drawLine(cx + r, cy, cx + rIn, cy + rIn, patPaint);
+                        canvas.drawLine(cx + rIn, cy + rIn, cx, cy + r, patPaint);
+                        canvas.drawLine(cx, cy + r, cx - rIn, cy + rIn, patPaint);
+                        canvas.drawLine(cx - rIn, cy + rIn, cx - r, cy, patPaint);
+                        canvas.drawLine(cx - r, cy, cx - rIn, cy - rIn, patPaint);
+                        canvas.drawLine(cx - rIn, cy - rIn, cx, cy - r, patPaint);
+                    }
+                }
             }
 
             @Override public void setAlpha(int alpha) {}
@@ -144,32 +168,26 @@ final class TvOsUi {
 
     /**
      * Wraps a screen's foreground ScrollView/content inside our 3-plane stage:
-     *   Plane 1: Espresso paper gradient + ambient gold glow + colossal faint Roman watermark type
+     *   Plane 1: Madinah Dusk clay gradient + antique-gold glow + 8-point geometry + faint serif watermark
      *   Plane 2 & 3: Foreground content cleanly overlaid
      */
-    static FrameLayout stageRoot(Context c, String backWord, View foreground) {
+    static FrameLayout stageRoot(Context c, View foreground) {
         FrameLayout outer = new FrameLayout(c);
         outer.setBackground(espressoStageBg());
         outer.setLayoutDirection(layoutDir(c));
-
-        if (backWord != null && !backWord.isEmpty()) {
-            TextView wm = new TextView(c);
-            wm.setText(backWord);
-            wm.setTypeface(displaySerif());
-            wm.setTextSize(Lang.isArabic(c) ? 124 : 136);
-            wm.setTextColor(0x09FAF0DC);
-            wm.setSingleLine(true);
-            wm.setIncludeFontPadding(false);
-            wm.setFocusable(false);
-            wm.setClickable(false);
-            wm.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            if (!Lang.isArabic(c)) wm.setLetterSpacing(0.06f);
-            FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-            wlp.topMargin = Lang.isArabic(c) ? -dp(c, 4) : -dp(c, 18);
-            outer.addView(wm, wlp);
+        outer.setClipChildren(false);
+        outer.setClipToPadding(false);
+        if (foreground instanceof android.view.ViewGroup) {
+            android.view.ViewGroup fg = (android.view.ViewGroup) foreground;
+            fg.setClipChildren(false);
+            fg.setClipToPadding(false);
+            for (int i = 0; i < fg.getChildCount(); i++) {
+                View ch = fg.getChildAt(i);
+                if (ch instanceof android.view.ViewGroup) {
+                    ((android.view.ViewGroup) ch).setClipChildren(false);
+                    ((android.view.ViewGroup) ch).setClipToPadding(false);
+                }
+            }
         }
 
         outer.addView(foreground, new FrameLayout.LayoutParams(
@@ -180,13 +198,17 @@ final class TvOsUi {
     /** Crisp micro-eyebrow label (extreme scale contrast above editorial serif titles). */
     static TextView eyebrow(Context c, String text, boolean goldTint) {
         TextView tv = new TextView(c);
-        tv.setText(Lang.isArabic(c) ? text : text.toUpperCase(java.util.Locale.US));
+        boolean uc = Lang.usesUppercase(c);
+        tv.setText(uc ? text.toUpperCase(java.util.Locale.US) : text);
         tv.setTextSize(10.5f);
         tv.setTypeface(bodyMedium(true));
         tv.setTextColor(goldTint ? SIGNAL_GOLD_LIGHT : TEXT_MUTED);
+        tv.setLayoutDirection(layoutDir(c));
         tv.setTextDirection(textDir(c));
         tv.setGravity(Gravity.START);
-        if (!Lang.isArabic(c)) tv.setLetterSpacing(0.14f);
+        tv.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        if (uc) tv.setLetterSpacing(0.14f);
         return tv;
     }
 
@@ -197,8 +219,11 @@ final class TvOsUi {
         tv.setTextSize(sizeSp);
         tv.setTypeface(displaySerif());
         tv.setTextColor(TEXT_PRIMARY);
+        tv.setLayoutDirection(layoutDir(c));
         tv.setTextDirection(textDir(c));
         tv.setGravity(Gravity.START);
+        tv.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return tv;
     }
 
@@ -223,13 +248,13 @@ final class TvOsUi {
         return gd;
     }
 
-    /** Forged-Gold focused card gradient with subtle luminous top bevel. */
+    /** Deep Cypress Olive focused card gradient with subtle antique-gold rim. */
     static GradientDrawable goldFocusPill(float radiusPx, int strokeWidthPx) {
         GradientDrawable gd = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFFEDBE60, SIGNAL_GOLD, 0xFFD4A03E});
+                new int[]{SIGNAL_GOLD_LIGHT, SIGNAL_GOLD, SIGNAL_GOLD_DEEP});
         gd.setCornerRadius(radiusPx);
-        if (strokeWidthPx > 0) gd.setStroke(strokeWidthPx, 0x99FFF3CE);
+        if (strokeWidthPx > 0) gd.setStroke(strokeWidthPx, 0x88E5BB5F);
         return gd;
     }
 
@@ -252,11 +277,12 @@ final class TvOsUi {
 
             thumb = new View(c);
             thumb.setElevation(dp(c, 2));
+            // Always position thumb using deterministic LTR coordinates so RTL switching never misplaces it.
+            setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                    thumbSz, thumbSz, Gravity.CENTER_VERTICAL | Gravity.START);
-            lp.setMarginStart(pad);
+                    thumbSz, thumbSz, Gravity.CENTER_VERTICAL | Gravity.LEFT);
+            lp.leftMargin = pad;
             addView(thumb, lp);
-            setLayoutDirection(layoutDir(c));
             applyStyle(false);
         }
 
@@ -277,33 +303,46 @@ final class TvOsUi {
             int strokePx = Math.max(1, dp(getContext(), 1));
             if (onGoldFocus) {
                 if (checked) {
-                    // Solid deep Espresso track + bright Ivory thumb on Forged Gold focus card
-                    setBackground(pill(SIGNAL_INK, trackH / 2f, 0, 0));
-                    thumb.setBackground(pill(TEXT_PRIMARY, thumbSz / 2f, 0, 0));
+                    // Warm Forged-Gold ON track + Deep Olive thumb on focused Cypress Olive card
+                    setBackground(pill(0xFFE3B85B, trackH / 2f, 0, 0));
+                    thumb.setBackground(pill(SIGNAL_GOLD_DEEP, thumbSz / 2f, 0, 0));
                 } else {
-                    // Hollow translucent bronze track + warm ivory thumb when OFF on Gold card
-                    setBackground(pill(SWITCH_OFF_ON_GOLD, trackH / 2f, strokePx, 0x66160E07));
-                    thumb.setBackground(pill(0xFFEAD7B7, thumbSz / 2f, 0, 0));
+                    // Translucent deep-olive track + parchment thumb when OFF on focused card
+                    setBackground(pill(SWITCH_OFF_ON_GOLD, trackH / 2f, strokePx, 0x80F7F3EA));
+                    thumb.setBackground(pill(0xFFE6DEC9, thumbSz / 2f, 0, 0));
                 }
             } else {
                 if (checked) {
-                    // Distinct Emerald Green track when ON at rest + Parchment Ivory thumb
+                    // Rich Emerald Green track when ON at rest + Parchment Ivory thumb
                     setBackground(pill(STATE_ACTIVE, trackH / 2f, 0, 0));
-                    thumb.setBackground(pill(TEXT_PRIMARY, thumbSz / 2f, 0, 0));
+                    thumb.setBackground(pill(SIGNAL_INK, thumbSz / 2f, 0, 0));
                 } else {
-                    // Cool dark slate track + neutral grey thumb when OFF
-                    setBackground(pill(0xFF262A30, trackH / 2f, strokePx, 0x6694A3B8));
-                    thumb.setBackground(pill(0xFFCBD5E1, thumbSz / 2f, 0, 0));
+                    // Warm stone track + cream thumb when OFF at rest
+                    setBackground(pill(SWITCH_OFF_DARK, trackH / 2f, strokePx, 0x663F362A));
+                    thumb.setBackground(pill(0xFFF3EDE0, thumbSz / 2f, 0, 0));
                 }
             }
             float travel = trackW - thumbSz - pad * 2;
-            boolean rtl = Lang.isArabic(getContext());
-            float tx = checked ? (rtl ? -travel : travel) : 0f;
+            boolean rtl = Lang.isRtl(getContext());
+            // LTR: OFF=left(0), ON=right(travel). RTL: OFF=right(travel), ON=left(0).
+            float tx = (checked != rtl) ? travel : 0f;
             if (animate) {
-                thumb.animate().translationX(tx).setDuration(160).start();
+                thumb.animate().cancel();
+                thumb.animate()
+                        .translationX(tx)
+                        .setDuration(140)
+                        .setInterpolator(new OvershootInterpolator(1.35f))
+                        .start();
+                animate().cancel();
+                animate().scaleX(1.07f).scaleY(1.07f).setDuration(85)
+                        .withEndAction(() -> animate().scaleX(1f).scaleY(1f).setDuration(120).start())
+                        .start();
             } else {
                 thumb.animate().cancel();
                 thumb.setTranslationX(tx);
+                animate().cancel();
+                setScaleX(1f);
+                setScaleY(1f);
             }
         }
 
@@ -332,7 +371,7 @@ final class TvOsUi {
             this.hero = heroStyle;
             this.radiusPx = dp(c, heroStyle ? 18 : 14);
             this.rimPx = Math.max(1, dp(c, 1));
-            boolean rtl = Lang.isArabic(c);
+            boolean rtl = Lang.isRtl(c);
 
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
@@ -346,6 +385,7 @@ final class TvOsUi {
 
             LinearLayout textCol = new LinearLayout(c);
             textCol.setOrientation(VERTICAL);
+            textCol.setLayoutDirection(layoutDir(c));
             textCol.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
             colLp.setMarginEnd(dp(c, 16));
@@ -356,7 +396,7 @@ final class TvOsUi {
             title.setTypeface(heroStyle ? displaySerif() : bodyMedium(false));
             title.setTextDirection(textDir(c));
             title.setGravity(Gravity.START);
-            textCol.addView(title);
+            textCol.addView(title, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             subtitle = new TextView(c);
             subtitle.setText(subtitleText);
@@ -365,7 +405,7 @@ final class TvOsUi {
             subtitle.setGravity(Gravity.START);
             subtitle.setPadding(0, dp(c, 2), 0, 0);
             if (subtitleText == null || subtitleText.isEmpty()) subtitle.setVisibility(GONE);
-            textCol.addView(subtitle);
+            textCol.addView(subtitle, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             addView(textCol, colLp);
 
@@ -396,14 +436,26 @@ final class TvOsUi {
             if (toggle != null) toggle.setChecked(on, animate);
         }
 
+        /** Instant tactile press-confirm pulse (<160ms) when toggled via TV remote OK. */
+        void pulseConfirm() {
+            float rest = isFocused() ? 1.015f : 1.0f;
+            float press = rest * 0.985f;
+            animate().cancel();
+            setScaleX(press);
+            setScaleY(press);
+            animate().scaleX(rest).scaleY(rest).setDuration(150)
+                    .setInterpolator(new OvershootInterpolator(1.6f))
+                    .start();
+        }
+
         private void updateFocusVisual(boolean focused, boolean animate) {
             if (focused) {
-                setBackground(goldFocusPill(radiusPx, rimPx));
+                setBackground(goldFocusPill(radiusPx, Math.max(2, dp(getContext(), 1.8f))));
                 title.setTextColor(SIGNAL_INK);
                 subtitle.setTextColor(SIGNAL_INK_SUB);
                 if (chevron != null) chevron.setTextColor(SIGNAL_INK);
                 if (toggle != null) toggle.setOnGoldFocus(true);
-                setElevation(dp(getContext(), hero ? 12 : 9));
+                setElevation(dp(getContext(), hero ? 10 : 8));
             } else {
                 setBackground(pill(
                         hero ? CARD_HERO_REST : CARD_REST,
@@ -416,7 +468,7 @@ final class TvOsUi {
                 if (toggle != null) toggle.setOnGoldFocus(false);
                 setElevation(0);
             }
-            float sc = focused ? 1.022f : 1.0f;
+            float sc = focused ? 1.015f : 1.0f;
             if (animate) {
                 animate().scaleX(sc).scaleY(sc).setDuration(140).start();
             } else {
@@ -430,13 +482,15 @@ final class TvOsUi {
     static final class StatusBadge extends LinearLayout {
         private final View dot;
         private final TextView label;
+        private int lastDotColor = 0;
+        private boolean hasStatus = false;
 
         StatusBadge(Context c) {
             super(c);
             setOrientation(HORIZONTAL);
-            setGravity(Gravity.CENTER_VERTICAL);
+            setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             setLayoutDirection(layoutDir(c));
-            int hp = dp(c, 15), vp = dp(c, 7.5f);
+            int hp = dp(c, 14), vp = dp(c, 7.5f);
             setPadding(hp, vp, hp, vp);
 
             dot = new View(c);
@@ -446,9 +500,13 @@ final class TvOsUi {
             addView(dot, dlp);
 
             label = new TextView(c);
-            label.setTextSize(13);
+            label.setTextSize(12.5f);
             label.setTypeface(bodyMedium(true));
             label.setTextColor(TEXT_PRIMARY);
+            label.setSingleLine(true);
+            label.setEllipsize(TextUtils.TruncateAt.END);
+            label.setMaxWidth(dp(c, 185));
+            label.setTextDirection(textDir(c));
             addView(label);
             setStatus(STATE_WARN, "…");
         }
@@ -459,26 +517,34 @@ final class TvOsUi {
             int rim;
             int fg;
             if (dotColor == STATE_ACTIVE) {
-                bg = 0xEB0E261C;
-                rim = 0xB334D399;
-                fg = 0xFF6EE7B7;
+                bg = 0xEBD2E3D7;
+                rim = 0xB3157347;
+                fg = 0xFF0E4D30;
             } else if (dotColor == STATE_DANGER) {
-                bg = 0xEB2C1214;
-                rim = 0xB8F87171;
-                fg = 0xFFFCA5A5;
+                bg = 0xEBEAD4CF;
+                rim = 0xB8B91C1C;
+                fg = 0xFF7F1D1D;
             } else if (dotColor == STATE_WARN) {
-                bg = 0xEB2A1C0A;
-                rim = 0xB3F59E0B;
-                fg = 0xFFFCD34D;
+                bg = 0xEBEADBC2;
+                rim = 0xB3B45309;
+                fg = 0xFF7C3505;
             } else {
-                bg = 0xEB1A1E24;
-                rim = 0x7394A3B8;
-                fg = 0xFFCBD5E1;
+                bg = 0xEBCBC1B0;
+                rim = 0x8057534E;
+                fg = 0xFF3D3833;
             }
             setBackground(pill(bg, dp(c, 20), Math.max(2, dp(c, 1.3f)), rim));
             dot.setBackground(pill(dotColor, dp(c, 4), 0, 0));
             label.setTextColor(fg);
             label.setText(text);
+            if (hasStatus && dotColor != lastDotColor) {
+                animate().cancel();
+                animate().scaleX(1.06f).scaleY(1.06f).setDuration(90)
+                        .withEndAction(() -> animate().scaleX(1f).scaleY(1f).setDuration(140).start())
+                        .start();
+            }
+            lastDotColor = dotColor;
+            hasStatus = true;
         }
     }
 
@@ -492,6 +558,7 @@ final class TvOsUi {
         MetricCard(Context c, String heading) {
             super(c);
             setOrientation(VERTICAL);
+            setGravity(Gravity.START);
             setLayoutDirection(layoutDir(c));
             int hp = dp(c, 18), vp = dp(c, 10);
             setPadding(hp, vp, hp, vp);
@@ -499,7 +566,7 @@ final class TvOsUi {
 
             LinearLayout top = new LinearLayout(c);
             top.setOrientation(HORIZONTAL);
-            top.setGravity(Gravity.CENTER_VERTICAL);
+            top.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             top.setLayoutDirection(layoutDir(c));
 
             dot = new View(c);
@@ -509,13 +576,16 @@ final class TvOsUi {
             top.addView(dot, dlp);
 
             title = new TextView(c);
-            title.setText(Lang.isArabic(c) ? heading : heading.toUpperCase(java.util.Locale.US));
+            boolean uc = Lang.usesUppercase(c);
+            title.setText(uc ? heading.toUpperCase(java.util.Locale.US) : heading);
             title.setTextSize(10.5f);
             title.setTypeface(bodyMedium(true));
             title.setTextColor(TEXT_MUTED);
-            if (!Lang.isArabic(c)) title.setLetterSpacing(0.10f);
-            top.addView(title);
-            addView(top);
+            title.setTextDirection(textDir(c));
+            title.setGravity(Gravity.START);
+            if (uc) title.setLetterSpacing(0.10f);
+            top.addView(title, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+            addView(top, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             value = new TextView(c);
             value.setTextSize(17);
@@ -524,7 +594,7 @@ final class TvOsUi {
             value.setPadding(0, dp(c, 3), 0, 0);
             value.setTextDirection(textDir(c));
             value.setGravity(Gravity.START);
-            addView(value);
+            addView(value, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             detail = new TextView(c);
             detail.setTextSize(11.5f);
@@ -532,7 +602,7 @@ final class TvOsUi {
             detail.setPadding(0, dp(c, 2), 0, 0);
             detail.setTextDirection(textDir(c));
             detail.setGravity(Gravity.START);
-            addView(detail);
+            addView(detail, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         }
 
         void setData(int dotColor, String main, String sub) {
@@ -541,21 +611,21 @@ final class TvOsUi {
             int rim;
             int valColor;
             if (dotColor == STATE_ACTIVE) {
-                bg = 0xE60F221A;
-                rim = 0x8034D399;
-                valColor = 0xFF6EE7B7;
+                bg = 0xE6CFDFD3;
+                rim = 0x88157347;
+                valColor = 0xFF0E4D30;
             } else if (dotColor == STATE_DANGER) {
-                bg = 0xE6281214;
-                rim = 0x99F87171;
-                valColor = 0xFFFCA5A5;
+                bg = 0xE6E7CFC9;
+                rim = 0x99B91C1C;
+                valColor = 0xFF7F1D1D;
             } else if (dotColor == STATE_WARN) {
-                bg = 0xE6261A0B;
-                rim = 0x80F59E0B;
-                valColor = 0xFFFCD34D;
+                bg = 0xE6E7D7BC;
+                rim = 0x88B45309;
+                valColor = 0xFF7C3505;
             } else if (dotColor == STATE_IDLE) {
-                bg = 0xE6181B20;
-                rim = 0x5594A3B8;
-                valColor = 0xFFCBD5E1;
+                bg = 0xE6C9BFAE;
+                rim = 0x6657534E;
+                valColor = 0xFF3D3833;
             } else {
                 bg = CARD_INSET;
                 rim = CARD_RIM_SUBTLE;
@@ -575,7 +645,7 @@ final class TvOsUi {
         StepCard(Context c, String num, String heading, String body) {
             super(c);
             setOrientation(HORIZONTAL);
-            setGravity(Gravity.CENTER_VERTICAL);
+            setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             setLayoutDirection(layoutDir(c));
             int hp = dp(c, 18), vp = dp(c, 9);
             setPadding(hp, vp, hp, vp);
@@ -595,6 +665,7 @@ final class TvOsUi {
 
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(VERTICAL);
+            col.setLayoutDirection(layoutDir(c));
             col.setGravity(Gravity.START);
 
             TextView h = new TextView(c);
@@ -604,7 +675,7 @@ final class TvOsUi {
             h.setTextColor(TEXT_PRIMARY);
             h.setTextDirection(textDir(c));
             h.setGravity(Gravity.START);
-            col.addView(h);
+            col.addView(h, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             TextView b = new TextView(c);
             b.setText(body);
@@ -613,7 +684,7 @@ final class TvOsUi {
             b.setTextDirection(textDir(c));
             b.setGravity(Gravity.START);
             b.setPadding(0, dp(c, 2), 0, 0);
-            col.addView(b);
+            col.addView(b, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             addView(col, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         }
@@ -679,10 +750,10 @@ final class TvOsUi {
         tv.setText(text);
         tv.setTextSize(9.5f);
         tv.setTypeface(bodyMedium(true));
-        tv.setTextColor(SIGNAL_GOLD_LIGHT);
+        tv.setTextColor(0xFF7C5818);
         tv.setLetterSpacing(0.14f);
         tv.setPadding(dp(c, 7), dp(c, 2), dp(c, 7), dp(c, 2));
-        tv.setBackground(pill(0x1AE3B352, dp(c, 99), Math.max(1, dp(c, 1)), 0x5CE3B352));
+        tv.setBackground(pill(0x1F8C6620, dp(c, 99), Math.max(1, dp(c, 1)), 0x668C6620));
         return tv;
     }
 
@@ -725,12 +796,15 @@ final class TvOsUi {
             centerLabel.setTextSize(12f);
             centerLabel.setTypeface(bodyMedium(true));
             centerLabel.setSingleLine(true);
+            centerLabel.setEllipsize(TextUtils.TruncateAt.END);
+            centerLabel.setMinWidth(dp(c, 74));
+            centerLabel.setMaxWidth(dp(c, 108));
             centerLabel.setGravity(Gravity.CENTER);
-            centerLabel.setPadding(dp(c, 13), dp(c, 4.5f), dp(c, 13), dp(c, 4.5f));
+            centerLabel.setPadding(dp(c, 11), dp(c, 4.5f), dp(c, 11), dp(c, 4.5f));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                     LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-            clp.leftMargin = dp(c, 4);
-            clp.rightMargin = dp(c, 4);
+            clp.leftMargin = dp(c, 3);
+            clp.rightMargin = dp(c, 3);
             addView(centerLabel, clp);
 
             nextLabel = sideSlotView(c);
@@ -760,10 +834,12 @@ final class TvOsUi {
             tv.setTextSize(10.5f);
             tv.setTypeface(bodyMedium(false));
             tv.setSingleLine(true);
+            tv.setEllipsize(TextUtils.TruncateAt.END);
+            tv.setMaxWidth(dp(c, 74));
             tv.setGravity(Gravity.CENTER);
             tv.setAlpha(0.42f);
             tv.setTextColor(TEXT_SECONDARY);
-            tv.setPadding(dp(c, 6), dp(c, 2), dp(c, 6), dp(c, 2));
+            tv.setPadding(dp(c, 4), dp(c, 2), dp(c, 4), dp(c, 2));
             return tv;
         }
 
@@ -777,22 +853,22 @@ final class TvOsUi {
         private void updateStyle(boolean focused, boolean animate) {
             Context c = getContext();
             if (focused) {
-                setBackground(pill(0xF21B140E, dp(c, 99), Math.max(2, dp(c, 1.5f)), SIGNAL_GOLD));
+                setBackground(pill(0xF5D9CEBC, dp(c, 99), Math.max(2, dp(c, 1.8f)), 0xFF8C6620));
                 centerLabel.setBackground(goldFocusPill(dp(c, 99), rimPx));
                 centerLabel.setTextColor(SIGNAL_INK);
-                leftArrow.setTextColor(SIGNAL_GOLD_LIGHT);
-                rightArrow.setTextColor(SIGNAL_GOLD_LIGHT);
-                prevLabel.setAlpha(0.56f);
-                nextLabel.setAlpha(0.56f);
+                leftArrow.setTextColor(SIGNAL_GOLD);
+                rightArrow.setTextColor(SIGNAL_GOLD);
+                prevLabel.setAlpha(0.68f);
+                nextLabel.setAlpha(0.68f);
                 setElevation(dp(c, 8));
             } else {
-                setBackground(pill(0xDE100B08, dp(c, 99), rimPx, CARD_RIM));
-                centerLabel.setBackground(pill(0x2EE3B352, dp(c, 99), rimPx, CARD_RIM_GOLD));
-                centerLabel.setTextColor(SIGNAL_GOLD_LIGHT);
+                setBackground(pill(0xE8B9AC96, dp(c, 99), rimPx, CARD_RIM));
+                centerLabel.setBackground(pill(0x261D503D, dp(c, 99), rimPx, 0x551D503D));
+                centerLabel.setTextColor(SIGNAL_GOLD_DEEP);
                 leftArrow.setTextColor(TEXT_MUTED);
                 rightArrow.setTextColor(TEXT_MUTED);
-                prevLabel.setAlpha(0.38f);
-                nextLabel.setAlpha(0.38f);
+                prevLabel.setAlpha(0.45f);
+                nextLabel.setAlpha(0.45f);
                 setElevation(0);
             }
             float sc = focused ? 1.04f : 1.0f;
@@ -846,7 +922,7 @@ final class TvOsUi {
             setPadding(padPx, padPx, padPx, padPx);
             setClipChildren(false);
             setClipToPadding(false);
-            setBackground(pill(0xE8130E0A, dp(c, 99), rimPx, 0x3DE3B352));
+            setBackground(pill(0xE8D1C6B2, dp(c, 99), rimPx, CARD_RIM));
 
             pill = new View(c);
             pill.setBackground(goldFocusPill(dp(c, 99), rimPx));
@@ -862,7 +938,7 @@ final class TvOsUi {
             addView(row, new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
             tabViews = new TextView[labels.length];
-            int hp = dp(c, 22);
+            int hp = dp(c, 18);
             int vp = dp(c, 8);
             for (int i = 0; i < labels.length; i++) {
                 final int idx = i;
@@ -898,6 +974,7 @@ final class TvOsUi {
             }
 
             updateTabColors();
+            row.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or2, ob) -> snapPillTo(selectedIndex, false));
             post(() -> snapPillTo(selectedIndex, false));
         }
 
@@ -942,11 +1019,11 @@ final class TvOsUi {
             boolean dockFocused = focusedIndex >= 0;
             if (dockFocused) {
                 pill.setBackground(goldFocusPill(dp(c, 99), rimPx));
-                setBackground(pill(0xF217110C, dp(c, 99), Math.max(2, dp(c, 1.3f)), SIGNAL_GOLD));
+                setBackground(pill(0xF5D9CEBC, dp(c, 99), Math.max(2, dp(c, 1.6f)), 0xFF8C6620));
                 setElevation(dp(c, 6));
             } else {
-                pill.setBackground(pill(0x2EE3B352, dp(c, 99), rimPx, CARD_RIM_GOLD));
-                setBackground(pill(0xE8130E0A, dp(c, 99), rimPx, 0x3DE3B352));
+                pill.setBackground(pill(0x241D503D, dp(c, 99), rimPx, 0x551D503D));
+                setBackground(pill(0xE8D1C6B2, dp(c, 99), rimPx, CARD_RIM));
                 setElevation(0);
             }
         }
@@ -1017,13 +1094,15 @@ final class TvOsUi {
 
             badge = new TextView(c);
             if (eyebrowText != null && !eyebrowText.isEmpty()) {
-                badge.setText(Lang.isArabic(c) ? eyebrowText : eyebrowText.toUpperCase(java.util.Locale.US));
+                boolean uc = Lang.usesUppercase(c);
+                badge.setText(uc ? eyebrowText.toUpperCase(java.util.Locale.US) : eyebrowText);
                 badge.setTextSize(9.5f);
                 badge.setTypeface(bodyMedium(true));
                 badge.setTextDirection(textDir(c));
-                if (!Lang.isArabic(c)) badge.setLetterSpacing(0.12f);
+                badge.setGravity(Gravity.START);
+                if (uc) badge.setLetterSpacing(0.12f);
                 badge.setPadding(0, 0, 0, dp(c, 2));
-                addView(badge);
+                addView(badge, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
             } else {
                 badge.setVisibility(GONE);
             }
@@ -1034,7 +1113,7 @@ final class TvOsUi {
             title.setTypeface(bodyMedium(true));
             title.setTextDirection(textDir(c));
             title.setGravity(Gravity.START);
-            addView(title);
+            addView(title, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             subtitle = new TextView(c);
             subtitle.setText(subtitleText);
@@ -1043,7 +1122,7 @@ final class TvOsUi {
             subtitle.setGravity(Gravity.START);
             subtitle.setPadding(0, dp(c, 2), 0, 0);
             if (subtitleText == null || subtitleText.isEmpty()) subtitle.setVisibility(GONE);
-            addView(subtitle);
+            addView(subtitle, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
             setOnFocusChangeListener((v, focused) -> updateFocusVisual(focused, true));
             updateFocusVisual(false, false);
@@ -1059,17 +1138,17 @@ final class TvOsUi {
                 badge.setVisibility(GONE);
                 return;
             }
-            badge.setText(Lang.isArabic(getContext()) ? s : s.toUpperCase(java.util.Locale.US));
+            badge.setText(Lang.usesUppercase(getContext()) ? s.toUpperCase(java.util.Locale.US) : s);
             badge.setVisibility(VISIBLE);
         }
 
         private void updateFocusVisual(boolean focused, boolean animate) {
             if (focused) {
-                setBackground(goldFocusPill(radiusPx, rimPx));
+                setBackground(goldFocusPill(radiusPx, Math.max(2, dp(getContext(), 1.8f))));
                 badge.setTextColor(SIGNAL_INK_SUB);
                 title.setTextColor(SIGNAL_INK);
                 subtitle.setTextColor(SIGNAL_INK_SUB);
-                setElevation(dp(getContext(), 9));
+                setElevation(dp(getContext(), 8));
             } else {
                 setBackground(pill(
                         accentRest ? CARD_HERO_REST : CARD_REST,
@@ -1080,7 +1159,7 @@ final class TvOsUi {
                 subtitle.setTextColor(TEXT_SECONDARY);
                 setElevation(0);
             }
-            float sc = focused ? 1.025f : 1.0f;
+            float sc = focused ? 1.018f : 1.0f;
             if (animate) {
                 animate().scaleX(sc).scaleY(sc).setDuration(140).start();
             } else {

@@ -9,8 +9,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * Bilingual Open-Source Licenses, Privacy Guarantee, and AI Model Data Provenance screen
- * (Espresso & Forged Gold 3-plane layout; attributions matching DATA.md & THIRD_PARTY_NOTICES.md).
+ * Bilingual Open-Source Licenses, Privacy Guarantee, Terms & Support, and AI Model Data Provenance screen
+ * (Madinah Dusk 3-plane layout; attributions matching DATA.md & THIRD_PARTY_NOTICES.md).
  */
 public class CreditsActivity extends Activity {
 
@@ -52,6 +52,9 @@ public class CreditsActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(dir);
+        col.setGravity(Gravity.START);
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
         wrap.addView(col, new FrameLayout.LayoutParams(
                 colW, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
@@ -69,7 +72,8 @@ public class CreditsActivity extends Activity {
         sub.setTextSize(12.5f);
         sub.setTextColor(TvOsUi.TEXT_SECONDARY);
         sub.setTextDirection(TvOsUi.textDir(this));
-        col.addView(sub);
+        sub.setGravity(Gravity.START);
+        col.addView(sub, new LinearLayout.LayoutParams(-1, -2));
 
         col.addView(TvOsUi.hairlineRule(this, 8));
 
@@ -92,8 +96,30 @@ public class CreditsActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(-1, -2);
-        pLp.bottomMargin = TvOsUi.dp(this, 12);
+        pLp.bottomMargin = TvOsUi.dp(this, 8);
         col.addView(privacy, pLp);
+
+        // ---- Plane 3: Terms, Disclaimer & Support Card ----
+        TvOsUi.MetricCard terms = new TvOsUi.MetricCard(this,
+                Lang.t(this, "شروط الاستخدام والدعم الفني", "Terms, Disclaimer & Support"));
+        terms.setData(TvOsUi.STATE_IDLE,
+                Lang.t(this, "مجاني ومفتوح المصدر (MIT) · support@musicfilter.org",
+                        "Free Open Source (MIT) · support@musicfilter.org"),
+                Lang.t(this,
+                        "يُوزَّع «كما هو» دون ضمانات · جودة العزل بأفضل جهد ممكن وتعتمد على المحتوى وسياسة كل تطبيق · مشروع مجتمعي مستقل · للمساعدة: musicfilter.org/support",
+                        "Provided \"as-is\" without warranty · Best-effort live filtering depends on audio mix and each app's capture policy · Independent project · Help: musicfilter.org/support"));
+        terms.setFocusable(true);
+        terms.setOnFocusChangeListener((v, focused) -> {
+            float rad = TvOsUi.dp(this, 14);
+            if (focused) {
+                v.setBackground(TvOsUi.pill(TvOsUi.CARD_QUIET_FOCUS, rad, Math.max(2, TvOsUi.dp(this, 1.5f)), TvOsUi.SIGNAL_GOLD));
+            } else {
+                v.setBackground(TvOsUi.pill(TvOsUi.CARD_INSET, rad, Math.max(1, TvOsUi.dp(this, 1)), TvOsUi.CARD_RIM_SUBTLE));
+            }
+        });
+        LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-1, -2);
+        tLp.bottomMargin = TvOsUi.dp(this, 12);
+        col.addView(terms, tLp);
 
         TextView secLabel = TvOsUi.eyebrow(this,
                 Lang.t(this, "المكوّنات مفتوحة المصدر ومصادر التدريب (19)", "Open-Source Components & Training Datasets (19)"),
@@ -111,7 +137,7 @@ public class CreditsActivity extends Activity {
         }
 
         scroll.addView(wrap);
-        setContentView(TvOsUi.stageRoot(this, Lang.t(this, "مصدر", "OPEN"), scroll));
+        setContentView(TvOsUi.stageRoot(this, scroll));
         privacy.requestFocus();
     }
 }

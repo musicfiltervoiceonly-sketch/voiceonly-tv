@@ -1,9 +1,9 @@
 {
-  "versionCode": 5,
-  "versionName": "2.1",
+  "versionCode": 7,
+  "versionName": "2.3",
   "minSdk": 29,
-  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.1/VoiceOnly-TV-v2.1.apk",
-  "sha256": "44df60db24b290bb347c02cc22a73b33105e32ec231236de21e8c08352a80561",
-  "notesEn": "Music Filter v2.1: Espresso & Forged Gold 3-window Android TV dashboard with looping language wheel, 100% silent Hardware Self-Check, Android TV 10-16 & 16 KB page-size hardening, and stability fixes across audio capture, Quiet helper, and Route B Wireless Debugging.",
-  "notesAr": "الإصدار 2.1: واجهة التلفزيون الجديدة بـ 3 نوافذ سلسة وعجلة اللغة الدوّارة، فحص تلقائي صامت للعتاد 100%، تحسينات وتقوية لأنظمة Android TV 10-16 وأجهزة صفحات 16 KB، وإصلاحات شاملة للاستقرار في التقاط الصوت والمساعد الصوتي والتصحيح اللاسلكي."
+  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3.apk",
+  "sha256": "e97568375e838677ef83bed438a592b36dc7073e9e2a56887177638952a882d2",
+  "notesEn": "Music Filter v2.3: Madinah Dusk theme & circular Crisp Minimal Olive icon, all 20 languages built in (first-run TV language detection + user-saved wheel, full RTL for Arabic/Urdu/Persian), clean background with no watermark, RTL/LTR icon & alignment fixes across all screens, instant toggle pulse feedback, calm Soundbar PCM tip, and Terms & Support info.",
+  "notesAr": "الإصدار 2.3: تصميم Madinah Dusk الجديد والأيقونة الدائرية النظيفة، دعم كامل لجميع اللغات الـ 20 داخل التطبيق (اكتشاف لغة التلفزيون تلقائياً أول مرة مع حفظ اختيارك لاحقاً ودعم RTL كامل للعربية والأردية والفارسية)، إزالة النص الخلفي، إصلاح محاذاة الأيقونات في كل الشاشات، استجابة فورية لزر التشغيل، وتنبيه PCM هادئ ومعلومات الدعم."
 }

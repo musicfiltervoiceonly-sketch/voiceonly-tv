@@ -56,6 +56,7 @@ public class SelfCheckActivity extends Activity {
 
         LinearLayout titleCol = new LinearLayout(this);
         titleCol.setOrientation(LinearLayout.VERTICAL);
+        titleCol.setLayoutDirection(dir);
         titleCol.setGravity(Gravity.START);
 
         titleCol.addView(TvOsUi.eyebrow(this,
@@ -71,8 +72,11 @@ public class SelfCheckActivity extends Activity {
         sub.setTextSize(12.5f);
         sub.setTextColor(TvOsUi.TEXT_SECONDARY);
         sub.setTextDirection(TvOsUi.textDir(this));
-        titleCol.addView(sub);
-        header.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1f));
+        sub.setGravity(Gravity.START);
+        titleCol.addView(sub, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        tcLp.setMarginEnd(TvOsUi.dp(this, 12));
+        header.addView(titleCol, tcLp);
 
         badge = new TvOsUi.StatusBadge(this);
         header.addView(badge);
@@ -108,16 +112,16 @@ public class SelfCheckActivity extends Activity {
         cpuCard = new TvOsUi.MetricCard(this, Lang.t(this, "اختبار سرعة المعالج الصامت (5 ثوانٍ)", "5-Second Silent CPU Benchmark"));
         col.addView(cpuCard, rowLp(TvOsUi.dp(this, 8)));
 
-        pcmCard = new TvOsUi.MetricCard(this, Lang.t(this, "تذكير مهم للساوند بار (HDMI ARC / Optical)", "Soundbar Reminder (HDMI ARC / Optical)"));
-        pcmCard.setData(TvOsUi.STATE_WARN,
+        pcmCard = new TvOsUi.MetricCard(this, Lang.t(this, "تذكير للساوند بار (HDMI ARC / Optical)", "Soundbar Tip (HDMI ARC / Optical)"));
+        pcmCard.setData(TvOsUi.STATE_IDLE,
                 Lang.t(this, "اضبط إخراج الصوت الرقمي على Stereo PCM", "Set Digital Audio Output to Stereo PCM"),
                 Lang.t(this,
-                        "إذا كان تلفزيونك موصولًا بساوند بار: الإعدادات ← الصوت ← إخراج الصوت الرقمي ← PCM (صيغ Dolby/DTS تتجاوز الفلتر).",
-                        "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering)."));
+                        "إذا كان تلفزيونك موصولًا بساوند بار: الإعدادات ← الصوت ← إخراج الصوت الرقمي ← PCM (صيغ Dolby/DTS تتجاوز الفلتر). تذكير ثابت فقط — لا يتيح نظام التلفزيون للتطبيق قراءة هذا الإعداد.",
+                        "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps."));
         col.addView(pcmCard, rowLp(0));
 
         scroll.addView(wrap);
-        setContentView(TvOsUi.stageRoot(this, Lang.t(this, "فحص", "CHECK"), scroll));
+        setContentView(TvOsUi.stageRoot(this, scroll));
 
         SelfCheck.Result cached = SelfCheck.loadCached(this);
         render(cached);

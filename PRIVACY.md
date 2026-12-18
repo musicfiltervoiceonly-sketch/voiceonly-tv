@@ -1,6 +1,6 @@
 # Privacy Policy — Music Filter (`org.voiceonly.tv`)
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-18*
 
 ## Plain-Language Summary (English)
 
@@ -21,7 +21,12 @@
   - If you explicitly opt in to **Low-RAM Guard** (off by default): run `/data/local/tmp/voiceonly-lowram.sh`, which runs `am kill-all` and `am send-trim-memory` (`com.google.android.gms`, `com.android.systemui`) only when free RAM drops low.
   - **Uninstall Safely** stops the filter, helper, and opt-in Low-RAM Guard, removes all `/data/local/tmp/voiceonly-*` files, removes `org.voiceonly.tv` from the Doze whitelist, restores any saved `adb_allowed_connection_time`, and opens Android's standard uninstall dialog.
 - **Local-only device settings:** Language choice, benchmark results (`K=1` / `K=4`), opt-in Low-RAM Guard toggle, and your TV's local ADB keypair live strictly in app-private storage (`allowBackup="false"`) and are removed when you uninstall the app.
-- **Respects DRM:** Apps that disallow audio capture (`ALLOW_CAPTURE_BY_NONE`, such as Netflix, Disney+, or Shahid) are never bypassed; Music Filter steps aside automatically and plays normal audio.
+- **Respects app capture policies:** Whether a streaming app is filtered depends on its own Android audio policy; apps that disallow audio capture (`ALLOW_CAPTURE_BY_NONE`) are never bypassed, and Music Filter steps aside automatically so normal audio plays uninterrupted.
+
+### Terms of Use & Disclaimer
+- **Free, open-source software ("as-is"):** Music Filter is released free of charge under the MIT License without warranty of any kind. You install and use it at your own discretion.
+- **Best-effort live filtering:** Real-time background music reduction depends on the audio mix, each app's playback-capture policy, and your device hardware; results vary by video and app.
+- **Independent project:** Music Filter is an independent community project and is not affiliated with, sponsored by, or endorsed by Google, Android TV, or any TV manufacturer or streaming service. Support: `support@musicfilter.org` or `https://musicfilter.org/support/`.
 
 ---
 
@@ -35,4 +40,9 @@
 - **لا حسابات، لا إعلانات، لا تتبّع:** التطبيق مجاني ومفتوح المصدر بالكامل ولا يجمع أي بيانات استخدام أو معرّفات جهاز.
 - **لا اتصال بالإنترنت في الخلفية:** أثناء الفلترة اليومية لا يجري التطبيق أي اتصال خارجي. تُستخدم الشبكة فقط عند الضغط يدويًا على **«التحقق من التحديثات»** (مع تحقق صارم من بصمة SHA-256)، أو مؤقتًا على الشبكة المنزلية المحلية (`:47815`) عند فتح شاشة **«اقتران QR عبر الهاتف»**، بالإضافة إلى المنافذ الداخلية على نفس التلفزيون فقط (`127.0.0.1:47812` و`127.0.0.1:47816`).
 - **شفافية أوامر الإعداد المحلي والحذف الآمن:** بعد موافقتك لمرة واحدة على تصحيح الأخطاء المحلي، يمنح التطبيق نفسه صلاحيات التقاط الصوت المحلي (`PROJECT_MEDIA` و`RECORD_AUDIO`) واستثناء الخمول (`deviceidle whitelist`) والتشغيل التلقائي (`APP_AUTO_START`) — وفي وضع الاقتران اللاسلكي فقط يمنح `WRITE_SECURE_SETTINGS` ويضبط `adb_allowed_connection_time=0` (مع حفظ القيمة السابقة). عند استخدام **«الحذف الآمن»** يتم إيقاف المساعدين وحذف جميع الملفات المؤقتة وإزالة استثناء الخمول وإعادة `adb_allowed_connection_time` إلى قيمته الأصلية.
-- **احترام حماية الحقوق (DRM):** التطبيقات التي تمنع التقاط الصوت (مثل Netflix وShahid وDisney+) لا يتم تجاوزها؛ يتنحّى الفلتر تلقائيًا ويترك الصوت الطبيعي يعمل.
+- **احترام سياسات التطبيقات:** يعتمد تصفية تطبيقات البث على سياسة الصوت لكل تطبيق؛ التطبيقات التي تمنع التقاط الصوت (`ALLOW_CAPTURE_BY_NONE`) لا يتم تجاوزها، ويتنحّى الفلتر تلقائيًا ليترك الصوت الطبيعي يعمل.
+
+### شروط الاستخدام وإخلاء المسؤولية
+- **برنامج مجاني ومفتوح المصدر («كما هو»):** يُوزَّع فلتر الموسيقى مجاناً بموجب رخصة MIT دون أي ضمانات من أي نوع، ويكون التثبيت والاستخدام على مسؤوليتك الشخصية.
+- **تصفية فورية بأفضل جهد ممكن:** تعتمد جودة تقليل موسيقى الخلفية في الوقت الحقيقي على مزيج الصوت وسياسة التقاط الصوت لكل تطبيق وعتاد جهازك.
+- **مشروع مستقل:** فلتر الموسيقى مشروع مجتمعي مستقل ولا يتبع Google أو Android TV أو أي شركة مصنّعة للتلفزيونات أو خدمة بث. الدعم الفني: `support@musicfilter.org` أو `https://musicfilter.org/support/`.

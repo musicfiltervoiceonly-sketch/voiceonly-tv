@@ -7,7 +7,7 @@
 
 ---
 
-## Highlights (v2.1)
+## Highlights (v2.3)
 
 - **Real-time on-device neural filtering:** Runs a compact streaming GTCRN model (`clean_v5_75k`, `16 ch`, `2`-frame look-ahead) locally via ONNX Runtime + XNNPACK (1 thread, no busy-spinning).
 - **Automatic TV speed detection (`SelfCheck`):** On first launch, silently probes Android API (`>= 29`), `DynamicsProcessing` HAL support, and CPU latency in ~5 seconds — automatically picking **Low-Latency (`K=1`)** on fast TVs, **Lite (`K=4`)** on slower TVs, or failing safe on underpowered hardware.
@@ -15,8 +15,8 @@
   - **Route A (Android TV 10–12):** One-time local ADB (`127.0.0.1:5555`).
   - **Route B (Android TV 11–16 / Google TV 14+):** Built-in pure-Java TLS 1.3 + Ed25519 SPAKE2 Wireless Debugging with **Phone QR Pairing** and unattended reboot recovery (`WRITE_SECURE_SETTINGS`).
 - **One-click SHA-256 manual updater:** Zero background network pings — checks `latest.json` only when you press *Check for Updates* and verifies SHA-256 strictly before launching Android's installer.
-- **Bilingual Arabic (RTL) + English (LTR):** 3-window Espresso & Forged Gold editorial TV dashboard (`Home` · `Set Up` · `Tools`) with looping language wheel, built-in Privacy & Open-Source Licenses screen (`CreditsActivity`), opt-in Low-RAM Guard, 16 KB page-size alignment, and one-click **Uninstall Safely**.
-- **Fail-safe & DRM-respecting:** Original TV audio returns immediately if anything stops; DRM-protected apps (`ALLOW_CAPTURE_BY_NONE`, e.g., Netflix, Disney+, Shahid) are never bypassed.
+- **20 Languages (with RTL for Arabic, Urdu & Persian):** Clean 3-window **Madinah Dusk** TV dashboard (`Home` · `Set Up` · `Tools`) with circular Crisp Minimal Olive icon, first-run TV language auto-detection + looping 20-language wheel (no Auto clutter), instant toggle confirmation pulse, built-in Privacy, Terms & Open-Source Licenses screen (`CreditsActivity`), opt-in Low-RAM Guard, 16 KB page-size alignment, and one-click **Uninstall Safely**.
+- **Fail-safe & policy-respecting:** Original TV audio returns immediately if anything stops; streaming apps that set `ALLOW_CAPTURE_BY_NONE` are respected and stepped aside for automatically. External HDMI inputs into the TV bypass Android in hardware (filtered on Android TV / Google TV apps and HDMI Google TV boxes set to Stereo PCM).
 
 ---
 
@@ -25,7 +25,7 @@
 | Path | Description |
 |---|---|
 | `share/` | Android TV / Google TV app source (`org.voiceonly.tv`), ONNX models (`gtcrn_k1.onnx`, `gtcrn_simple.onnx`), `build.sh`, and `pack_usb.sh` |
-| `website/` | 20-language static website (silent visual signal diagram, TV compatibility checker, Route A/B install guides, `/privacy`, `/licenses`, `/latest.json`) |
+| `website/` | 20-language Madinah Dusk static website (silent visual signal diagram, 3-platform TV/PC/Phones download section, TV compatibility checker, Route A/B install guides, `/privacy` + `#terms`, `/licenses`, `/support`, `/latest.json`) |
 | `docs/tv-compatibility-matrix.md` | Smart TV, OS, and streaming box compatibility matrix (Tiers 1–4 + HDMI box workarounds) |
 | `docs/usb-manual/` | Print-ready bilingual Arabic & English FAT32 USB installation manuals |
 | `DATA.md` | Complete clean-licensed AI training dataset provenance, SHA-256 checksums, and attributions |

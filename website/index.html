@@ -25,8 +25,8 @@
 <meta name="twitter:title" content="Music Filter TV — Keep Voices, Remove Background Music Live">
 <meta name="twitter:description" content="Keep voices, remove background music live on Android TV &amp; Google TV. 100% free, open-source (MIT), offline on-device AI.">
 <meta name="twitter:image" content="https://musicfilter.org/og-card.png">
-<link rel="stylesheet" href="brand.css?v=3">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="brand.css?v=5">
+<link rel="stylesheet" href="styles.css?v=5">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,11 +47,11 @@
   "alternateName": "فلتر الموسيقى للتلفزيون",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Android TV 10, Android TV 11, Android TV 12, Android TV 14, Android TV 15, Android TV 16, Google TV",
-  "softwareVersion": "2.1",
+  "softwareVersion": "2.3",
   "url": "https://musicfilter.org/",
   "downloadUrl": "https://musicfilter.org/apk/",
   "installUrl": "https://musicfilter.org/install/",
-  "releaseNotes": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/tag/v2.1",
+  "releaseNotes": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/tag/v2.3",
   "codeRepository": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv",
   "license": "https://opensource.org/licenses/MIT",
   "isAccessibleForFree": true,
@@ -99,6 +99,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Runs natively on Android TV and Google TV 10 through 16 (Sony BRAVIA, TCL, Skyworth, Xiaomi Box, Google TV Streamer, Nvidia Shield, and more). Non-Android TVs (Samsung, LG, VIDAA) work 100% via any HDMI Google TV box set to Stereo PCM."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work on HDMI inputs (consoles, satellite boxes) or HDMI soundbars?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "HDMI inputs into your TV (game consoles, cable/satellite receivers, or external boxes on HDMI 1/2/3) cannot be filtered by a TV app because HDMI-in audio bypasses Android's audio mixer in hardware. However, HDMI output from an Android TV / Google TV streaming box into any TV works 100%, and HDMI ARC/eARC or Optical soundbars work as long as Digital Audio Output is set to Stereo PCM. For a Windows PC plugged into your TV over HDMI, our upcoming Windows PC filter processes audio before it leaves the PC."
       }
     },
     {
@@ -198,7 +206,7 @@
         <div class="cta-row">
           <a class="btn btn-primary" href="#download">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span data-i18n-html="home.ctaDownloadHtml">Download for TV (<span data-cfg="version">v2.1</span>)</span>
+            <span data-i18n-html="home.ctaDownloadHtml">Download for TV (<span data-cfg="version">v2.3</span>)</span>
           </a>
           <a class="btn btn-ghost" href="#checker">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
@@ -231,7 +239,7 @@
   <!-- Window 1: Download (3 Platforms: TV Live, PC & Phones Planned) -->
   <section id="download" class="win-pane" role="tabpanel" aria-labelledby="tab-download" data-win-pane="download">
     <div class="section-head">
-      <div class="section-eyebrow" data-i18n-html="home.dlEyebrowHtml">01 · Download · Release <span data-cfg="version">v2.1</span></div>
+      <div class="section-eyebrow" data-i18n-html="home.dlEyebrowHtml">01 · Download · Release <span data-cfg="version">v2.3</span></div>
       <h2 data-i18n="home.dlTitle">Download Music Filter</h2>
       <p data-i18n="home.dlSub">Available now for Android TV &amp; Google TV — with Windows PC and mobile planned next.</p>
     </div>
@@ -283,7 +291,7 @@
             <p style="margin:6px 0 0;color:var(--muted);font-size:13.5px" data-i18n-html="home.dl3DescHtml">Download onto a <strong>FAT32 USB drive</strong>, plug into your TV, and install in 2 clicks with <strong>File Manager+</strong>.</p>
           </div>
           <div>
-            <a class="btn btn-ghost btn-full" data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.1/VoiceOnly-TV-v2.1-USB-Kit.zip" data-i18n="home.dl3Btn">Download USB Kit (ZIP)</a>
+            <a class="btn btn-ghost btn-full" data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3-USB-Kit.zip" data-i18n="home.dl3Btn">Download USB Kit (ZIP)</a>
           </div>
         </div>
 
@@ -294,7 +302,7 @@
             <p style="margin:6px 0 0;color:var(--muted);font-size:13.5px" data-i18n-html="home.dl2DescHtml">Download on your phone, send with <strong>Send Files to TV</strong>, and install with <strong>File Manager+</strong>.</p>
           </div>
           <div>
-            <a class="btn btn-ghost btn-full" data-cfg-href="apkUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.1/VoiceOnly-TV-v2.1.apk" data-i18n="home.dl2Btn">Download APK (20 MB)</a>
+            <a class="btn btn-ghost btn-full" data-cfg-href="apkUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3.apk" data-i18n="home.dl2Btn">Download APK (20 MB)</a>
           </div>
         </div>
       </div>
@@ -478,6 +486,13 @@
         <summary data-i18n="home.faq3Q">Which TVs are supported?</summary>
         <div class="faq-body">
           <p data-i18n-html="home.faq3AHtml">Works natively on <strong>Android TV &amp; Google TV (10–16)</strong>. Samsung, LG, and VIDAA TVs work 100% with any HDMI Google TV box set to Stereo PCM. <a href="#checker">Check your TV above ↑</a></p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary data-i18n="home.faqHdmiQ">Does it work on HDMI inputs (consoles, satellite boxes) or HDMI soundbars?</summary>
+        <div class="faq-body">
+          <p data-i18n-html="home.faqHdmiAHtml"><strong>HDMI inputs into your TV (PS5/Xbox/Switch, satellite/cable boxes on HDMI 1/2/3): No.</strong> HDMI-in audio goes straight through the TV's hardware chip and bypasses Android's audio mixer completely, so no TV app can hear or filter it. <strong>HDMI out from an Android TV / Google TV box: Yes</strong> (works on any Samsung, LG, or VIDAA TV). <strong>HDMI ARC / eARC soundbars: Yes</strong> — set Digital Audio Output to <strong>Stereo PCM</strong>. <em>For a Windows PC connected over HDMI, our upcoming Windows PC filter handles audio on the PC before it reaches the TV.</em></p>
         </div>
       </details>
 

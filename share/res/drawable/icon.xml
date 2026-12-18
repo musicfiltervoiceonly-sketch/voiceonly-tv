@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Official #02 Roman · Walnut (Espresso & Forged Gold) brand emblem -->
+<!-- Official Madinah Dusk · Circular Crisp Minimal Olive brand emblem -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -8,8 +8,8 @@
     android:viewportHeight="128">
 
     <group>
-        <!-- Squircle clip (rx=28) -->
-        <clip-path android:pathData="M28,0 H100 A28,28 0 0 1 128,28 V100 A28,28 0 0 1 100,128 H28 A28,28 0 0 1 0,100 V28 A28,28 0 0 1 28,0 Z" />
+        <!-- Circular clip (r=62.5) -->
+        <clip-path android:pathData="M64,1.5 A62.5,62.5 0 1,1 63.99,1.5 Z" />
 
         <!-- 1. Espresso walnut stage -->
         <path android:pathData="M0,0 H128 V128 H0 Z">
@@ -20,8 +20,8 @@
                     android:startY="0"
                     android:endX="115"
                     android:endY="128">
-                    <item android:offset="0.0" android:color="#FF2A1F18" />
-                    <item android:offset="1.0" android:color="#FF120C08" />
+                    <item android:offset="0.0" android:color="#FF1C4C3A" />
+                    <item android:offset="1.0" android:color="#FF0E2A20" />
                 </gradient>
             </aapt:attr>
         </path>
@@ -54,6 +54,13 @@
             </aapt:attr>
         </path>
 
+        <!-- Circular inner hairline & cardinal architectural ticks -->
+        <path android:pathData="M64,8.5 A55.5,55.5 0 1,1 63.99,8.5 Z"
+            android:strokeColor="#4DE5BB5F" android:strokeWidth="1.05" />
+        <path android:fillColor="#94E5BB5F"
+            android:pathData="M64,6.2 L66.2,8.5 L64,10.8 L61.8,8.5 Z M64,117.2 L66.2,119.5 L64,121.8 L61.8,119.5 Z M6.2,64 L8.5,61.8 L10.8,64 L8.5,66.2 Z M117.2,64 L119.5,61.8 L121.8,64 L119.5,66.2 Z" />
+
+        <group android:pivotX="64" android:pivotY="64" android:scaleX="0.88" android:scaleY="0.88">
         <!-- 2. Rising fast-sweep forged-gold slash arc -->
         <path android:pathData="M5,83 Q54,58 102,27 Q58,67 9,88 Z" android:fillAlpha="0.68">
             <aapt:attr name="android:fillColor">
@@ -63,9 +70,9 @@
                     android:startY="88"
                     android:endX="102"
                     android:endY="27">
-                    <item android:offset="0.0" android:color="#00F2CC7C" />
-                    <item android:offset="0.48" android:color="#85F2CC7C" />
-                    <item android:offset="1.0" android:color="#EBF2CC7C" />
+                    <item android:offset="0.0" android:color="#00ECC975" />
+                    <item android:offset="0.48" android:color="#85ECC975" />
+                    <item android:offset="1.0" android:color="#EBECC975" />
                 </gradient>
             </aapt:attr>
         </path>
@@ -91,22 +98,22 @@
             <!-- 3D extrusion steps -->
             <group android:translateX="4.5" android:translateY="6.4">
                 <clip-path android:pathData="M-20,-20 L148,-20 L148,31.1 L-20,90.7 Z" />
-                <path android:fillColor="#CC69583E"
+                <path android:fillColor="#CC244639"
                     android:pathData="M21,87 L24,40 L19.5,37.5 V35.5 H33.5 L49.5,67 L65.5,35.5 H78.5 V37.5 L74,40 L76.5,87 L80,89.5 V91.5 H63.5 V89.5 L67,87 L65.5,50 L49.5,82 L33.5,50 L30.5,87 Z" />
             </group>
             <group android:translateX="2.8" android:translateY="4.0">
                 <clip-path android:pathData="M-20,-20 L148,-20 L148,31.1 L-20,90.7 Z" />
-                <path android:fillColor="#E069583E"
+                <path android:fillColor="#E0244639"
                     android:pathData="M21,87 L24,40 L19.5,37.5 V35.5 H33.5 L49.5,67 L65.5,35.5 H78.5 V37.5 L74,40 L76.5,87 L80,89.5 V91.5 H63.5 V89.5 L67,87 L65.5,50 L49.5,82 L33.5,50 L30.5,87 Z" />
             </group>
             <group android:translateX="1.4" android:translateY="2.0">
                 <clip-path android:pathData="M-20,-20 L148,-20 L148,31.1 L-20,90.7 Z" />
-                <path android:fillColor="#F069583E"
+                <path android:fillColor="#F0244639"
                     android:pathData="M21,87 L24,40 L19.5,37.5 V35.5 H33.5 L49.5,67 L65.5,35.5 H78.5 V37.5 L74,40 L76.5,87 L80,89.5 V91.5 H63.5 V89.5 L67,87 L65.5,50 L49.5,82 L33.5,50 L30.5,87 Z" />
             </group>
             <group android:translateX="0.55" android:translateY="0.78">
                 <clip-path android:pathData="M-20,-20 L148,-20 L148,31.1 L-20,90.7 Z" />
-                <path android:fillColor="#E0FFEFC7"
+                <path android:fillColor="#E0FFF0C8"
                     android:pathData="M21,87 L24,40 L19.5,37.5 V35.5 H33.5 L49.5,67 L65.5,35.5 H78.5 V37.5 L74,40 L76.5,87 L80,89.5 V91.5 H63.5 V89.5 L67,87 L65.5,50 L49.5,82 L33.5,50 L30.5,87 Z" />
             </group>
             <!-- Upper Roman M face -->
@@ -120,8 +127,8 @@
                             android:startY="35"
                             android:endX="48"
                             android:endY="92">
-                            <item android:offset="0.0" android:color="#FFFAF0DC" />
-                            <item android:offset="1.0" android:color="#FFD6BE94" />
+                            <item android:offset="0.0" android:color="#FFFAF4E8" />
+                            <item android:offset="1.0" android:color="#FFDFD1B7" />
                         </gradient>
                     </aapt:attr>
                 </path>
@@ -147,9 +154,9 @@
                 <path android:fillColor="#44000000" android:pathData="M74.9,57.0 L76.5,87.0 L80.0,89.5 L80.0,91.5 L63.5,91.5 L63.5,89.5 L67.0,87.0 L65.9,60.2 Z M59.2,62.6 L49.5,82.0 L42.7,68.4 Z M30.9,72.6 L30.1,79.9 L30.0,81.2 L29.9,82.5 L29.9,83.7 L29.8,84.8 L29.8,85.9 L29.7,86.9 L29.6,87.8 L29.4,88.6 L29.0,89.5 L28.6,90.3 L28.0,91.2 L27.3,92.0 L26.5,92.7 L25.6,93.5 L24.6,94.1 L23.6,94.7 L22.5,95.2 L21.4,95.6 L20.3,96.0 L19.2,96.2 L18.1,96.4 L17.0,96.4 L15.9,96.3 L14.9,96.2 L14.0,95.9 L13.1,95.6 L12.4,95.1 L11.7,94.6 L11.2,94.0 L10.8,93.4 L10.5,92.6 L10.3,91.9 L10.3,91.1 L10.4,90.2 L10.6,89.4 L11.0,88.5 L11.5,87.7 L12.0,86.8 L12.7,86.0 L13.5,85.2 L14.4,84.5 L15.4,83.9 L17.3,83.1 L18.9,82.2 L20.1,81.0 L21.0,79.5 L21.6,77.9 L21.9,76.0 L21.9,75.8 Z" />
             </group>
             <!-- Smooth 3D bronze extrusion -->
-            <path android:fillColor="#FF463724" android:pathData="M78.5,62.1 L80.1,92.1 L83.6,94.6 L83.6,96.6 L67.1,96.6 L67.1,94.6 L70.6,92.1 L69.5,65.3 Z M62.8,67.7 L53.1,87.1 L46.3,73.5 Z M34.5,77.7 L33.7,85.0 L33.6,86.3 L33.5,87.6 L33.5,88.8 L33.4,89.9 L33.4,91.0 L33.3,92.0 L33.2,92.9 L33.0,93.7 L32.6,94.6 L32.2,95.4 L31.6,96.3 L30.9,97.1 L30.1,97.8 L29.2,98.6 L28.2,99.2 L27.2,99.8 L26.1,100.3 L25.0,100.7 L23.9,101.1 L22.8,101.3 L21.7,101.5 L20.6,101.5 L19.5,101.4 L18.5,101.3 L17.6,101.0 L16.7,100.7 L16.0,100.2 L15.3,99.7 L14.8,99.1 L14.4,98.5 L14.1,97.7 L13.9,97.0 L13.9,96.2 L14.0,95.3 L14.2,94.5 L14.6,93.6 L15.1,92.8 L15.6,91.9 L16.3,91.1 L17.1,90.3 L18.0,89.6 L19.0,89.0 L20.9,88.2 L22.5,87.3 L23.7,86.1 L24.6,84.6 L25.2,83.0 L25.5,81.1 L25.5,80.9 Z" />
-            <path android:fillColor="#FF463724" android:pathData="M80.0,91.5 L63.5,91.5 L67.1,96.6 L83.6,96.6 Z M29.0,89.5 L28.6,90.3 L28.0,91.2 L27.3,92.0 L26.5,92.7 L25.6,93.5 L24.6,94.1 L23.6,94.7 L22.5,95.2 L21.4,95.6 L20.3,96.0 L19.2,96.2 L18.1,96.4 L17.0,96.4 L15.9,96.3 L14.9,96.2 L14.0,95.9 L13.1,95.6 L12.4,95.1 L11.7,94.6 L11.2,94.0 L14.8,99.1 L15.3,99.7 L16.0,100.2 L16.7,100.7 L17.6,101.0 L18.5,101.3 L19.5,101.4 L20.6,101.5 L21.7,101.5 L22.8,101.3 L23.9,101.1 L25.0,100.7 L26.1,100.3 L27.2,99.8 L28.2,99.2 L29.2,98.6 L30.1,97.8 L30.9,97.1 L31.6,96.3 L32.2,95.4 L32.6,94.6 Z" />
-            <path android:fillColor="#FF634F34" android:pathData="M74.9,57.0 L76.5,87.0 L80.1,92.1 L78.5,62.1 Z M80.0,89.5 L80.0,91.5 L83.6,96.6 L83.6,94.6 Z M59.2,62.6 L49.5,82.0 L53.1,87.1 L62.8,67.7 Z M30.9,72.6 L30.1,79.9 L30.0,81.2 L29.9,82.5 L29.9,83.7 L29.8,84.8 L29.8,85.9 L29.7,86.9 L29.6,87.8 L29.4,88.6 L29.0,89.5 L32.6,94.6 L33.0,93.7 L33.2,92.9 L33.3,92.0 L33.4,91.0 L33.4,89.9 L33.5,88.8 L33.5,87.6 L33.6,86.3 L33.7,85.0 L34.5,77.7 Z" />
+            <path android:fillColor="#FF132C22" android:pathData="M78.5,62.1 L80.1,92.1 L83.6,94.6 L83.6,96.6 L67.1,96.6 L67.1,94.6 L70.6,92.1 L69.5,65.3 Z M62.8,67.7 L53.1,87.1 L46.3,73.5 Z M34.5,77.7 L33.7,85.0 L33.6,86.3 L33.5,87.6 L33.5,88.8 L33.4,89.9 L33.4,91.0 L33.3,92.0 L33.2,92.9 L33.0,93.7 L32.6,94.6 L32.2,95.4 L31.6,96.3 L30.9,97.1 L30.1,97.8 L29.2,98.6 L28.2,99.2 L27.2,99.8 L26.1,100.3 L25.0,100.7 L23.9,101.1 L22.8,101.3 L21.7,101.5 L20.6,101.5 L19.5,101.4 L18.5,101.3 L17.6,101.0 L16.7,100.7 L16.0,100.2 L15.3,99.7 L14.8,99.1 L14.4,98.5 L14.1,97.7 L13.9,97.0 L13.9,96.2 L14.0,95.3 L14.2,94.5 L14.6,93.6 L15.1,92.8 L15.6,91.9 L16.3,91.1 L17.1,90.3 L18.0,89.6 L19.0,89.0 L20.9,88.2 L22.5,87.3 L23.7,86.1 L24.6,84.6 L25.2,83.0 L25.5,81.1 L25.5,80.9 Z" />
+            <path android:fillColor="#FF132C22" android:pathData="M80.0,91.5 L63.5,91.5 L67.1,96.6 L83.6,96.6 Z M29.0,89.5 L28.6,90.3 L28.0,91.2 L27.3,92.0 L26.5,92.7 L25.6,93.5 L24.6,94.1 L23.6,94.7 L22.5,95.2 L21.4,95.6 L20.3,96.0 L19.2,96.2 L18.1,96.4 L17.0,96.4 L15.9,96.3 L14.9,96.2 L14.0,95.9 L13.1,95.6 L12.4,95.1 L11.7,94.6 L11.2,94.0 L14.8,99.1 L15.3,99.7 L16.0,100.2 L16.7,100.7 L17.6,101.0 L18.5,101.3 L19.5,101.4 L20.6,101.5 L21.7,101.5 L22.8,101.3 L23.9,101.1 L25.0,100.7 L26.1,100.3 L27.2,99.8 L28.2,99.2 L29.2,98.6 L30.1,97.8 L30.9,97.1 L31.6,96.3 L32.2,95.4 L32.6,94.6 Z" />
+            <path android:fillColor="#FF1F4134" android:pathData="M74.9,57.0 L76.5,87.0 L80.1,92.1 L78.5,62.1 Z M80.0,89.5 L80.0,91.5 L83.6,96.6 L83.6,94.6 Z M59.2,62.6 L49.5,82.0 L53.1,87.1 L62.8,67.7 Z M30.9,72.6 L30.1,79.9 L30.0,81.2 L29.9,82.5 L29.9,83.7 L29.8,84.8 L29.8,85.9 L29.7,86.9 L29.6,87.8 L29.4,88.6 L29.0,89.5 L32.6,94.6 L33.0,93.7 L33.2,92.9 L33.3,92.0 L33.4,91.0 L33.4,89.9 L33.5,88.8 L33.5,87.6 L33.6,86.3 L33.7,85.0 L34.5,77.7 Z" />
             <!-- Lower Roman M + seamless musical note face -->
             <path android:pathData="M74.9,57.0 L76.5,87.0 L80.0,89.5 L80.0,91.5 L63.5,91.5 L63.5,89.5 L67.0,87.0 L65.9,60.2 Z M59.2,62.6 L49.5,82.0 L42.7,68.4 Z M30.9,72.6 L30.1,79.9 L30.0,81.2 L29.9,82.5 L29.9,83.7 L29.8,84.8 L29.8,85.9 L29.7,86.9 L29.6,87.8 L29.4,88.6 L29.0,89.5 L28.6,90.3 L28.0,91.2 L27.3,92.0 L26.5,92.7 L25.6,93.5 L24.6,94.1 L23.6,94.7 L22.5,95.2 L21.4,95.6 L20.3,96.0 L19.2,96.2 L18.1,96.4 L17.0,96.4 L15.9,96.3 L14.9,96.2 L14.0,95.9 L13.1,95.6 L12.4,95.1 L11.7,94.6 L11.2,94.0 L10.8,93.4 L10.5,92.6 L10.3,91.9 L10.3,91.1 L10.4,90.2 L10.6,89.4 L11.0,88.5 L11.5,87.7 L12.0,86.8 L12.7,86.0 L13.5,85.2 L14.4,84.5 L15.4,83.9 L17.3,83.1 L18.9,82.2 L20.1,81.0 L21.0,79.5 L21.6,77.9 L21.9,76.0 L21.9,75.8 Z">
                 <aapt:attr name="android:fillColor">
@@ -159,8 +166,8 @@
                         android:startY="54"
                         android:endX="48"
                         android:endY="96">
-                        <item android:offset="0.0" android:color="#FFD2BC96" />
-                        <item android:offset="1.0" android:color="#FF967E59" />
+                        <item android:offset="0.0" android:color="#FFD5C6AA" />
+                        <item android:offset="1.0" android:color="#FFA99675" />
                     </gradient>
                 </aapt:attr>
             </path>
@@ -171,7 +178,7 @@
                 android:strokeLineJoin="round" />
             <path
                 android:pathData="M65.9,60.2 L74.9,57.0 M42.7,68.4 L59.2,62.6 M21.9,75.8 L30.9,72.6"
-                android:strokeColor="#FFFFEFC7"
+                android:strokeColor="#FFFFF0C8"
                 android:strokeWidth="1.15"
                 android:strokeLineCap="round" />
             <group android:pivotX="16.8" android:pivotY="87.2" android:rotation="-24">
@@ -191,15 +198,15 @@
             </group>
             <!-- Bronze 3D extrusions -->
             <group android:translateX="2.9" android:translateY="4.5">
-                <path android:fillColor="#FF402804"
+                <path android:fillColor="#FF432C08"
                     android:pathData="M0,43 L-5.2,24 L-5.2,-9 L-14.5,-9 L-11,-15.5 L-5.2,-15.5 L-5.2,-20.5 C-5.2,-33 2,-40 13.5,-40 C18.2,-40 21.5,-36.8 21.5,-32.8 C21.5,-29.2 19,-26.8 15.8,-26.8 C13.4,-26.8 11.6,-28.3 11.3,-30.5 C6.2,-30.5 3.6,-27.4 3.6,-20.2 L3.6,-15.5 L14.5,-15.5 L11,-9 L3.6,-9 L3.6,24 Z" />
             </group>
             <group android:translateX="1.8" android:translateY="2.8">
-                <path android:fillColor="#FF402804"
+                <path android:fillColor="#FF432C08"
                     android:pathData="M0,43 L-5.2,24 L-5.2,-9 L-14.5,-9 L-11,-15.5 L-5.2,-15.5 L-5.2,-20.5 C-5.2,-33 2,-40 13.5,-40 C18.2,-40 21.5,-36.8 21.5,-32.8 C21.5,-29.2 19,-26.8 15.8,-26.8 C13.4,-26.8 11.6,-28.3 11.3,-30.5 C6.2,-30.5 3.6,-27.4 3.6,-20.2 L3.6,-15.5 L14.5,-15.5 L11,-9 L3.6,-9 L3.6,24 Z" />
             </group>
             <group android:translateX="0.7" android:translateY="1.1">
-                <path android:fillColor="#FF402804"
+                <path android:fillColor="#FF432C08"
                     android:pathData="M0,43 L-5.2,24 L-5.2,-9 L-14.5,-9 L-11,-15.5 L-5.2,-15.5 L-5.2,-20.5 C-5.2,-33 2,-40 13.5,-40 C18.2,-40 21.5,-36.8 21.5,-32.8 C21.5,-29.2 19,-26.8 15.8,-26.8 C13.4,-26.8 11.6,-28.3 11.3,-30.5 C6.2,-30.5 3.6,-27.4 3.6,-20.2 L3.6,-15.5 L14.5,-15.5 L11,-9 L3.6,-9 L3.6,24 Z" />
             </group>
             <!-- Forged-gold light face -->
@@ -211,8 +218,8 @@
                         android:startY="-40"
                         android:endX="6"
                         android:endY="43">
-                        <item android:offset="0.0" android:color="#FFFFF6D4" />
-                        <item android:offset="1.0" android:color="#FFE3B352" />
+                        <item android:offset="0.0" android:color="#FFFFF7D8" />
+                        <item android:offset="1.0" android:color="#FFE5BB5F" />
                     </gradient>
                 </aapt:attr>
             </path>
@@ -225,8 +232,8 @@
                         android:startY="-15.5"
                         android:endX="3.6"
                         android:endY="43">
-                        <item android:offset="0.0" android:color="#FFBA8525" />
-                        <item android:offset="1.0" android:color="#FF734D0C" />
+                        <item android:offset="0.0" android:color="#FFBD8A2B" />
+                        <item android:offset="1.0" android:color="#FF7D5612" />
                     </gradient>
                 </aapt:attr>
             </path>
@@ -246,15 +253,16 @@
                 android:strokeColor="#47FFFFFF"
                 android:strokeWidth="0.75" />
         </group>
+        </group>
     </group>
 
-    <!-- Outer beveled squircle rim -->
+    <!-- Outer beveled circular rim -->
     <path
-        android:pathData="M28,1.5 H100 A26.5,26.5 0 0 1 126.5,28 V100 A26.5,26.5 0 0 1 100,126.5 H28 A26.5,26.5 0 0 1 1.5,100 V28 A26.5,26.5 0 0 1 28,1.5 Z"
-        android:strokeColor="#42E8C688"
-        android:strokeWidth="1.8" />
+        android:pathData="M64,1.8 A62.2,62.2 0 1,1 63.99,1.8 Z"
+        android:strokeColor="#94E5BB5F"
+        android:strokeWidth="1.9" />
     <path
-        android:pathData="M28,3.2 H100 A24.8,24.8 0 0 1 124.8,28 V100 A24.8,24.8 0 0 1 100,124.8 H28 A24.8,24.8 0 0 1 3.2,100 V28 A24.8,24.8 0 0 1 28,3.2 Z"
-        android:strokeColor="#10FFFFFF"
+        android:pathData="M64,3.7 A60.3,60.3 0 1,1 63.99,3.7 Z"
+        android:strokeColor="#24FFFAF0"
         android:strokeWidth="0.9" />
 </vector>
