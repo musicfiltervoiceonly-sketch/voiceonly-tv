@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="install.title">Install Guide — Music Filter TV (Android TV &amp; Google TV)</title>
-<meta name="description" content="Install and set up Music Filter TV on Android TV &amp; Google TV (10–16) in under 3 minutes — Downloader, phone transfer, or FAT32 USB, plus Route A and Route B QR Pairing.">
+<meta name="description" content="Install and set up Music Filter TV on Android TV &amp; Google TV (10–16) in under 3 minutes — TV-only 3-tab guide with real screenshots and screen-recorded walkthrough videos.">
 <meta name="theme-color" content="#c5b8a2">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48x48.png">
@@ -22,9 +22,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../brand.css?v=6">
 <link rel="stylesheet" href="../styles.css?v=6">
+<link rel="stylesheet" href="guide.css?v=2">
 <script src="../config.js?v=6"></script>
 <script src="../i18n.js?v=6"></script>
 <script src="../locales/ar.js?v=6"></script>
+<script src="guide.js?v=6" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content" data-i18n="common.skip">Skip to main content</a>
@@ -74,110 +76,164 @@
     <p data-i18n="install.lead">Set up once in under 3 minutes with no computer — afterwards Music Filter starts and recovers automatically after every TV reboot.</p>
   </header>
 
-  <!-- Step 1: Install APK (Best Picks — Ultra-Simple Walkthrough) -->
-  <section class="card step-card">
-    <div class="step-heading">
-      <span class="step-badge" aria-hidden="true">01</span>
-      <h2 data-i18n="install.s1Title">Step 1 — Get Music Filter onto Your TV (Pick One Easy Way)</h2>
+  <!-- Core 3-Tab Visual TV-Only Guide -->
+  <section class="guide-shell" id="visual-guide" aria-label="3-Tab Visual Install Guide">
+    <div class="guide-os-bar">
+      <div class="guide-os-pills">
+        <span class="os-pill active"><span class="dot" aria-hidden="true"></span><span id="g-os-ready">Google TV 14 (متوفر الآن)</span></span>
+      </div>
+      <span style="color:var(--muted);font-size:.88rem" id="g-os-note"></span>
     </div>
-    <div class="grid-3">
-      <div class="sub-card">
-        <h3 style="color:var(--green)" data-i18n="install.s1aTitle">Best Pick A — TV Browser + File Manager+</h3>
-        <ol class="step-list">
-          <li data-i18n-html="install.s1a1Html">Open your TV's <strong>Google Play Store</strong> → install <strong>Downloader</strong> (orange icon, or <strong>TV Bro</strong>) and <strong>File Manager+</strong> (both free).</li>
-          <li data-i18n-html="install.s1a2Html">Open <strong>Downloader</strong> → click the link box → type <code data-cfg="shortDisplayUrl">musicfilter.org/apk</code> → press <strong>Go</strong> and wait 5 seconds for the download to finish.</li>
-          <li data-i18n-html="install.s1a3Html">Open <strong>File Manager+</strong> → press <strong>Allow</strong> → open <strong>Downloads</strong> → click the APK file. If asked about <em>"Install unknown apps"</em>: click <strong>Settings</strong> → flip <strong>File Manager+</strong> ON → press <strong>Back</strong> → click <strong>Install</strong> → <strong>Open</strong>!</li>
-        </ol>
-      </div>
-      <div class="sub-card">
-        <h3 style="color:var(--amber)" data-i18n="install.s1cTitle">Best Pick B — USB Stick + File Manager+</h3>
-        <ol class="step-list">
-          <li data-i18n-html="install.s1c1Html">Format a USB stick as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them), then download the <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3-USB-Kit.zip">USB Kit (ZIP)</a> on your phone/PC and copy the APK onto the USB stick.</li>
-          <li data-i18n-html="install.s1c2Html">Plug the USB stick into the back or side of your TV. Open your TV's <strong>Google Play Store</strong> and install <strong>File Manager+</strong> (free).</li>
-          <li data-i18n-html="install.s1c3Html">Open <strong>File Manager+</strong> → press <strong>Allow</strong> (<em>All files access</em>) → click your <strong>USB drive</strong> → click the APK file → if asked, allow <em>Install unknown apps</em> → click <strong>Install</strong> → <strong>Open</strong>!</li>
-        </ol>
-      </div>
-      <div class="sub-card">
-        <h3 style="color:var(--brand-secondary-light)" data-i18n="install.s1bTitle">Option C — From Phone (Send Files to TV)</h3>
-        <ol class="step-list">
-          <li data-i18n-html="install.s1b1Html">Download <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">MusicFilter-TV-v2.3.apk</code></a> on your phone.</li>
-          <li data-i18n-html="install.s1b2Html">Install <strong>Send Files to TV</strong> on both phone &amp; TV (same Wi-Fi), then tap <strong>Send</strong> on phone and <strong>Receive</strong> on TV.</li>
-          <li data-i18n-html="install.s1b3Html">Open <strong>File Manager+</strong> on your TV → open <strong>Downloads</strong> → click the APK file and press <strong>Install</strong> → <strong>Open</strong>!</li>
-        </ol>
+
+    <div class="guide-tabs-wrap">
+      <div class="guide-tabs" role="tablist" aria-label="TV Setup Steps">
+        <button id="btn-tab-1" class="guide-tab active" role="tab" aria-selected="true" aria-controls="tab-1" tabindex="0" data-tab="tab-1" type="button">
+          <span class="guide-tab-num" id="g-tab-1-num">١</span>
+          <span class="guide-tab-title" id="g-tab-1-title">تثبيت التطبيق</span>
+        </button>
+        <button id="btn-tab-2" class="guide-tab" role="tab" aria-selected="false" aria-controls="tab-2" tabindex="-1" data-tab="tab-2" type="button">
+          <span class="guide-tab-num" id="g-tab-2-num">٢</span>
+          <span class="guide-tab-title" id="g-tab-2-title">وضع المطوّر</span>
+        </button>
+        <button id="btn-tab-3" class="guide-tab" role="tab" aria-selected="false" aria-controls="tab-3" tabindex="-1" data-tab="tab-3" type="button">
+          <span class="guide-tab-num" id="g-tab-3-num">٣</span>
+          <span class="guide-tab-title" id="g-tab-3-title">تشغيل الفلتر</span>
+        </button>
       </div>
     </div>
-  </section>
 
-  <!-- Step 2: Unlock Developer Options (Super Easy From-Scratch Walkthrough) -->
-  <section class="card step-card">
-    <div class="step-heading">
-      <span class="step-badge blue" aria-hidden="true">02</span>
-      <h2 data-i18n="install.s2Title">Step 2 — Unlock the Hidden TV Menu (One Time Only · 30 Seconds)</h2>
-    </div>
-    <p style="color:var(--muted);margin-top:0" data-i18n-html="install.s2IntroHtml">Open <strong>Music Filter</strong> — it starts on the <strong>Home</strong> tab and silently checks your TV for 5 seconds. Now press Right on your remote to open <strong>Set Up</strong> → press Down → click <strong>Open TV Settings</strong>:</p>
-    <ol class="step-list">
-      <li data-i18n-html="install.s2Step1Html">In TV Settings, click <strong>System</strong> (Google TV) or <strong>Device Preferences</strong> (Android TV), then click <strong>About</strong>.</li>
-      <li data-i18n-html="install.s2Step2Html">Scroll down to <strong>Build</strong> (or <strong>Android TV OS build</strong>) and press <strong>OK 7 times in a row</strong> until the screen says <em>"You are now a developer!"</em>.</li>
-    </ol>
-  </section>
-
-  <!-- Step 3: Route A vs Route B Tabs -->
-  <section class="card step-card" id="routes">
-    <div class="step-heading">
-      <span class="step-badge" aria-hidden="true">03</span>
-      <h2 data-i18n="install.s3Title">Step 3 — Turn Music Filter ON (Pick Your TV's Android Version)</h2>
-    </div>
-    <div class="tabs" role="tablist" aria-label="Android TV activation routes">
-      <button id="tab-route-a" class="tab-btn active" role="tab" aria-selected="true" aria-controls="route-a" tabindex="0" data-tab="route-a" type="button" data-i18n="install.tabA">Route A — Android TV 10 / 11 / 12 (Standard)</button>
-      <button id="tab-route-b" class="tab-btn" role="tab" aria-selected="false" aria-controls="route-b" tabindex="-1" data-tab="route-b" type="button" data-i18n="install.tabB">Route B — Android TV 14 / 15 / 16 (Wireless QR Pairing)</button>
-    </div>
-
-    <div id="route-a" class="tab-panel active" role="tabpanel" aria-labelledby="tab-route-a" tabindex="0">
-      <p style="color:var(--muted)" data-i18n-html="install.routeAIntroHtml">For most <strong>Sony BRAVIA (10/12)</strong>, <strong>TCL (11/12)</strong>, <strong>Skyworth</strong>, <strong>Haier / Sharp / Wansa (11/12)</strong>, <strong>Nvidia Shield</strong>, and <strong>EQ KM7 Plus</strong> devices:</p>
-      <ol class="step-list">
-        <li data-i18n-html="install.routeA1Html">Press <strong>Back</strong> once to leave <em>About</em> → scroll down and open <strong>Developer options</strong> → switch <strong>USB debugging</strong> ON (and <strong>Network debugging</strong> if listed).</li>
-        <li data-i18n-html="install.routeA2Html">Press the <strong>Home</strong> button on your remote → open <strong>Music Filter</strong> → switch to <strong>Set Up</strong> → click <strong>Connect &amp; Start Filter</strong> (or turn ON the switch on Home).</li>
-        <li data-i18n-html="install.routeA3Html">A popup asks <em>"Allow USB debugging?"</em> → check <strong>"Always allow from this computer"</strong> → press <strong>OK</strong>.</li>
-      </ol>
-      <div class="callout ok" data-i18n-html="install.routeADoneHtml"><strong>All Done!</strong> The top badge turns <strong>Green ("Connected")</strong>. Press Home, open YouTube, and enjoy — Music Filter auto-restarts after every TV reboot!</div>
-    </div>
-
-    <div id="route-b" class="tab-panel" role="tabpanel" aria-labelledby="tab-route-b" tabindex="0" hidden>
-      <p style="color:var(--muted)" data-i18n-html="install.routeBIntroHtml">For <strong>Android TV 14 / 15 / 16</strong> devices including <strong>Xiaomi TV Box S (2nd/3rd Gen)</strong>, <strong>Google TV Streamer 4K</strong>, <strong>Chromecast (Android 14)</strong>, <strong>Walmart Onn 4K/Pro/Plus</strong>, and 2024–2026 Android 14 TVs:</p>
-      <ol class="step-list">
-        <li data-i18n-html="install.routeB1Html">Open <strong>Music Filter</strong> → press Right to open <strong>Set Up</strong> → click <strong>Wireless QR Pairing</strong>. A QR code appears on your TV.</li>
-        <li data-i18n-html="install.routeB2Html">Point your <strong>phone camera</strong> (on the same Wi-Fi) at the QR code and tap the link — leave that page open on your phone.</li>
-        <li data-i18n-html="install.routeB3Html">On your TV, click <strong>Open TV Settings</strong> → <strong>Developer options</strong> → turn <strong>Wireless debugging</strong> ON → click <strong>Pair device with pairing code</strong> and <strong>KEEP that 6-digit popup open on your TV!</strong></li>
-        <li data-i18n-html="install.routeB4Html">Type those <strong>6 digits</strong> on your phone and tap <strong>Pair TV Now</strong> — you'll hear a chime, the top badge turns <strong>Green ("Connected")</strong>, and reboot recovery (<code>WRITE_SECURE_SETTINGS</code>) is enabled automatically!</li>
-      </ol>
-      <div class="callout warn" data-i18n-html="install.routeBEthHtml"><strong>Important Android TV 14+ Ethernet Rule:</strong> Android TV 14 disables <em>Wireless Debugging</em> whenever Wi-Fi is switched OFF — even while plugged into Ethernet. <strong>Leave Wi-Fi toggled ON</strong> in TV Network Settings.</div>
-    </div>
-
-    <div class="callout warn" style="margin-bottom:0" data-i18n-html="install.devWarnHtml"><strong>Keep "Developer options" turned ON:</strong> Switching Developer options OFF later disables debugging automatically. If the "Allow USB debugging" dialog fails to appear on Route A, toggle USB debugging OFF → ON and press Retry.</div>
-  </section>
-
-  <!-- Step 4: Stereo PCM & DRM & Safe Uninstall -->
-  <section class="grid-2" style="padding-top:6px">
-    <div class="card">
-      <div class="step-heading">
-        <span class="step-badge blue" aria-hidden="true">04</span>
-        <h2 data-i18n="install.s4Title">Soundbar / HDMI-ARC: Use Stereo PCM</h2>
+    <!-- TAB 1: Install the APK -->
+    <div id="tab-1" class="guide-panel active" role="tabpanel" aria-labelledby="btn-tab-1" tabindex="0">
+      <div class="guide-block">
+        <div class="guide-block-head">
+          <h2 id="g-t1-play-title"></h2>
+          <span class="guide-tag" id="g-t1-play-tag"></span>
+        </div>
+        <p class="guide-block-lead" id="g-t1-play-lead"></p>
+        <div class="shot-grid" id="g-t1-play-shots"></div>
       </div>
-      <p style="color:var(--muted)" data-i18n-html="install.s4Body1Html">If you use a soundbar or AV receiver over HDMI ARC/eARC or Optical, set Digital Audio Output on your TV/streaming box to <strong>Stereo PCM</strong> instead of Dolby/DTS Passthrough. Raw bitstream bypasses Android's software mixer so <code>AudioPlaybackCapture</code> cannot hear it.</p>
-      <p style="color:var(--muted)" data-i18n-html="install.s4HdmiInHtml"><strong>External HDMI inputs (consoles, satellite/cable boxes on HDMI 1/2/3):</strong> Audio coming <em>into</em> your TV over HDMI bypasses Android completely in hardware, so the TV app cannot filter external HDMI devices — it filters apps running on Android TV / Google TV itself (or on an HDMI Google TV box plugged into any TV).</p>
-      <p style="color:var(--muted);margin-bottom:0" data-i18n-html="install.s4Body2Html"><strong>Verify immediately:</strong> Run <em>Hardware Self-Check</em> inside the app to silently verify Android API, DynamicsProcessing HAL, and TV CPU speed.</p>
+
+      <div class="guide-block">
+        <div class="guide-block-head">
+          <h2 id="g-t1-vid-title"></h2>
+          <span class="guide-tag" id="g-t1-vid-tag"></span>
+        </div>
+        <p class="guide-block-lead" id="g-t1-vid-lead"></p>
+        <div class="video-stage">
+          <video id="g-vid-t1" controls playsinline preload="metadata" muted></video>
+          <div class="video-meta" id="g-t1-vid-meta"></div>
+        </div>
+        <div class="shot-grid" id="g-t1-shots"></div>
+
+        <details class="alt-details">
+          <summary id="g-t1-alt-summary">Alternative Install Methods (FAT32 USB Drive or Phone Transfer)</summary>
+          <div class="alt-details-body grid-2">
+            <div class="sub-card">
+              <h3 style="color:var(--amber)" data-i18n="install.s1cTitle">Best Pick B — USB Stick + File Manager+</h3>
+              <ol class="step-list">
+                <li data-i18n-html="install.s1c1Html">Format a USB stick as <strong>FAT32</strong> (avoid <code>exFAT</code>/<code>NTFS</code> — many TVs hide them), then download the <a data-cfg-href="usbKitUrl" href="https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3-USB-Kit.zip">USB Kit (ZIP)</a> on your phone/PC and copy the APK onto the USB stick.</li>
+                <li data-i18n-html="install.s1c2Html">Plug the USB stick into the back or side of your TV. Open your TV's <strong>Google Play Store</strong> and install <strong>File Manager+</strong> (free).</li>
+                <li data-i18n-html="install.s1c3Html">Open <strong>File Manager+</strong> → press <strong>Allow</strong> (<em>All files access</em>) → click your <strong>USB drive</strong> → click the APK file → if asked, allow <em>Install unknown apps</em> → click <strong>Install</strong> → <strong>Open</strong>!</li>
+              </ol>
+            </div>
+            <div class="sub-card">
+              <h3 style="color:var(--brand-secondary-light)" data-i18n="install.s1bTitle">Option C — From Phone (Send Files to TV)</h3>
+              <ol class="step-list">
+                <li data-i18n-html="install.s1b1Html">Download <a data-cfg-href="apkUrl" href="../apk/"><code data-cfg="apkFilename">MusicFilter-TV-v2.3.apk</code></a> on your phone.</li>
+                <li data-i18n-html="install.s1b2Html">Install <strong>Send Files to TV</strong> on both phone &amp; TV (same Wi-Fi), then tap <strong>Send</strong> on phone and <strong>Receive</strong> on TV.</li>
+                <li data-i18n-html="install.s1b3Html">Open <strong>File Manager+</strong> on your TV → open <strong>Downloads</strong> → click the APK file and press <strong>Install</strong> → <strong>Open</strong>!</li>
+              </ol>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="step-heading">
-        <span class="step-badge" aria-hidden="true">✓</span>
-        <h2 data-i18n="install.s5Title">DRM Apps &amp; Safe Uninstall</h2>
+    <!-- TAB 2: Developer Mode & USB Debugging -->
+    <div id="tab-2" class="guide-panel" role="tabpanel" aria-labelledby="btn-tab-2" tabindex="0" hidden>
+      <div class="guide-block">
+        <div class="guide-block-head">
+          <h2 id="g-t2-title"></h2>
+          <span class="guide-tag" id="g-t2-tag"></span>
+        </div>
+        <p class="guide-block-lead" id="g-t2-lead"></p>
+        <div class="video-stage">
+          <video id="g-vid-t2" controls playsinline preload="metadata" muted></video>
+          <div class="video-meta" id="g-t2-vid-meta"></div>
+        </div>
+        <div class="shot-grid" id="g-t2-shots"></div>
+        <div class="callout ok" style="margin-top:16px" id="g-t2-wireless-note"></div>
+        <div class="callout warn" style="margin-bottom:0" data-i18n-html="install.devWarnHtml"><strong>Keep "Developer options" turned ON:</strong> Switching Developer options OFF later disables debugging automatically.</div>
       </div>
-      <p style="color:var(--muted)" data-i18n-html="install.s5Body1Html">Whether a streaming app is filtered depends on its own Android audio policy. Streaming apps that allow standard stereo PCM capture are filtered live; if an app sets <code>ALLOW_CAPTURE_BY_NONE</code>, Music Filter respects that policy and steps aside automatically for normal audio.</p>
-      <p style="color:var(--muted);margin-bottom:0" data-i18n-html="install.s5Body2Html"><strong>Clean removal anytime:</strong> Press <em>Uninstall Safely</em> inside Music Filter to stop helpers and wipe all temporary files before uninstalling.</p>
+    </div>
+
+    <!-- TAB 3: Enable Music Filter & Troubleshooting -->
+    <div id="tab-3" class="guide-panel" role="tabpanel" aria-labelledby="btn-tab-3" tabindex="0" hidden>
+      <div class="guide-block" id="routes">
+        <div class="guide-block-head">
+          <h2 id="g-t3-title"></h2>
+          <span class="guide-tag" id="g-t3-tag"></span>
+        </div>
+        <p class="guide-block-lead" id="g-t3-lead"></p>
+        <div class="video-stage">
+          <video id="g-vid-t3" controls playsinline preload="metadata" muted></video>
+          <div class="video-meta" id="g-t3-vid-meta"></div>
+        </div>
+        <div class="shot-grid" id="g-t3-shots"></div>
+
+        <details class="alt-details" id="route-b-details">
+          <summary id="g-t3-routeb-summary">Route B — Wireless Phone QR Pairing (Android TV / Google TV 12–16)</summary>
+          <div class="alt-details-body">
+            <p style="color:var(--muted);margin-top:0" data-i18n-html="install.routeBIntroHtml">For <strong>Android TV 14 / 15 / 16</strong> devices including <strong>Xiaomi TV Box S (2nd/3rd Gen)</strong>, <strong>Google TV Streamer 4K</strong>, <strong>Chromecast (Android 14)</strong>, <strong>Walmart Onn 4K/Pro/Plus</strong>, and 2024–2026 Android 14 TVs:</p>
+            <ol class="step-list">
+              <li data-i18n-html="install.routeB1Html">Open <strong>Music Filter</strong> → press Right to open <strong>Set Up</strong> → click <strong>Wireless QR Pairing</strong>. A QR code appears on your TV.</li>
+              <li data-i18n-html="install.routeB2Html">Point your <strong>phone camera</strong> (on the same Wi-Fi) at the QR code and tap the link — leave that page open on your phone.</li>
+              <li data-i18n-html="install.routeB3Html">On your TV, click <strong>Open TV Settings</strong> → <strong>Developer options</strong> → turn <strong>Wireless debugging</strong> ON → click <strong>Pair device with pairing code</strong> and <strong>KEEP that 6-digit popup open on your TV!</strong></li>
+              <li data-i18n-html="install.routeB4Html">Type those <strong>6 digits</strong> on your phone and tap <strong>Pair TV Now</strong> — you'll hear a chime, the top badge turns <strong>Green ("Connected")</strong>, and reboot recovery (<code>WRITE_SECURE_SETTINGS</code>) is enabled automatically!</li>
+            </ol>
+            <div class="callout warn" style="margin-bottom:0" data-i18n-html="install.routeBEthHtml"><strong>Important Android TV 14+ Ethernet Rule:</strong> Android TV 14 disables <em>Wireless Debugging</em> whenever Wi-Fi is switched OFF — even while plugged into Ethernet. <strong>Leave Wi-Fi toggled ON</strong> in TV Network Settings.</div>
+          </div>
+        </details>
+      </div>
+
+      <div class="guide-block">
+        <div class="guide-block-head">
+          <h2 id="g-tr-title"></h2>
+          <span class="guide-tag" id="g-tr-tag"></span>
+        </div>
+        <p class="guide-block-lead" id="g-tr-lead"></p>
+        <div class="shot-grid" id="g-tr-shots"></div>
+        <div class="fix-grid" id="g-tr-fixes"></div>
+      </div>
+
+      <section class="grid-2" style="padding-top:4px">
+        <div class="card">
+          <div class="step-heading">
+            <span class="step-badge blue" aria-hidden="true">04</span>
+            <h2 data-i18n="install.s4Title">Soundbar / HDMI-ARC: Use Stereo PCM</h2>
+          </div>
+          <p style="color:var(--muted)" data-i18n-html="install.s4Body1Html">If you use a soundbar or AV receiver over HDMI ARC/eARC or Optical, set Digital Audio Output on your TV/streaming box to <strong>Stereo PCM</strong> instead of Dolby/DTS Passthrough.</p>
+          <p style="color:var(--muted)" data-i18n-html="install.s4HdmiInHtml"><strong>External HDMI inputs (consoles, satellite/cable boxes on HDMI 1/2/3):</strong> Audio coming <em>into</em> your TV over HDMI bypasses Android completely in hardware.</p>
+          <p style="color:var(--muted);margin-bottom:0" data-i18n-html="install.s4Body2Html"><strong>Verify immediately:</strong> Run <em>Hardware Self-Check</em> inside the app to silently verify Android API, DynamicsProcessing HAL, and TV CPU speed.</p>
+        </div>
+
+        <div class="card">
+          <div class="step-heading">
+            <span class="step-badge" aria-hidden="true">✓</span>
+            <h2 data-i18n="install.s5Title">DRM Apps &amp; Safe Uninstall</h2>
+          </div>
+          <p style="color:var(--muted)" data-i18n-html="install.s5Body1Html">Whether a streaming app is filtered depends on its own Android audio policy.</p>
+          <p style="color:var(--muted);margin-bottom:0" data-i18n-html="install.s5Body2Html"><strong>Clean removal anytime:</strong> Press <em>Uninstall Safely</em> inside Music Filter to stop helpers and wipe all temporary files before uninstalling.</p>
+        </div>
+      </section>
     </div>
   </section>
 </main>
+
+<div class="guide-lightbox" id="guide-lightbox" role="dialog" aria-modal="true" aria-label="Zoomed screenshot">
+  <img id="guide-lb-img" alt="">
+  <div class="guide-lightbox-cap" id="guide-lb-cap"></div>
+</div>
 
 <footer>
   <div class="container footer-grid">
@@ -196,51 +252,5 @@
     </div>
   </div>
 </footer>
-
-<script>
-(function () {
-  var btns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn[role="tab"]'));
-  var panels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel[role="tabpanel"]'));
-  function activate(id, focusTab) {
-    btns.forEach(function (b) {
-      var active = b.dataset.tab === id;
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", active ? "true" : "false");
-      b.setAttribute("tabindex", active ? "0" : "-1");
-      if (active && focusTab) b.focus();
-    });
-    panels.forEach(function (p) {
-      var active = p.id === id;
-      p.classList.toggle("active", active);
-      p.hidden = !active;
-    });
-  }
-  btns.forEach(function (b, idx) {
-    b.addEventListener("click", function () { activate(b.dataset.tab, false); });
-    b.addEventListener("keydown", function (e) {
-      var rtl = document.documentElement.dir === "rtl";
-      var nextIdx = null;
-      if (e.key === "ArrowRight") nextIdx = (idx + (rtl ? -1 : 1) + btns.length) % btns.length;
-      else if (e.key === "ArrowLeft") nextIdx = (idx + (rtl ? 1 : -1) + btns.length) % btns.length;
-      else if (e.key === "Home") nextIdx = 0;
-      else if (e.key === "End") nextIdx = btns.length - 1;
-      if (nextIdx !== null) {
-        e.preventDefault();
-        activate(btns[nextIdx].dataset.tab, true);
-      }
-    });
-  });
-  function syncFromHash() {
-    var hash = location.hash;
-    if (hash === "#route-b" || hash === "#route-a") {
-      activate(hash.slice(1), false);
-      var routesEl = document.getElementById("routes");
-      if (routesEl) routesEl.scrollIntoView({ behavior: "auto" });
-    }
-  }
-  syncFromHash();
-  window.addEventListener("hashchange", syncFromHash);
-})();
-</script>
 </body>
 </html>
