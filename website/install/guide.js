@@ -134,6 +134,18 @@
     }
   };
 
+  var GUIDE_BASE = (function () {
+    var scripts = document.getElementsByTagName("script");
+    for (var s = scripts.length - 1; s >= 0; s--) {
+      var raw = scripts[s].getAttribute("src") || "";
+      if (/(^|\/)guide\.js(\?.*)?$/.test(raw)) {
+        var abs = scripts[s].src || raw;
+        return abs.replace(/guide\.js(\?.*)?$/, "");
+      }
+    }
+    return "";
+  })();
+
   var activeTab = "tab-1";
   var currentMediaLang = null;
 
@@ -143,7 +155,7 @@
   }
 
   function shotHtml(ml, s) {
-    var src = "media/google-tv-14/" + ml + "/shots/" + s.file;
+    var src = GUIDE_BASE + "media/google-tv-14/" + ml + "/shots/" + s.file;
     var plainAlt = s.title.replace(/<[^>]+>/g, "");
     return '<figure class="shot-card">' +
       '<img src="' + src + '" alt="' + plainAlt.replace(/"/g, "&quot;") + '" decoding="async">' +
@@ -236,9 +248,9 @@
 
     // Swap video sources + posters cleanly (?v=6 cache-busted for cross-faded app transitions)
     var vids = [
-      { id: "g-vid-t1", src: "media/google-tv-14/" + ml + "/tab1-install-apk.mp4?v=6", poster: "media/google-tv-14/" + ml + "/shots/t1-03-tvbro-download.webp" },
-      { id: "g-vid-t2", src: "media/google-tv-14/" + ml + "/tab2-developer-usb.mp4?v=6", poster: "media/google-tv-14/" + ml + "/shots/t2-02-build-7x.webp" },
-      { id: "g-vid-t3", src: "media/google-tv-14/" + ml + "/tab3-enable-filter.mp4?v=6", poster: "media/google-tv-14/" + ml + "/shots/t3-03-connected-green.webp" }
+      { id: "g-vid-t1", src: GUIDE_BASE + "media/google-tv-14/" + ml + "/tab1-install-apk.mp4?v=6", poster: GUIDE_BASE + "media/google-tv-14/" + ml + "/shots/t1-03-tvbro-download.webp" },
+      { id: "g-vid-t2", src: GUIDE_BASE + "media/google-tv-14/" + ml + "/tab2-developer-usb.mp4?v=6", poster: GUIDE_BASE + "media/google-tv-14/" + ml + "/shots/t2-02-build-7x.webp" },
+      { id: "g-vid-t3", src: GUIDE_BASE + "media/google-tv-14/" + ml + "/tab3-enable-filter.mp4?v=6", poster: GUIDE_BASE + "media/google-tv-14/" + ml + "/shots/t3-03-connected-green.webp" }
     ];
     vids.forEach(function (v) {
       var el = document.getElementById(v.id);

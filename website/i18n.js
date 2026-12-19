@@ -5,7 +5,7 @@
  * native Share / Copy actions, and full accessibility announcements. */
 (function () {
   var KEY = "voiceonly_lang";
-  var LOCALE_VER = "6";
+  var LOCALE_VER = "7";
 
   var LANGUAGES = [
     { code: "ar", label: "العربية",          dir: "rtl" },
@@ -35,19 +35,21 @@
     LANG_MAP[LANGUAGES[i].code] = LANGUAGES[i];
   }
 
-  // Resolve base URL from the i18n.js <script> tag so subpages (/install/, etc.) find ../locales/
+  // Resolve absolute site root URL from the i18n.js <script> tag so subpages (/en/, /en/install/, etc.)
+  // and history.replaceState URL switches always load locales/ and root links cleanly (HTTP, HTTPS, or file://).
   var BASE_URL = (function () {
     var scripts = document.getElementsByTagName("script");
     for (var s = scripts.length - 1; s >= 0; s--) {
-      var src = scripts[s].getAttribute("src") || "";
-      if (/(^|\/)i18n\.js(\?.*)?$/.test(src)) {
-        return src.replace(/i18n\.js(\?.*)?$/, "");
+      var raw = scripts[s].getAttribute("src") || "";
+      if (/(^|\/)i18n\.js(\?.*)?$/.test(raw)) {
+        var abs = scripts[s].src || raw;
+        return abs.replace(/i18n\.js(\?.*)?$/, "");
       }
     }
     return "";
   })();
 
-  var LOCALES = { en: {} };
+  var LOCALES = {};
   var INFLIGHT = {};
   var DEFAULT_SNAPSHOT = { text: [], html: [], placeholder: [], aria: [], title: null };
   var snapshotCaptured = false;
@@ -70,6 +72,40 @@
     return null;
   }
 
+  function detectPathLang() {
+    var attr = document.documentElement && document.documentElement.getAttribute("data-page-lang");
+    if (attr) {
+      var fromAttr = normalizeLang(attr);
+      if (fromAttr) return fromAttr;
+    }
+    try {
+      var seg = (location.pathname || "/").replace(/^\/+/, "").split("/")[0];
+      if (seg && seg !== "ar" && LANG_MAP[seg]) return seg;
+    } catch (e) {}
+    return null;
+  }
+
+  function isLocalizedPage() {
+    return Boolean(document.documentElement && document.documentElement.getAttribute("data-page-lang"));
+  }
+
+  function buildLocalizedPath(lang) {
+    var path = location.pathname || "/";
+    // Strip leading /<lang>/ prefix if present
+    var parts = path.replace(/^\/+/, "").split("/");
+    if (parts[0] && parts[0] !== "ar" && LANG_MAP[parts[0]]) {
+      parts.shift();
+    }
+    var rest = parts.join("/");
+    if (rest && !/\/$/.test(rest) && !/\.[a-z0-9]+$/i.test(rest)) {
+      rest += "/";
+    }
+    if (lang === "ar") {
+      return "/" + rest;
+    }
+    return "/" + lang + "/" + rest;
+  }
+
   function detectLang() {
     try {
       var m = /[?&]lang=([a-zA-Z_-]+)(?:&|$)/.exec(location.search || "");
@@ -77,6 +113,8 @@
         var fromQuery = normalizeLang(m[1]);
         if (fromQuery) return fromQuery;
       }
+      var fromPage = detectPathLang();
+      if (fromPage) return fromPage;
       var saved = normalizeLang(localStorage.getItem(KEY));
       if (saved) return saved;
     } catch (e) {}
@@ -123,8 +161,8 @@
   }
 
   function loadLocale(code) {
-    if (code === "en" || (LOCALES[code] && Object.keys(LOCALES[code]).length > 0)) {
-      return Promise.resolve(LOCALES[code] || {});
+    if (LOCALES[code] && Object.keys(LOCALES[code]).length > 0) {
+      return Promise.resolve(LOCALES[code]);
     }
     if (INFLIGHT[code]) return INFLIGHT[code];
     INFLIGHT[code] = new Promise(function (resolve) {
@@ -184,6 +222,12 @@
       var links = document.querySelectorAll('[data-cfg-href="' + k + '"]');
       for (var i = 0; i < links.length; i++) links[i].setAttribute("href", hrefMap[k]);
     });
+    // Keep non-localized root links (e.g. apk/) stable across / and /<lang>/ history switches
+    var rootLinks = document.querySelectorAll("[data-root-href]");
+    for (var r = 0; r < rootLinks.length; r++) {
+      var rel = rootLinks[r].getAttribute("data-root-href") || "";
+      if (rel) rootLinks[r].setAttribute("href", BASE_URL + rel.replace(/^\/+/, ""));
+    }
   }
 
   function createChevronSvg(direction) {
@@ -605,29 +649,31 @@
     if (!document.body) return;
     captureEnglishSnapshot();
 
-    var isEn = meta.code === "en";
+    var hasDict = dict && Object.keys(dict).length > 0;
     var titleEl = document.querySelector("title");
     if (titleEl && titleEl.dataset.i18n) {
-      var titleVal = (!isEn && dict[titleEl.dataset.i18n]) || DEFAULT_SNAPSHOT.title;
+      var titleVal = (hasDict && Object.prototype.hasOwnProperty.call(dict, titleEl.dataset.i18n))
+        ? dict[titleEl.dataset.i18n]
+        : DEFAULT_SNAPSHOT.title;
       if (titleVal) titleEl.textContent = titleVal;
     }
 
     for (var i = 0; i < DEFAULT_SNAPSHOT.text.length; i++) {
       var item = DEFAULT_SNAPSHOT.text[i];
       if (item.el.tagName === "TITLE") continue;
-      item.el.textContent = (!isEn && dict[item.key]) ? dict[item.key] : item.val;
+      item.el.textContent = (hasDict && Object.prototype.hasOwnProperty.call(dict, item.key)) ? dict[item.key] : item.val;
     }
     for (var j = 0; j < DEFAULT_SNAPSHOT.html.length; j++) {
       var hItem = DEFAULT_SNAPSHOT.html[j];
-      hItem.el.innerHTML = (!isEn && dict[hItem.key]) ? dict[hItem.key] : hItem.val;
+      hItem.el.innerHTML = (hasDict && Object.prototype.hasOwnProperty.call(dict, hItem.key)) ? dict[hItem.key] : hItem.val;
     }
     for (var k = 0; k < DEFAULT_SNAPSHOT.placeholder.length; k++) {
       var pItem = DEFAULT_SNAPSHOT.placeholder[k];
-      pItem.el.setAttribute("placeholder", (!isEn && dict[pItem.key]) ? dict[pItem.key] : pItem.val);
+      pItem.el.setAttribute("placeholder", (hasDict && Object.prototype.hasOwnProperty.call(dict, pItem.key)) ? dict[pItem.key] : pItem.val);
     }
     for (var m = 0; m < DEFAULT_SNAPSHOT.aria.length; m++) {
       var aItem = DEFAULT_SNAPSHOT.aria[m];
-      aItem.el.setAttribute("aria-label", (!isEn && dict[aItem.key]) ? dict[aItem.key] : aItem.val);
+      aItem.el.setAttribute("aria-label", (hasDict && Object.prototype.hasOwnProperty.call(dict, aItem.key)) ? dict[aItem.key] : aItem.val);
     }
 
     // Re-bind dynamic release version / URLs / SHA-256 inside freshly replaced HTML
@@ -642,7 +688,7 @@
       }
       if (copyBtns[c].dataset.copyLabelKey) {
         var fallbackAria = copyBtns[c].dataset.enAriaLabel || copyLabel;
-        copyBtns[c].setAttribute("aria-label", isEn ? fallbackAria : t(copyBtns[c].dataset.copyLabelKey, fallbackAria));
+        copyBtns[c].setAttribute("aria-label", t(copyBtns[c].dataset.copyLabelKey, fallbackAria));
       }
     }
 
@@ -660,9 +706,18 @@
     if (userInitiated) {
       try { localStorage.setItem(KEY, lang); } catch (e) {}
     }
-    if (userInitiated && window.history && window.history.replaceState && /[?&]lang=/.test(location.search)) {
-      var nextSearch = location.search.replace(/([?&])lang=[^&]*/, "$1lang=" + lang);
-      window.history.replaceState(null, "", location.pathname + nextSearch + location.hash);
+    if (userInitiated && window.history && window.history.replaceState) {
+      if (isLocalizedPage() && /^https?:$/i.test(location.protocol || "")) {
+        var nextPath = buildLocalizedPath(lang);
+        var cleanSearch = (location.search || "")
+          .replace(/([?&])lang=[^&]*(&|$)/, function (_, sep, tail) { return tail ? sep : ""; })
+          .replace(/^\?$/, "");
+        document.documentElement.setAttribute("data-page-lang", lang);
+        window.history.replaceState(null, "", nextPath + cleanSearch + location.hash);
+      } else if (/[?&]lang=/.test(location.search)) {
+        var nextSearch = location.search.replace(/([?&])lang=[^&]*/, "$1lang=" + lang);
+        window.history.replaceState(null, "", location.pathname + nextSearch + location.hash);
+      }
     }
 
     var seq = ++requestSeq;
@@ -735,7 +790,7 @@
             btn.textContent = t("common.copied", "Copied ✓");
             var labelFallback = btn.dataset.enAriaLabel || "";
             var label = btn.dataset.copyLabelKey
-              ? (currentLang === "en" ? labelFallback : t(btn.dataset.copyLabelKey, labelFallback))
+              ? t(btn.dataset.copyLabelKey, labelFallback)
               : "";
             announce(label ? (t("common.copiedPrefix", "Copied:") + " " + label) : t("common.copiedClipboard", "Copied to clipboard"));
             clearTimeout(btn._copyTimer);
@@ -757,7 +812,7 @@
       (function (btn) {
         btn.addEventListener("click", function () {
           var cfg = window.VOICEONLY_CONFIG || {};
-          var shareUrl = "https://" + (cfg.domain || "musicfilter.org") + "/";
+          var shareUrl = "https://" + (cfg.domain || "musicfilter.org") + (currentLang === "ar" ? "/" : ("/" + currentLang + "/"));
           var shareTitle = t("brand.name", "Music Filter") + " TV";
           var shareText = t("home.heroLead", "You don't have to listen to music on your TV anymore.");
           var labelEl = btn.querySelector("[data-share-label]") || btn;
@@ -798,13 +853,15 @@
     announce: announce
   };
 
-  // Set direction immediately before paint to prevent RTL/LTR shift; preload non-AR/EN locales early
+  // Set direction immediately before paint to prevent RTL/LTR shift.
+  // Preload active locale early only when it differs from the statically preloaded page locale.
   var initial = detectLang();
+  var pagePreloaded = detectPathLang() || "ar";
   var initialMeta = LANG_MAP[initial] || LANG_MAP.ar;
   currentLang = initialMeta.code;
   document.documentElement.lang = initialMeta.code;
   document.documentElement.dir = initialMeta.dir;
-  if (initialMeta.code !== "en" && initialMeta.code !== "ar") {
+  if (initialMeta.code !== pagePreloaded && (!LOCALES[initialMeta.code] || Object.keys(LOCALES[initialMeta.code]).length === 0)) {
     loadLocale(initialMeta.code);
   }
 
