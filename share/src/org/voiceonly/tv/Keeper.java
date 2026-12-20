@@ -242,7 +242,7 @@ final class Keeper {
             }
             if (pid.isEmpty()) {
                 Log.i(TAG, "starting helper");
-                String started = a.run("umask 077; VOICEONLY_ID='" + id + "' CLASSPATH='" + apk.replace("'", "'\\''") + "' setsid nohup app_process / --nice-name=" + HELPER + " " + pkg
+                String started = a.run("umask 077; VOICEONLY_ID='" + id.replace("'", "'\\''") + "' CLASSPATH='" + apk.replace("'", "'\\''") + "' setsid nohup app_process / --nice-name=" + HELPER + " " + pkg
                         + ".Quiet " + pkg + " " + Filter.LINK_PORT + " " + key + " > " + TMP_DIR + "/" + HELPER
                         + ".log 2>&1 < /dev/null & sleep 2; pidof " + HELPER).trim();
                 if (started.isEmpty()) {

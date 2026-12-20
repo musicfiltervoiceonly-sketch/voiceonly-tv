@@ -137,7 +137,9 @@ public class FilterService extends Service {
             SelfCheck.Result sc = SelfCheck.ensureCompleted(this);
             if (stopping) return;
             if (!sc.isCompatible() || SelfCheck.isHardwareBlocked(this)) {
-                throw new IllegalStateException(sc.isSlowBlocked()
+                throw new IllegalStateException(!sc.nativeCrashStage.isEmpty()
+                        ? "AI engine stopped safely during hardware check (stage=" + sc.nativeCrashStage + ")"
+                        : sc.isSlowBlocked()
                         ? "TV processor is too slow for real-time filtering"
                         : "TV hardware is not compatible (run Hardware Self-Check for details)");
             }
@@ -230,13 +232,13 @@ public class FilterService extends Service {
 
     /** Automatically picks Low-Latency K=1 on fast TVs (< 10.5 ms), Lite K=4 (<= 14 ms), or fail-safely blocks. */
     private File model(SelfCheck.Result r) throws Exception {
-        File k1 = SelfCheck.extractAsset(this, "gtcrn_k1.onnx");
-        File k4 = SelfCheck.extractAsset(this, "gtcrn_simple.onnx");
         if (!r.isCompatible()) {
-            throw new IllegalStateException(r.isSlowBlocked()
+            throw new IllegalStateException(!r.nativeCrashStage.isEmpty()
+                    ? "AI engine stopped safely during hardware check (stage=" + r.nativeCrashStage + ")"
+                    : r.isSlowBlocked()
                     ? "TV processor is too slow for real-time filtering"
                     : "TV audio system is missing required filtering support");
         }
-        return SelfCheck.MODE_K1.equals(r.mode) ? k1 : k4;
+        return SelfCheck.extractAsset(this, SelfCheck.MODE_K1.equals(r.mode) ? "gtcrn_k1.onnx" : "gtcrn_simple.onnx");
     }
 }

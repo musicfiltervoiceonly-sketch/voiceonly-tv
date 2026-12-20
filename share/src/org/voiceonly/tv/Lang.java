@@ -107,6 +107,11 @@ final class Lang {
         return "ar".equals(m) || "ur".equals(m) || "fa".equals(m);
     }
 
+    /** Active Locale for language-sensitive case conversion (e.g., Turkish dotted İ). */
+    static Locale locale(Context c) {
+        return new Locale(mode(c));
+    }
+
     /** Scripts with meaningful uppercase + letter-spacing for micro-eyebrow labels. */
     static boolean usesUppercase(Context c) {
         String m = mode(c);

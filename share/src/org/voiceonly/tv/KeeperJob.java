@@ -34,8 +34,19 @@ public class KeeperJob extends JobService {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         if (js == null) return;
         ComponentName me = new ComponentName(c, KeeperJob.class);
-        js.schedule(new JobInfo.Builder(SOON, me).setMinimumLatency(30_000).setOverrideDeadline(90_000).build());
-        js.schedule(new JobInfo.Builder(EVERY, me).setPeriodic(15 * 60_000L).setPersisted(true).build());
+        try {
+            js.schedule(new JobInfo.Builder(SOON, me).setMinimumLatency(30_000).setOverrideDeadline(90_000).build());
+        } catch (Throwable t) {
+            android.util.Log.w(Keeper.TAG, "KeeperJob SOON schedule failed: " + t);
+        }
+        try {
+            js.schedule(new JobInfo.Builder(EVERY, me).setPeriodic(15 * 60_000L).setPersisted(true).build());
+        } catch (Throwable t) {
+            android.util.Log.w(Keeper.TAG, "KeeperJob persisted schedule failed, retrying non-persisted: " + t);
+            try {
+                js.schedule(new JobInfo.Builder(EVERY, me).setPeriodic(15 * 60_000L).build());
+            } catch (Throwable ignored) { }
+        }
     }
 
     static void cancelAll(Context c) {

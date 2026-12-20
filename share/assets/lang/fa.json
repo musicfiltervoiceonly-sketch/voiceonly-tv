@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "در حال توقف فیلتر و پاک‌سازی فایل‌های موقت…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "پاک‌سازی کامل شد — اکنون از تنظیمات تلویزیون ← برنامه‌ها حذف کنید",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "بررسی بی‌صدای API >= 29، DynamicsProcessing HAL و آزمون سرعت 5 ثانیه‌ای CPU",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ سازگار — تأخیر کم K=1 (%.1f ms p95) · برای گزارش کامل OK را بزنید",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ سازگار — حالت سبک K=4 (%.1f ms/گام) · برای گزارش کامل OK را بزنید",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ ناسازگار یا پردازنده تلویزیون برای فیلتر لحظه‌ای کند است — برای جزئیات OK را بزنید",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "فعال — تنها هنگام کمبود RAM آزاد، برنامه‌های غیرفعال کش‌شده (am kill-all + trim-memory روی gms/systemui) را سبک می‌کند",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "کد QR را با گوشی اسکن کرده و سپس تنظیمات تلویزیون را باز کنید",
   "Pairing port detected automatically (%d)": "پورت جفت‌سازی به‌صورت خودکار شناسایی شد (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "نکته ساندبار (HDMI ARC / Optical)",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "اگر از ساندبار خارجی استفاده می‌کنید: تنظیمات صدای تلویزیون ← خروجی صدای دیجیتال ← PCM (فرمت Dolby/DTS فیلتر را دور می‌زند). فقط یادآوری ثابت — Android TV این تنظیم را به برنامه‌ها گزارش نمی‌دهد."
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "اگر از ساندبار خارجی استفاده می‌کنید: تنظیمات صدای تلویزیون ← خروجی صدای دیجیتال ← PCM (فرمت Dolby/DTS فیلتر را دور می‌زند). فقط یادآوری ثابت — Android TV این تنظیم را به برنامه‌ها گزارش نمی‌دهد.",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ سازگار — تأخیر کم K=1 (%.1f ms p90) · برای گزارش کامل OK را بزنید",
+  "Native Check Halted Safely": "بررسی بومی با ایمنی متوقف شد",
+  "Previous Local Error Report": "گزارش خطای محلی قبلی",
+  "Stopped Safely": "با ایمنی متوقف شد",
+  "AI engine stopped safely during hardware check": "موتور هوش مصنوعی هنگام بررسی سخت‌افزار با ایمنی متوقف شد",
+  "Update download already in progress — please wait": "دانلود به‌روزرسانی هم‌اکنون در حال انجام است — لطفاً صبر کنید"
 }

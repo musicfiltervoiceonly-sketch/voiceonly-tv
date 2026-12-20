@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "Menghentikan penapis dan membersihkan fail sementara…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "Pembersihan selesai — kini nyahpasang daripada Tetapan TV → Aplikasi",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "Semakan senyap API >= 29, DynamicsProcessing HAL & penanda aras kelajuan CPU 5 saat",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ Serasi — Kependaman Rendah K=1 (%.1f ms p95) · tekan OK untuk laporan penuh",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ Serasi — Mod Ringan K=4 (%.1f ms/langkah) · tekan OK untuk laporan penuh",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ Tidak serasi atau CPU TV terlalu perlahan untuk penapisan masa nyata — tekan OK untuk butiran",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "Diaktifkan — memangkas aplikasi cache terbiar (am kill-all + trim-memory pada gms/systemui) hanya apabila RAM bebas menjadi rendah",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "Imbas kod QR dengan telefon anda, kemudian buka Tetapan TV",
   "Pairing port detected automatically (%d)": "Port gandingan dikesan secara automatik (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "Tip Soundbar (HDMI ARC / Optik)",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Jika menggunakan soundbar luaran: Tetapan Bunyi TV → Output Audio Digital → PCM (Dolby/DTS melangkau penapis). Peringatan statik sahaja — Android TV tidak melaporkan tetapan ini kepada aplikasi."
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Jika menggunakan soundbar luaran: Tetapan Bunyi TV → Output Audio Digital → PCM (Dolby/DTS melangkau penapis). Peringatan statik sahaja — Android TV tidak melaporkan tetapan ini kepada aplikasi.",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ Serasi — Kependaman Rendah K=1 (%.1f ms p90) · tekan OK untuk laporan penuh",
+  "Native Check Halted Safely": "Semakan natif dihentikan dengan selamat",
+  "Previous Local Error Report": "Laporan Ralat Tempatan Terdahulu",
+  "Stopped Safely": "Dihentikan Selamat",
+  "AI engine stopped safely during hardware check": "Enjin AI berhenti dengan selamat semasa semakan perkakasan",
+  "Update download already in progress — please wait": "Muat turun kemas kini sedang berjalan — sila tunggu"
 }

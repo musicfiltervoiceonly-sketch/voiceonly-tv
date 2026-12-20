@@ -1,4 +1,4 @@
 # Stable short redirect for TV browsers and Downloader app
 # Update the target URL on each new GitHub Release so https://musicfilter.org/apk NEVER changes.
-/apk https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3.apk 302
-/usb https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3-USB-Kit.zip 302
+/apk https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3.1/MusicFilter-TV-v2.3.1.apk 302
+/usb https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3.1/MusicFilter-TV-v2.3.1-USB-Kit.zip 302

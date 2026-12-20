@@ -71,7 +71,7 @@ final class AdbConnector {
     }
 
     private static AdbClient openRouteB(Context app, boolean bootRecovery) throws IOException, GeneralSecurityException {
-        long discoverBudgetMs = 4_000L;
+        long discoverBudgetMs = 6_500L;
         if (bootRecovery && hasWriteSecureSettings(app)) {
             enableWirelessDebuggingIfPermitted(app);
             discoverBudgetMs = 45_000L;
@@ -83,15 +83,16 @@ final class AdbConnector {
         java.util.Set<Integer> deadPorts = new java.util.HashSet<>();
         java.util.Map<Integer, Integer> portFails = new java.util.HashMap<>();
         IOException last = null;
-        long deadline = System.currentTimeMillis() + discoverBudgetMs;
+        long deadlineNs = System.nanoTime() + discoverBudgetMs * 1_000_000L;
+        int skipThreshold = bootRecovery ? 2 : 1;
         while (true) {
-            long rem = deadline - System.currentTimeMillis();
-            if (rem <= 0) break;
+            long remMs = (deadlineNs - System.nanoTime()) / 1_000_000L;
+            if (remMs <= 0) break;
             if (hasWriteSecureSettings(app) && isWirelessAdbDisabled(app)) {
                 enableWirelessDebuggingIfPermitted(app);
             }
             AdbTlsClient.Endpoint ep = AdbTlsClient.discoverLocalService(
-                    app, AdbTlsClient.TYPE_CONNECT, Math.min(rem, 4_000L), deadPorts);
+                    app, AdbTlsClient.TYPE_CONNECT, Math.min(remMs, 3_500L), deadPorts);
             if (ep != null) {
                 String[] hosts = "127.0.0.1".equals(ep.host) ? new String[]{"127.0.0.1"} : new String[]{"127.0.0.1", ep.host};
                 for (String h : hosts) {
@@ -105,15 +106,15 @@ final class AdbConnector {
                 }
                 int fails = (portFails.containsKey(ep.port) ? portFails.get(ep.port) : 0) + 1;
                 portFails.put(ep.port, fails);
-                if (fails >= 2) {
+                if (fails >= skipThreshold) {
                     deadPorts.add(ep.port);
                     Log.i(TAG, "Route B skipping stale/unready port " + ep.port + " after " + fails + " failures");
                 } else {
                     Log.i(TAG, "Route B port " + ep.port + " failed once; retrying");
                 }
             }
-            if (System.currentTimeMillis() + 500 >= deadline) break;
-            try { Thread.sleep(1_000L); } catch (InterruptedException ignored) { break; }
+            if ((deadlineNs - System.nanoTime()) / 1_000_000L <= 500L) break;
+            try { Thread.sleep(bootRecovery ? 1_000L : 400L); } catch (InterruptedException ignored) { break; }
         }
         throw last != null ? last : new ConnectException("Can't reach local debug service (:5555 or Wireless Debugging)");
     }

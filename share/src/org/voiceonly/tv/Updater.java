@@ -36,6 +36,8 @@ final class Updater {
     private static final int APK_READ_TIMEOUT_MS = 30_000;
     private static final long MAX_MANIFEST_BYTES = 64 * 1024;
     private static final long MAX_APK_BYTES = 100L * 1024 * 1024;
+    private static final java.util.concurrent.atomic.AtomicBoolean DOWNLOADING =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
 
     enum InstallResult { LAUNCHED, NEEDS_PERMISSION, NO_HANDLER, NO_FILE }
 
@@ -84,9 +86,9 @@ final class Updater {
     static String currentVersionName(Context c) {
         try {
             PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            return pi.versionName != null ? pi.versionName : "2.3";
+            return pi.versionName != null ? pi.versionName : "2.3.1";
         } catch (Throwable t) {
-            return "2.3";
+            return "2.3.1";
         }
     }
 
@@ -161,6 +163,12 @@ final class Updater {
     /** Streams APK to private cache and strictly verifies SHA-256 (deletes immediately on mismatch). */
     static void downloadAndVerify(Context ctx, Release rel, DownloadCallback cb) {
         final Context app = ctx.getApplicationContext();
+        if (!DOWNLOADING.compareAndSet(false, true)) {
+            cb.onError(Lang.t(app,
+                    "جاري تنزيل التحديث بالفعل — انتظر قليلًا",
+                    "Update download already in progress — please wait"));
+            return;
+        }
         new Thread(() -> {
             File target = UpdateFileProvider.apkFile(app);
             File dir = target.getParentFile();
@@ -176,6 +184,7 @@ final class Updater {
                 MessageDigest sha = MessageDigest.getInstance("SHA-256");
                 long got = 0;
                 int lastPct = -1;
+                long lastBytesReported = -262_144L;
                 try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(part)) {
                     byte[] buf = new byte[16384];
                     int n;
@@ -184,10 +193,15 @@ final class Updater {
                         if (got > MAX_APK_BYTES) throw new IOException("APK exceeds size limit");
                         sha.update(buf, 0, n);
                         out.write(buf, 0, n);
-                        int pct = total > 0 ? (int) Math.min(100, (got * 100L) / total) : -1;
-                        if (pct != lastPct) {
-                            lastPct = pct;
-                            cb.onProgress(pct, got, total);
+                        if (total > 0) {
+                            int pct = (int) Math.min(100, (got * 100L) / total);
+                            if (pct != lastPct) {
+                                lastPct = pct;
+                                cb.onProgress(pct, got, total);
+                            }
+                        } else if (got - lastBytesReported >= 262_144L) {
+                            lastBytesReported = got;
+                            cb.onProgress(-1, got, -1);
                         }
                     }
                 }
@@ -213,6 +227,7 @@ final class Updater {
                 cb.onError(Lang.t(app, "فشل تنزيل التحديث: ", "Update download failed: ") + t.getMessage());
             } finally {
                 if (conn != null) conn.disconnect();
+                DOWNLOADING.set(false);
             }
         }, "updater-dl").start();
     }
@@ -300,7 +315,7 @@ final class Updater {
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(readTimeoutMs);
-            c.setRequestProperty("User-Agent", "MusicFilter-TV/2.3");
+            c.setRequestProperty("User-Agent", "MusicFilter-TV/2.3.1");
             int code = c.getResponseCode();
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 String loc = c.getHeaderField("Location");

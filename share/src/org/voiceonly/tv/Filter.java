@@ -187,47 +187,65 @@ class Filter implements Runnable {
         this.ctx = ctx;
         this.projection = projection;
         OrtSession built = null;
-        // Try ORT XNNPACK EP on all TVs (1 thread, no busy-spinning: faster ARM NEON inference + cooler CPU).
-        // Any failure falls back seamlessly to the plain single-threaded CPU session below.
-        try (OrtSession.SessionOptions so = baseOptions()) {
-            Map<String, String> xnn = new HashMap<>();
-            xnn.put("intra_op_num_threads", "1");
-            so.addXnnpack(xnn);
-            built = env.createSession(modelFile.getPath(), so);
-        } catch (Throwable t) {
-            Log.w(TAG, "xnnpack session failed, plain CPU: " + t);
+        // Try ORT XNNPACK EP on all TVs (1 thread, no busy-spinning: faster ARM NEON inference + cooler CPU),
+        // unless SelfCheck detected a native XNNPACK crash on this TV. Any failure falls back seamlessly to plain CPU.
+        if (!SelfCheck.isXnnpackDisabled(ctx)) {
+            try (OrtSession.SessionOptions so = baseOptions()) {
+                Map<String, String> xnn = new HashMap<>();
+                xnn.put("intra_op_num_threads", "1");
+                so.addXnnpack(xnn);
+                built = env.createSession(modelFile.getPath(), so);
+            } catch (Throwable t) {
+                Log.w(TAG, "xnnpack session failed, plain CPU: " + t);
+            }
+        } else {
+            Log.i(TAG, "xnnpack disabled for this TV (safe CPU mode)");
         }
         xnnpack = built != null;
-        if (built != null) {
-            model = built;
-        } else {
-            try (OrtSession.SessionOptions so = baseOptions()) {
-                model = env.createSession(modelFile.getPath(), so);
+        OrtSession createdModel = null;
+        OnnxTensor createdMix = null;
+        try {
+            if (built != null) {
+                createdModel = built;
+            } else {
+                try (OrtSession.SessionOptions so = baseOptions()) {
+                    createdModel = env.createSession(modelFile.getPath(), so);
+                }
             }
+            model = createdModel;
+            Map<String, NodeInfo> info = model.getInputInfo();
+            long[] shape = ((TensorInfo) info.get("mix").getInfo()).getShape();
+            K = (int) Math.max(1, Math.min(8, shape[2]));
+            convShape = ((TensorInfo) info.get("conv_cache").getInfo()).getShape();
+            traShape = ((TensorInfo) info.get("tra_cache").getInfo()).getShape();
+            interShape = ((TensorInfo) info.get("inter_cache").getInfo()).getShape();
+            NodeInfo spInfo = info.get("spec_cache");
+            specShape = spInfo != null ? ((TensorInfo) spInfo.getInfo()).getShape() : null;
+            LA = specShape != null ? (int) Math.max(0, specShape[2]) : 0;
+            topDelay = TOP_DELAY + LA * OUT;
+            topLine = new float[topDelay + OUT];
+            origDelay = LA > 0 ? new float[LA][2 * B] : null;
+            // K=1 (Low-Latency on fast TVs): 3072 frames (64 ms); K>1 (Lite on slower TVs): (K+4) steps (128 ms for K=4).
+            TARGET_FRAMES = (K == 1) ? OUT * 4 : OUT * (K + 4);
+            if (delayAvg < 0) delayMs = (K == 1) ? 110 + LA * 16 : 110 + (K - 1 + LA) * 16 + 48;
+            sre = new float[K][N]; sim = new float[K][N];
+            topGains = new float[K]; topGainPrevs = new float[K]; orig = new float[K][2 * B];
+            mixBuf = ByteBuffer.allocateDirect(B * 2 * 4 * K).order(ByteOrder.nativeOrder()).asFloatBuffer();
+            for (int i = 0; i < N; i++) win[i] = (float) Math.sqrt(0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+            for (int p = 0; p < DOWN; p++) for (int t = 0; t < 16; t++) poly[p][t] = lowpass[p + DOWN * t];
+            createdMix = OnnxTensor.createTensor(env, mixBuf, new long[]{1, B, K, 2});
+            mix = createdMix;
+            Log.i(TAG, "model: " + K + " step(s) per call, ch=" + convShape[2] + (LA > 0 ? ", la=" + LA : "") + (xnnpack ? ", xnnpack" : ""));
+            resetState();
+        } catch (Throwable t) {
+            try { closeState(); } catch (Throwable ignored) { }
+            if (createdMix != null) try { createdMix.close(); } catch (Throwable ignored) { }
+            if (createdModel != null) try { createdModel.close(); } catch (Throwable ignored) { }
+            if (t instanceof OrtException) throw (OrtException) t;
+            if (t instanceof RuntimeException) throw (RuntimeException) t;
+            if (t instanceof Error) throw (Error) t;
+            throw new RuntimeException(t);
         }
-        Map<String, NodeInfo> info = model.getInputInfo();
-        long[] shape = ((TensorInfo) info.get("mix").getInfo()).getShape();
-        K = (int) Math.max(1, Math.min(8, shape[2]));
-        convShape = ((TensorInfo) info.get("conv_cache").getInfo()).getShape();
-        traShape = ((TensorInfo) info.get("tra_cache").getInfo()).getShape();
-        interShape = ((TensorInfo) info.get("inter_cache").getInfo()).getShape();
-        NodeInfo spInfo = info.get("spec_cache");
-        specShape = spInfo != null ? ((TensorInfo) spInfo.getInfo()).getShape() : null;
-        LA = specShape != null ? (int) Math.max(0, specShape[2]) : 0;
-        topDelay = TOP_DELAY + LA * OUT;
-        topLine = new float[topDelay + OUT];
-        origDelay = LA > 0 ? new float[LA][2 * B] : null;
-        // K=1 (Low-Latency on fast TVs): 3072 frames (64 ms); K>1 (Lite on slower TVs): (K+4) steps (128 ms for K=4).
-        TARGET_FRAMES = (K == 1) ? OUT * 4 : OUT * (K + 4);
-        if (delayAvg < 0) delayMs = (K == 1) ? 110 + LA * 16 : 110 + (K - 1 + LA) * 16 + 48;
-        sre = new float[K][N]; sim = new float[K][N];
-        topGains = new float[K]; topGainPrevs = new float[K]; orig = new float[K][2 * B];
-        mixBuf = ByteBuffer.allocateDirect(B * 2 * 4 * K).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        for (int i = 0; i < N; i++) win[i] = (float) Math.sqrt(0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
-        for (int p = 0; p < DOWN; p++) for (int t = 0; t < 16; t++) poly[p][t] = lowpass[p + DOWN * t];
-        mix = OnnxTensor.createTensor(env, mixBuf, new long[]{1, B, K, 2});
-        Log.i(TAG, "model: " + K + " step(s) per call, ch=" + convShape[2] + (LA > 0 ? ", la=" + LA : "") + (xnnpack ? ", xnnpack" : ""));
-        resetState();
     }
 
     /** Single-threaded CPU session with spinning disabled so the TV core sleeps cleanly between batches. */
@@ -605,7 +623,9 @@ class Filter implements Runnable {
             int u = out.getUnderrunCount();
             if (u != seenUnderruns) { seenUnderruns = u; fade = 0; }
             int hp = out.getPlaybackHeadPosition();
-            headFrames += (hp - lastHp) & 0xFFFFFFFFL; lastHp = hp;
+            int hpDelta = hp - lastHp; // signed 32-bit diff handles 24.8h wrap-around while rejecting backward HAL jitter
+            if (hpDelta > 0) headFrames += hpDelta;
+            lastHp = hp;
             int queued = (int) Math.max(0, Math.min(Integer.MAX_VALUE, written - headFrames));
             queueSum += queued * (long) K;
             windowLeast = Math.min(windowLeast, queued);
@@ -698,10 +718,13 @@ class Filter implements Runnable {
     }
 
     private void players(List<AudioPlaybackConfiguration> configs) {
+        if (configs == null) return;
         boolean refuse = false;
         Set<Integer> started = new HashSet<>();
         for (AudioPlaybackConfiguration c : configs) {
+            if (c == null) continue;
             AudioAttributes a = c.getAudioAttributes();
+            if (a == null) continue;
             int u = a.getUsage();
             if (u != AudioAttributes.USAGE_MEDIA && u != AudioAttributes.USAGE_GAME && u != AudioAttributes.USAGE_UNKNOWN) continue;
             String desc = c.toString();

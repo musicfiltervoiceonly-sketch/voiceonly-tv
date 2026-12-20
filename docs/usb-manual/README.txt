@@ -1,10 +1,10 @@
 ================================================================
-  فلتر الموسيقى للتلفزيون — Music Filter TV v2.3
+  فلتر الموسيقى للتلفزيون — Music Filter TV v2.3.1
   دليل التثبيت السهل — بدون كمبيوتر (Google TV / Android TV)
 ================================================================
 
 محتويات الفلاش:
-  - MusicFilter-TV-v2.3.apk   ← التطبيق الرئيسي (ثبّت هذا الملف)
+  - MusicFilter-TV-v2.3.1.apk   ← التطبيق الرئيسي (ثبّت هذا الملف)
   - MANUAL-AR.pdf             ← الدليل السهل بالعربية (صفحتان فقط)
   - MANUAL-EN.pdf             ← Easy English Guide (2 pages)
   - SHA256SUMS.txt            ← بصمة التحقق من سلامة الملف
@@ -12,11 +12,11 @@
 ----------------------------------------------------------------
 [العربية — 4 خطوات سهلة جدًا]
 * عندك النسخة القديمة؟ لا تحذفها! فقط افتح الفلاش عبر File Manager+
-  واضغط على MusicFilter-TV-v2.3.apk واختر «تحديث».
+  واضغط على MusicFilter-TV-v2.3.1.apk واختر «تحديث».
 
 1. وصّل الفلاش بالتلفزيون ← حمّل File Manager+ مجانًا من متجر التلفزيون ←
    افتحه ووافق على «الوصول لكل الملفات» ← اختر الفلاش ← اضغط على
-   MusicFilter-TV-v2.3.apk وثبّته (اسمح بتثبيت التطبيقات إن طلب منك) ← افتحه.
+   MusicFilter-TV-v2.3.1.apk وثبّته (اسمح بتثبيت التطبيقات إن طلب منك) ← افتحه.
 
 2. افتح تطبيق «فلتر الموسيقى» ← انتقل إلى تبويب «التجهيز» ← اضغط
    «افتح إعدادات التلفزيون» ← اختر «حول / لمحة» ← اضغط OK سبع مرات
@@ -37,11 +37,11 @@
 ----------------------------------------------------------------
 [English — 4 Super Easy Steps]
 * Already have an older version? Do NOT uninstall it — open the USB drive
-  in File Manager+, click MusicFilter-TV-v2.3.apk, and choose "Update".
+  in File Manager+, click MusicFilter-TV-v2.3.1.apk, and choose "Update".
 
 1. Plug the USB into your TV -> install "File Manager+" free from your TV's
    Google Play Store -> open it and allow "All files access" -> click your
-   USB drive -> click MusicFilter-TV-v2.3.apk -> install (allow unknown apps
+   USB drive -> click MusicFilter-TV-v2.3.1.apk -> install (allow unknown apps
    if asked) -> Open.
 
 2. Open "Music Filter" -> press Right to open the "Set Up" tab -> click

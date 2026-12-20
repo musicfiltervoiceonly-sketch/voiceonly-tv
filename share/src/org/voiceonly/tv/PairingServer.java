@@ -62,6 +62,7 @@ final class PairingServer implements java.io.Closeable {
     private volatile boolean running = true;
     private volatile String discoveredHost = "127.0.0.1";
     private volatile int discoveredPort;
+    private volatile String discoveredServiceName;
     private NsdManager nsd;
     private NsdManager.DiscoveryListener nsdListener;
     private final List<NsdManager.ServiceInfoCallback> api34Callbacks = new ArrayList<>();
@@ -108,14 +109,19 @@ final class PairingServer implements java.io.Closeable {
 
     void start() {
         startNsdWatch();
-        final long deadline = System.currentTimeMillis() + AUTO_TIMEOUT_MS;
+        final long deadlineNs = System.nanoTime() + AUTO_TIMEOUT_MS * 1_000_000L;
         acceptThread = new Thread(() -> {
             try {
                 server.setSoTimeout(2_000);
-                while (running && System.currentTimeMillis() < deadline) {
+                while (running && System.nanoTime() - deadlineNs < 0) {
                     try {
                         Socket client = server.accept();
-                        pool.execute(() -> handle(client));
+                        try {
+                            pool.execute(() -> handle(client));
+                        } catch (java.util.concurrent.RejectedExecutionException ree) {
+                            try { client.close(); } catch (Throwable ignored) { }
+                            break;
+                        }
                     } catch (java.net.SocketTimeoutException ignored) {
                         // check deadline & running flag
                     } catch (IOException e) {
@@ -133,18 +139,21 @@ final class PairingServer implements java.io.Closeable {
         acceptThread.start();
     }
 
-    private void onResolvedPairing(NsdServiceInfo si) {
-        if (!running || si == null) return;
+    private boolean onResolvedPairing(NsdServiceInfo si) {
+        if (!running || si == null) return false;
         int p = si.getPort();
-        if (p <= 0) return;
+        if (p <= 0) return false;
         String ip = AdbTlsClient.pickLocalHost(si, AdbTlsClient.ownAddresses());
         if (ip != null) {
             discoveredHost = ip;
             discoveredPort = p;
+            discoveredServiceName = si.getServiceName();
             Log.i(TAG, "mDNS pairing port detected: " + ip + ":" + p);
             Callback cb = callback;
             if (cb != null) cb.onPairingPortSeen(p);
+            return true;
         }
+        return false;
     }
 
     private void drainResolveQueue() {
@@ -187,30 +196,46 @@ final class PairingServer implements java.io.Closeable {
                 @Override public void onDiscoveryStarted(String t) {}
                 @Override public void onDiscoveryStopped(String t) {}
                 @Override public void onServiceLost(NsdServiceInfo info) {
-                    discoveredPort = 0;
-                    Callback cb = callback;
-                    if (cb != null) cb.onPairingPortSeen(0);
+                    String ours = discoveredServiceName;
+                    String lost = info != null ? info.getServiceName() : null;
+                    if (ours == null || ours.equals(lost)) {
+                        discoveredPort = 0;
+                        discoveredServiceName = null;
+                        Callback cb = callback;
+                        if (cb != null) cb.onPairingPortSeen(0);
+                    }
                 }
                 @Override public void onServiceFound(NsdServiceInfo info) {
                     if (!running) return;
                     if (Build.VERSION.SDK_INT >= 34 && nsdExec != null) {
                         try {
                             NsdManager.ServiceInfoCallback cb = new NsdManager.ServiceInfoCallback() {
+                                private volatile boolean isLocal;
                                 @Override public void onServiceInfoCallbackRegistrationFailed(int err) {}
-                                @Override public void onServiceUpdated(NsdServiceInfo si) { onResolvedPairing(si); }
+                                @Override public void onServiceUpdated(NsdServiceInfo si) {
+                                    if (onResolvedPairing(si)) isLocal = true;
+                                }
                                 @Override public void onServiceLost() {
+                                    if (!isLocal) return;
                                     discoveredPort = 0;
+                                    discoveredServiceName = null;
                                     Callback c = callback;
                                     if (c != null) c.onPairingPortSeen(0);
                                 }
                                 @Override public void onServiceInfoCallbackUnregistered() {}
                             };
-                            synchronized (api34Callbacks) { api34Callbacks.add(cb); }
-                            nsd.registerServiceInfoCallback(info, nsdExec, cb);
+                            synchronized (api34Callbacks) {
+                                if (!running) return;
+                                nsd.registerServiceInfoCallback(info, nsdExec, cb);
+                                api34Callbacks.add(cb);
+                            }
                         } catch (Throwable ignored) { }
                         return;
                     }
-                    synchronized (resolveQueue) { resolveQueue.add(info); }
+                    synchronized (resolveQueue) {
+                        if (!running) return;
+                        resolveQueue.add(info);
+                    }
                     drainResolveQueue();
                 }
             };
@@ -362,7 +387,7 @@ final class PairingServer implements java.io.Closeable {
                 int port = 0;
                 String psRaw = params.get("port");
                 if (psRaw != null && !psRaw.trim().isEmpty()) {
-                    String psNorm = normalizeDigits(psRaw).trim();
+                    String psNorm = normalizeDigits(psRaw).replaceAll("[^0-9]", "");
                     try {
                         port = Integer.parseInt(psNorm);
                     } catch (NumberFormatException e) {
@@ -568,21 +593,22 @@ final class PairingServer implements java.io.Closeable {
     }
 
     @Override public void close() {
-        running = false;
-        if (nsd != null && nsdListener != null) {
-            try { nsd.stopServiceDiscovery(nsdListener); } catch (Throwable ignored) { }
-            nsdListener = null;
-        }
-        if (Build.VERSION.SDK_INT >= 34 && nsd != null) {
-            synchronized (api34Callbacks) {
+        synchronized (api34Callbacks) {
+            running = false;
+            if (Build.VERSION.SDK_INT >= 34 && nsd != null) {
                 for (NsdManager.ServiceInfoCallback cb : api34Callbacks) {
                     try { nsd.unregisterServiceInfoCallback(cb); } catch (Throwable ignored) { }
                 }
                 api34Callbacks.clear();
             }
         }
+        synchronized (resolveQueue) { resolveQueue.clear(); }
+        if (nsd != null && nsdListener != null) {
+            try { nsd.stopServiceDiscovery(nsdListener); } catch (Throwable ignored) { }
+            nsdListener = null;
+        }
         if (nsdExec != null) nsdExec.shutdownNow();
         try { server.close(); } catch (Throwable ignored) { }
-        pool.shutdownNow();
+        pool.shutdown();
     }
 }

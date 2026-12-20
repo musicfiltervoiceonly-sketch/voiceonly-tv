@@ -199,7 +199,7 @@ final class TvOsUi {
     static TextView eyebrow(Context c, String text, boolean goldTint) {
         TextView tv = new TextView(c);
         boolean uc = Lang.usesUppercase(c);
-        tv.setText(uc ? text.toUpperCase(java.util.Locale.US) : text);
+        tv.setText(uc ? text.toUpperCase(Lang.locale(c)) : text);
         tv.setTextSize(10.5f);
         tv.setTypeface(bodyMedium(true));
         tv.setTextColor(goldTint ? SIGNAL_GOLD_LIGHT : TEXT_MUTED);
@@ -577,7 +577,7 @@ final class TvOsUi {
 
             title = new TextView(c);
             boolean uc = Lang.usesUppercase(c);
-            title.setText(uc ? heading.toUpperCase(java.util.Locale.US) : heading);
+            title.setText(uc ? heading.toUpperCase(Lang.locale(c)) : heading);
             title.setTextSize(10.5f);
             title.setTypeface(bodyMedium(true));
             title.setTextColor(TEXT_MUTED);
@@ -1095,7 +1095,7 @@ final class TvOsUi {
             badge = new TextView(c);
             if (eyebrowText != null && !eyebrowText.isEmpty()) {
                 boolean uc = Lang.usesUppercase(c);
-                badge.setText(uc ? eyebrowText.toUpperCase(java.util.Locale.US) : eyebrowText);
+                badge.setText(uc ? eyebrowText.toUpperCase(Lang.locale(c)) : eyebrowText);
                 badge.setTextSize(9.5f);
                 badge.setTypeface(bodyMedium(true));
                 badge.setTextDirection(textDir(c));
@@ -1138,7 +1138,7 @@ final class TvOsUi {
                 badge.setVisibility(GONE);
                 return;
             }
-            badge.setText(Lang.usesUppercase(getContext()) ? s.toUpperCase(java.util.Locale.US) : s);
+            badge.setText(Lang.usesUppercase(getContext()) ? s.toUpperCase(Lang.locale(getContext())) : s);
             badge.setVisibility(VISIBLE);
         }
 

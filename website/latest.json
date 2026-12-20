@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "2.3",
+  "versionCode": 8,
+  "versionName": "2.3.1",
   "minSdk": 29,
-  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3/MusicFilter-TV-v2.3.apk",
-  "sha256": "e97568375e838677ef83bed438a592b36dc7073e9e2a56887177638952a882d2",
-  "notesEn": "Music Filter v2.3: Madinah Dusk theme & circular Crisp Minimal Olive icon, all 20 languages built in (first-run TV language detection + user-saved wheel, full RTL for Arabic/Urdu/Persian), clean background with no watermark, RTL/LTR icon & alignment fixes across all screens, instant toggle pulse feedback, calm Soundbar PCM tip, and Terms & Support info.",
-  "notesAr": "الإصدار 2.3: تصميم Madinah Dusk الجديد والأيقونة الدائرية النظيفة، دعم كامل لجميع اللغات الـ 20 داخل التطبيق (اكتشاف لغة التلفزيون تلقائياً أول مرة مع حفظ اختيارك لاحقاً ودعم RTL كامل للعربية والأردية والفارسية)، إزالة النص الخلفي، إصلاح محاذاة الأيقونات في كل الشاشات، استجابة فورية لزر التشغيل، وتنبيه PCM هادئ ومعلومات الدعم."
+  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3.1/MusicFilter-TV-v2.3.1.apk",
+  "sha256": "ab58e5adebe8817cbb0c372eb6d3da9da27471feea96588595c660789009c4e8",
+  "notesEn": "Music Filter v2.3.1: Upgrades ONNX Runtime to v1.23.2 (full 16 KB ELF alignment), runs Hardware Self-Check in an isolated :bench process with automatic plain-CPU fallback if XNNPACK crashes on Android 14 TVs, adds guarded job scheduling & offline CrashLog diagnostics, and ships 24 audio, wireless-pairing, and stability hardening fixes across Android TV 10–16.",
+  "notesAr": "الإصدار 2.3.1: ترقية ONNX Runtime إلى v1.23.2 (بمحاذاة 16 KB كاملة)، تشغيل الفحص الذاتي للعتاد في عملية معزولة (:bench) مع التراجع التلقائي إلى المعالج العادي إذا تعطل XNNPACK على بعض تلفزيونات Android 14، حماية جدولة المهام مع سجل تشخيصي محلي بدون إنترنت، و24 إصلاحاً للاستقرار والصوت والاقتران اللاسلكي على Android TV 10–16."
 }

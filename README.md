@@ -7,10 +7,10 @@
 
 ---
 
-## Highlights (v2.3)
+## Highlights (v2.3.1)
 
-- **Real-time on-device neural filtering:** Runs a compact streaming GTCRN model (`clean_v5_75k`, `16 ch`, `2`-frame look-ahead) locally via ONNX Runtime + XNNPACK (1 thread, no busy-spinning).
-- **Automatic TV speed detection (`SelfCheck`):** On first launch, silently probes Android API (`>= 29`), `DynamicsProcessing` HAL support, and CPU latency in ~5 seconds — automatically picking **Low-Latency (`K=1`)** on fast TVs, **Lite (`K=4`)** on slower TVs, or failing safe on underpowered hardware.
+- **Real-time on-device neural filtering:** Runs a compact streaming GTCRN model (`clean_v5_75k`, `16 ch`, `2`-frame look-ahead) locally via ONNX Runtime `v1.23.2` + XNNPACK (1 thread, no busy-spinning, automatic plain-CPU fallback).
+- **Crash-isolated TV speed detection (`SelfCheck`):** On first launch, runs an isolated `:bench` hardware probe for Android API (`>= 29`), `DynamicsProcessing` HAL support, and CPU p90 latency in ~5 seconds — automatically picking **Low-Latency (`K=1`)** on fast TVs, **Lite (`K=4`)** on slower TVs, automatically falling back to plain CPU if a TV's XNNPACK driver crashes natively (keeping the main UI open), or failing safe on underpowered hardware.
 - **Works on Android TV 10–16 (Route A & Route B):**
   - **Route A (Android TV 10–12):** One-time local ADB (`127.0.0.1:5555`).
   - **Route B (Android TV 11–16 / Google TV 14+):** Built-in pure-Java TLS 1.3 + Ed25519 SPAKE2 Wireless Debugging with **Phone QR Pairing** and unattended reboot recovery (`WRITE_SECURE_SETTINGS`).

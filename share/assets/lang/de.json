@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "Filter wird gestoppt und temporäre Dateien werden gelöscht…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "Bereinigung fertig — jetzt unter TV-Einstellungen → Apps deinstallieren",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "Stille Prüfung von API >= 29, DynamicsProcessing-HAL & 5-s-CPU-Test",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ Kompatibel — Niedrige Latenz K=1 (%.1f ms p95) · OK für Vollbericht",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ Kompatibel — Lite-Modus K=4 (%.1f ms/Schritt) · OK für Vollbericht",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ Inkompatibel oder TV-CPU zu langsam für Echtzeit-Filter — OK für Details",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "Aktiviert — bereinigt inaktive Cache-Apps (am kill-all + trim-memory für gms/systemui) nur bei knappem RAM",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "Scanne den QR-Code mit dem Handy und öffne dann die TV-Einstellungen",
   "Pairing port detected automatically (%d)": "Kopplungsport automatisch erkannt (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "Soundbar-Hinweis (HDMI ARC / Optisch)",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Bei externer Soundbar: Toneinstellungen → Digitaler Audioausgang → PCM (Dolby/DTS umgeht den Filter). Nur statischer Hinweis – Android TV meldet diese Einstellung nicht an Apps."
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Bei externer Soundbar: Toneinstellungen → Digitaler Audioausgang → PCM (Dolby/DTS umgeht den Filter). Nur statischer Hinweis – Android TV meldet diese Einstellung nicht an Apps.",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ Kompatibel — Niedrige Latenz K=1 (%.1f ms p90) · OK für Vollbericht",
+  "Native Check Halted Safely": "Native Prüfung sicher angehalten",
+  "Previous Local Error Report": "Vorheriger lokaler Fehlerbericht",
+  "Stopped Safely": "Sicher angehalten",
+  "AI engine stopped safely during hardware check": "KI-Engine während der Hardware-Prüfung sicher angehalten",
+  "Update download already in progress — please wait": "Update-Download läuft bereits — bitte warten"
 }

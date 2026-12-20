@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "ফিল্টার বন্ধ করা ও অস্থায়ী ফাইল পরিষ্কার করা হচ্ছে…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "পরিষ্কার সম্পন্ন — এখন টিভি সেটিংস → অ্যাপস থেকে আনইনস্টল করুন",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "API >= 29, DynamicsProcessing HAL ও ৫ সেকেন্ডের CPU গতি বেঞ্চমার্কের নীরব যাচাই",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ উপযোগী — কম-ল্যাটেন্সি K=1 (%.1f ms p95) · সম্পূর্ণ রিপোর্টের জন্য OK চাপুন",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ উপযোগী — লাইট মোড K=4 (%.1f ms/ধাপ) · সম্পূর্ণ রিপোর্টের জন্য OK চাপুন",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ অনুপযোগী বা রিয়েল-টাইম ফিল্টারিংয়ের জন্য টিভি CPU অত্যন্ত ধীর — বিস্তারিত জানতে OK চাপুন",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "চালু — কেবল ফ্রি RAM কমে গেলে নিষ্ক্রিয় ক্যাশড অ্যাপ (gms/systemui-এ am kill-all + trim-memory) ছাঁটাই করে",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "আপনার ফোন দিয়ে QR কোড স্ক্যান করুন, তারপর টিভি সেটিংস খুলুন",
   "Pairing port detected automatically (%d)": "পেয়ারিং পোর্ট স্বয়ংক্রিয়ভাবে শনাক্ত হয়েছে (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "সাউন্ডবার টিপস (HDMI ARC / Optical)",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "বাহ্যিক সাউন্ডবার ব্যবহার করলে: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS ফিল্টার এড়িয়ে যায়)। এটি শুধু স্থায়ী রিমাইন্ডার — Android TV এই সেটিং অ্যাপকে জানায় না।"
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "বাহ্যিক সাউন্ডবার ব্যবহার করলে: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS ফিল্টার এড়িয়ে যায়)। এটি শুধু স্থায়ী রিমাইন্ডার — Android TV এই সেটিং অ্যাপকে জানায় না।",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ উপযোগী — কম-ল্যাটেন্সি K=1 (%.1f ms p90) · সম্পূর্ণ রিপোর্টের জন্য OK চাপুন",
+  "Native Check Halted Safely": "নেটিভ পরীক্ষা নিরাপদে থামানো হয়েছে",
+  "Previous Local Error Report": "পূর্ববর্তী স্থানীয় ত্রুটির রিপোর্ট",
+  "Stopped Safely": "নিরাপদে থামানো হয়েছে",
+  "AI engine stopped safely during hardware check": "হার্ডওয়্যার পরীক্ষার সময় AI ইঞ্জিন নিরাপদে থেমে গেছে",
+  "Update download already in progress — please wait": "আপডেট ডাউনলোড ইতিমধ্যেই চলছে — অনুগ্রহ করে অপেক্ষা করুন"
 }

@@ -125,7 +125,7 @@ public class SelfCheckActivity extends Activity {
 
         SelfCheck.Result cached = SelfCheck.loadCached(this);
         render(cached);
-        if (!cached.completed || SelfCheck.isRunning()) {
+        if ((!cached.completed && cached.nativeCrashStage.isEmpty()) || SelfCheck.isRunning()) {
             attachOrStartCheck();
         }
         rerunRow.requestFocus();
@@ -161,12 +161,16 @@ public class SelfCheckActivity extends Activity {
         }
         if (FilterService.active) {
             final boolean resumeAfter = Keeper.isOn(this);
+            final android.content.Context app = getApplicationContext();
             stopService(new Intent(this, FilterService.class));
             showCheckingState(Lang.t(this,
                     "تم إيقاف الفلتر مؤقتًا لقياس سرعة المعالج بدقة…",
                     "Paused audio filter briefly for an accurate CPU benchmark…"));
             ui.postDelayed(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed()) {
+                    if (resumeAfter && Keeper.isOn(app)) Keeper.ensure(app, false, null);
+                    return;
+                }
                 runFreshBenchmark(resumeAfter);
             }, 350);
             return;
@@ -175,6 +179,7 @@ public class SelfCheckActivity extends Activity {
     }
 
     private void runFreshBenchmark(boolean resumeAfter) {
+        CrashLog.clear(this);
         showCheckingState(Lang.t(this, "جاري الفحص الصامت الآن…", "Silent benchmark running…"));
         SelfCheck.runAsync(this, r -> {
             if (resumeAfter && r.isCompatible()) {
@@ -212,27 +217,36 @@ public class SelfCheckActivity extends Activity {
         }
 
         if (!r.completed) {
+            if (!r.nativeCrashStage.isEmpty()) {
+                badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "توقّف الفحص بأمان", "Stopped Safely"));
+                cpuCard.setData(TvOsUi.STATE_DANGER,
+                        Lang.t(this, "تعذّر تشغيل محرك الذكاء الاصطناعي على هذا التلفزيون",
+                                "AI engine stopped safely during hardware check"),
+                        "stage=" + r.nativeCrashStage + " · " + CrashLog.deviceTag());
+                return;
+            }
             badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "لم يُفحص بعد", "Not Checked"));
+            String prevErr = CrashLog.lastCrash(this);
             cpuCard.setData(TvOsUi.STATE_IDLE,
                     Lang.t(this, "اضغط إعادة فحص لقياس سرعة المعالج", "Press Re-Run to benchmark CPU speed"),
-                    "");
+                    prevErr.isEmpty() ? CrashLog.deviceTag() : prevErr);
             return;
         }
 
-        String xnnLabel = r.xnnpack ? "XNNPACK" : "CPU";
+        String xnnLabel = r.xnnpack ? "XNNPACK" : (SelfCheck.isXnnpackDisabled(this) ? "CPU Safe" : "CPU");
         if (SelfCheck.MODE_K1.equals(r.mode)) {
             cpuCard.setData(TvOsUi.STATE_ACTIVE,
                     Lang.t(this, "سريع — الوضع الفوري (منخفض التأخير K=1)", "Fast — Low-Latency Mode (K=1)"),
-                    String.format(Locale.US, "K=1 p95: %.1f ms · K=4 p95: %.1f ms/step (%s)", r.k1P95Ms, r.k4P95Ms, xnnLabel));
+                    String.format(Locale.US, "K=1 p90: %.1f ms · K=4 p90: %.1f ms/step (%s)", r.k1P95Ms, r.k4P95Ms, xnnLabel));
         } else if (SelfCheck.MODE_K4.equals(r.mode)) {
             cpuCard.setData(TvOsUi.STATE_ACTIVE,
                     Lang.t(this, "متوافق — الوضع الخفيف (Lite K=4)", "Compatible — Lite Mode (K=4)"),
-                    String.format(Locale.US, "K=4 p95: %.1f ms/step · K=1 p95: %.1f ms (%s)", r.k4P95Ms, r.k1P95Ms, xnnLabel));
+                    String.format(Locale.US, "K=4 p90: %.1f ms/step · K=1 p90: %.1f ms (%s)", r.k4P95Ms, r.k1P95Ms, xnnLabel));
         } else {
             cpuCard.setData(TvOsUi.STATE_DANGER,
                     Lang.t(this, "معالج التلفزيون أبطأ من العزل الفوري (تم الإيقاف الآمن)",
                             "TV Processor Too Slow for Real-Time Filtering (Blocked Safely)"),
-                    String.format(Locale.US, "K=4 p95: %.1f ms/step (> 14 ms limit, %s) — ", r.k4P95Ms, xnnLabel)
+                    String.format(Locale.US, "K=4 p90: %.1f ms/step (> 14 ms limit, %s) — ", r.k4P95Ms, xnnLabel)
                             + Lang.t(this, "تم منع التشغيل تلقائيًا لتفادي تقطّع الصوت",
                             "Blocked fail-safely to prevent stuttering audio"));
         }

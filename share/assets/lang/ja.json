@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "フィルターを停止し、一時ファイルを削除中…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "クリーンアップ完了 — テレビの「設定 → アプリ」からアンインストールしてください",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "API >= 29、DynamicsProcessing HAL、5秒間の CPU 速度をサイレント診断",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ 対応 — 低遅延 K=1 (%.1f ms p95) · OK を押して詳細を表示",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ 対応 — ライトモード K=4 (%.1f ms/step) · OK を押して詳細を表示",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ 非対応または CPU 速度不足のためリアルタイム処理不可 — OK を押して詳細を表示",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "有効 — 空き RAM 低下時のみ待機中のキャッシュアプリを整理（gms/systemui に am kill-all + trim-memory を実行）",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "スマホで QR コードをスキャンしてからテレビの設定を開いてください",
   "Pairing port detected automatically (%d)": "ペアリングポートを自動検出しました (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "サウンドバーのヒント（HDMI ARC / 光デジタル）",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "外部サウンドバー使用時：テレビの音声設定 → デジタル音声出力 → PCM（Dolby/DTS パススルーはフィルタを回避します）。固定ヒントのみ — Android TV はこの設定をアプリに通知しません。"
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "外部サウンドバー使用時：テレビの音声設定 → デジタル音声出力 → PCM（Dolby/DTS パススルーはフィルタを回避します）。固定ヒントのみ — Android TV はこの設定をアプリに通知しません。",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ 対応 — 低遅延 K=1 (%.1f ms p90) · OK を押して詳細を表示",
+  "Native Check Halted Safely": "ネイティブ検査を安全に停止しました",
+  "Previous Local Error Report": "前回のローカルエラー報告",
+  "Stopped Safely": "安全に停止",
+  "AI engine stopped safely during hardware check": "ハードウェア検査中にAIエンジンを安全に停止しました",
+  "Update download already in progress — please wait": "アップデートのダウンロードは既に進行中です — しばらくお待ちください"
 }

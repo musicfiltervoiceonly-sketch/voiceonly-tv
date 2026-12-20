@@ -1,9 +1,9 @@
 #!/bin/bash
-# Packages the v2.3 bilingual USB flash-drive release kit for Music Filter TV (org.voiceonly.tv),
+# Packages the v2.3.1 bilingual USB flash-drive release kit for Music Filter TV (org.voiceonly.tv),
 # including print/WhatsApp-ready Arabic & English PDF manuals and SHA-256 checksums.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="v2.3"
+VERSION="v2.3.1"
 KIT_NAME="MusicFilter-TV-${VERSION}-USB-Kit"
 APK_NAME="MusicFilter-TV-${VERSION}.apk"
 OUT="$ROOT/dist/$KIT_NAME"

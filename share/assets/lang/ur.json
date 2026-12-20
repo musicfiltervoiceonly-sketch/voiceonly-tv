@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "فلٹر بند کر کے عارضی فائلیں صاف کی جا رہی ہیں…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "صفائی مکمل — اب TV سیٹنگز ← ایپس سے ان انسٹال کریں",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "API >= 29، DynamicsProcessing HAL اور 5 سیکنڈ CPU رفتار کی خاموش جانچ",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ موزوں — کم تاخیر K=1 (%.1f ms p95) · مکمل رپورٹ کے لیے OK دبائیں",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ موزوں — لائٹ موڈ K=4 (%.1f ms/اسٹیپ) · مکمل رپورٹ کے لیے OK دبائیں",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ غیر موزوں یا TV کا CPU فوری فلٹرنگ کے لیے سست ہے — تفصیل کے لیے OK دبائیں",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "فعال — صرف خالی RAM کم ہونے پر بیکار کیشڈ ایپس (am kill-all + trim-memory برائے gms/systemui) کو ہلکا کرتا ہے",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "اپنے فون سے QR کوڈ اسکین کریں، پھر TV سیٹنگز کھولیں",
   "Pairing port detected automatically (%d)": "پیئرنگ پورٹ خودکار مل گیا (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "ساؤنڈ بار مشورہ (HDMI ARC / Optical)",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "اگر بیرونی ساؤنڈ بار استعمال کر رہے ہوں: TV Sound Settings ← Digital Audio Output ← PCM (Dolby/DTS فلٹر کو بائی پاس کرتا ہے)۔ یہ صرف ایک مستقل یاد دہانی ہے — Android TV یہ سیٹنگ ایپس کو نہیں بتاتا۔"
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "اگر بیرونی ساؤنڈ بار استعمال کر رہے ہوں: TV Sound Settings ← Digital Audio Output ← PCM (Dolby/DTS فلٹر کو بائی پاس کرتا ہے)۔ یہ صرف ایک مستقل یاد دہانی ہے — Android TV یہ سیٹنگ ایپس کو نہیں بتاتا۔",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ موزوں — کم تاخیر K=1 (%.1f ms p90) · مکمل رپورٹ کے لیے OK دبائیں",
+  "Native Check Halted Safely": "نیٹیو جانچ بحفاظت روک دی گئی",
+  "Previous Local Error Report": "پچھلی مقامی خرابی کی رپورٹ",
+  "Stopped Safely": "بحفاظت رک گیا",
+  "AI engine stopped safely during hardware check": "ہارڈویئر جانچ کے دوران AI انجن بحفاظت رک گیا",
+  "Update download already in progress — please wait": "اپ ڈیٹ ڈاؤن لوڈ پہلے ہی جاری ہے — براہِ کرم انتظار کریں"
 }

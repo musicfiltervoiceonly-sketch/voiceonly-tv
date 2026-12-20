@@ -94,14 +94,16 @@ final class AdbClient implements java.io.Closeable {
     boolean handshake(long waitMs, boolean allowPrompt) throws IOException, GeneralSecurityException {
         send(A_CNXN, VERSION, MAX_DATA, "host::\0".getBytes("UTF-8"));
         boolean sentSignature = false, sentKey = false;
-        long until = System.currentTimeMillis() + waitMs;
+        long deadlineNs = System.nanoTime() + waitMs * 1_000_000L;
         socket.setSoTimeout(1_000);
-        while (System.currentTimeMillis() < until) {
+        while (System.nanoTime() - deadlineNs < 0) {
             Msg m;
             try {
                 m = read();
             } catch (java.net.SocketTimeoutException e) {
                 continue;
+            } catch (java.io.EOFException e) {
+                return false;
             }
             if (debug) android.util.Log.d("VoiceOnlyAdb", "got cmd=" + Integer.toHexString(m.cmd) + " arg0=" + m.arg0 + " len=" + m.data.length);
             if (m.cmd == A_CNXN) {
@@ -129,6 +131,8 @@ final class AdbClient implements java.io.Closeable {
                 } else if (!sentKey) {
                     sentKey = true;   // the TV doesn't know this key yet: offer it (this is what shows the question)
                     send(A_AUTH, AUTH_RSAPUBLICKEY, 0, publicBlob);
+                } else {
+                    return false;     // re-challenged after offering public key (prompt denied/rejected)
                 }
             }
         }
@@ -237,7 +241,7 @@ final class AdbClient implements java.io.Closeable {
         int at = 0;
         while (at < b.length) {
             int n = in.read(b, at, b.length - at);
-            if (n < 0) throw new IOException("connection closed");
+            if (n < 0) throw new java.io.EOFException("connection closed");
             at += n;
         }
     }

@@ -6,12 +6,12 @@ This file provides copyright notices, license texts, and attributions for all th
 
 ## 1. Software & Runtime Components
 
-### 1.1 Microsoft ONNX Runtime (`onnxruntime-android` 1.20.0, bundled via `ort/ort.aar`)
+### 1.1 Microsoft ONNX Runtime (`onnxruntime-android` 1.23.2, bundled via `ort/ort.aar`)
 
 - **License:** MIT License
 - **Upstream:** https://github.com/microsoft/onnxruntime
 - **Full Third-Party Notices (bundled native dependencies inside `libonnxruntime.so`, including XNNPACK [BSD-3-Clause], Eigen [MPL-2.0 / BSD], Protobuf [BSD-3-Clause], Abseil [Apache-2.0], FlatBuffers [Apache-2.0], pthreadpool [BSD-2-Clause], cpuinfo [BSD-2-Clause], FP16 [MIT], FXdiv [MIT], SafeInt [MIT], ONNX [Apache-2.0]):**
-  https://github.com/microsoft/onnxruntime/blob/v1.20.0/ThirdPartyNotices.txt
+  https://github.com/microsoft/onnxruntime/blob/v1.23.2/ThirdPartyNotices.txt
 
 ```text
 MIT License

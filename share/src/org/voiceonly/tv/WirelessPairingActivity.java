@@ -35,6 +35,7 @@ import java.lang.ref.WeakReference;
 public class WirelessPairingActivity extends Activity {
     private static volatile PairingServer activeServer;
     private static volatile boolean pairedSuccess;
+    private static volatile long pairedAtNs;
     private static volatile int lastSeenPort;
     private static volatile String lastStatus = "";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -252,10 +253,11 @@ public class WirelessPairingActivity extends Activity {
 
         @Override public void onPairingSuccess() {
             pairedSuccess = true;
+            pairedAtNs = System.nanoTime();
             lastStatus = "PAIRED";
             AdbConnector.markRouteBPaired(app);
             playChime();
-            MAIN.postDelayed(WirelessPairingActivity::stopServer, 500);
+            MAIN.postDelayed(() -> stopServer(app), 500);
             Keeper.set(app, true);
             KeeperJob.schedule(app);
             Keeper.ensure(app, true, false, this::postUi);
@@ -282,14 +284,25 @@ public class WirelessPairingActivity extends Activity {
         }
     }
 
+    private void resetStalePairedFlag() {
+        if (!pairedSuccess) return;
+        if (Keeper.adbReady || FilterService.isHealthy()) return;
+        String raw = Keeper.status == null ? "" : Keeper.status;
+        boolean adbBroken = raw.contains("Can't reach") || raw.contains("wasn't allowed") || "STUCK_ADB_PROMPT".equals(raw);
+        if (adbBroken || (System.nanoTime() - pairedAtNs) > 15_000_000_000L) {
+            pairedSuccess = false;
+        }
+    }
+
     private void startOrAttachServer() {
+        resetStalePairedFlag();
         if (pairedSuccess) {
             refreshQr(activeServer);
             return;
         }
         PairingServer srv = activeServer;
         if (srv != null && !srv.isRunning()) {
-            stopServer();
+            stopServer(getApplicationContext());
             srv = null;
         }
         if (srv != null) {
@@ -342,11 +355,12 @@ public class WirelessPairingActivity extends Activity {
         }
     }
 
-    private static void stopServer() {
+    private static void stopServer(Context app) {
         PairingServer s = activeServer;
         activeServer = null;
         if (s != null) {
-            s.setCallback(null);
+            // Preserve app-only callback so any in-flight SPAKE2 pairing still completes & enables filter.
+            s.setCallback(app != null ? new ServerCallback(app.getApplicationContext(), null) : null);
             s.close();
         }
     }
@@ -451,10 +465,29 @@ public class WirelessPairingActivity extends Activity {
                         String err;
                         if (srv != null && srv.isRunning()) {
                             err = srv.attemptPair(cleanCode, finalPort);
+                        } else if (finalPort <= 0) {
+                            err = Lang.t(app,
+                                    "أدخل رقم المنفذ الظاهر على التلفزيون (1–65535)",
+                                    "Enter the pairing port shown on your TV (1–65535)");
                         } else {
-                            try {
-                                AdbTlsClient.pair(app.getFilesDir(), "127.0.0.1", finalPort, cleanCode);
+                            String lanIp = PairingServer.findLanIpv4(app);
+                            String[] hosts = (lanIp != null && !lanIp.isEmpty() && !"127.0.0.1".equals(lanIp))
+                                    ? new String[]{"127.0.0.1", lanIp} : new String[]{"127.0.0.1"};
+                            err = null;
+                            boolean ok = false;
+                            for (String h : hosts) {
+                                try {
+                                    AdbTlsClient.pair(app.getFilesDir(), h, finalPort, cleanCode);
+                                    ok = true;
+                                    break;
+                                } catch (Exception e) {
+                                    err = e.getMessage();
+                                    if (!(e instanceof java.net.ConnectException || e instanceof java.net.NoRouteToHostException)) break;
+                                }
+                            }
+                            if (ok) {
                                 pairedSuccess = true;
+                                pairedAtNs = System.nanoTime();
                                 lastStatus = "PAIRED";
                                 AdbConnector.markRouteBPaired(app);
                                 playChime();
@@ -462,8 +495,6 @@ public class WirelessPairingActivity extends Activity {
                                 Keeper.set(app, true);
                                 KeeperJob.schedule(app);
                                 Keeper.ensure(app, true, false, this::postUpdateUi);
-                            } catch (Exception e) {
-                                err = e.getMessage();
                             }
                         }
                         if (err != null) lastStatus = err;
@@ -523,6 +554,7 @@ public class WirelessPairingActivity extends Activity {
         super.onResume();
         leavingForSettings = false;
         Keeper.setUiForeground(true);
+        resetStalePairedFlag();
         PairingServer srv = activeServer;
         if (!pairedSuccess && (srv == null || !srv.isRunning())) {
             startOrAttachServer();
@@ -542,7 +574,7 @@ public class WirelessPairingActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         if (!leavingForSettings) {
-            stopServer();
+            stopServer(getApplicationContext());
         }
     }
 
@@ -551,10 +583,10 @@ public class WirelessPairingActivity extends Activity {
         ui.removeCallbacksAndMessages(null);
         PairingServer srv = activeServer;
         if (srv != null) {
-            srv.setCallback(leavingForSettings ? new ServerCallback(getApplicationContext(), null) : null);
+            srv.setCallback(new ServerCallback(getApplicationContext(), null));
         }
         if (!leavingForSettings && isFinishing()) {
-            stopServer();
+            stopServer(getApplicationContext());
         }
         super.onDestroy();
     }

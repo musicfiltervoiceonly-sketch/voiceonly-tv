@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.voiceonly.tv"
-    android:versionCode="7" android:versionName="2.3">
+    android:versionCode="8" android:versionName="2.3.1">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -28,6 +28,7 @@
     </queries>
     <application android:label="@string/app_name" android:banner="@drawable/banner" android:icon="@drawable/icon"
         android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:allowAudioPlaybackCapture="false" android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
@@ -46,6 +47,7 @@
             android:exported="false" android:grantUriPermissions="true" />
         <!-- Started by the app itself or the shell (which holds DUMP); no third-party app can invoke it. -->
         <activity android:name=".StartActivity" android:exported="true" android:permission="android.permission.DUMP"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" />
         <receiver android:name=".Control" android:exported="true" android:permission="android.permission.DUMP" />
         <receiver android:name=".BootReceiver" android:exported="true">
@@ -55,6 +57,7 @@
             </intent-filter>
         </receiver>
         <service android:name=".KeeperJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".SelfCheckService" android:exported="false" android:process=":bench" />
         <service android:name=".FilterService" android:exported="false" android:foregroundServiceType="mediaProjection|microphone" />
     </application>
 </manifest>

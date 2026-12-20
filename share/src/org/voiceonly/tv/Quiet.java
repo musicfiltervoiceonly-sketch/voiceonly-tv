@@ -46,6 +46,7 @@ public class Quiet {
 
     private final Map<Integer, DynamicsProcessing> down = new HashMap<>();
     private final Map<Integer, Integer> downChannels = new HashMap<>();
+    private volatile boolean anyDown;
     /** Per-session attach failure cooldown so a broken session never causes a 0-ms CPU spin. */
     private final Map<Integer, Long> failedUntil = new HashMap<>();
     private static final long FAIL_COOLDOWN_MS = 5_000L;
@@ -159,7 +160,7 @@ public class Quiet {
                 boolean filteringNow = System.currentTimeMillis() - lastFiltering < 1000;
                 if (!filteringNow) {
                     needBackoff = false;
-                    if (down.isEmpty()) wake.wait(200);
+                    if (!anyDown) wake.wait(200);
                 } else if (!applied && needBackoff) {
                     wake.wait(500);
                 } else if (!dirty && applied) {
@@ -169,7 +170,7 @@ public class Quiet {
             long now = System.currentTimeMillis();
             boolean filtering = now - lastFiltering < 1000;
             if (!filtering) {
-                if (!down.isEmpty()) { Log.i(TAG, "filter not filtering; sound back"); restoreAll(); }
+                if (anyDown) { Log.i(TAG, "filter not filtering; sound back"); restoreAll(); }
                 failedUntil.clear();
                 applied = false;
                 dirty = false;
@@ -250,6 +251,7 @@ public class Quiet {
                 ok = false;
             }
         }
+        anyDown = !down.isEmpty();
         return ok;
     }
 
@@ -344,6 +346,7 @@ public class Quiet {
             Log.w(TAG, "partial attach failed; restoring all sessions fail-safe");
             restoreAll();
         }
+        anyDown = !down.isEmpty();
         return all;
     }
 
@@ -352,6 +355,7 @@ public class Quiet {
         down.clear();
         downChannels.clear();
         idleSince.clear();
+        anyDown = false;
     }
 
     /** Audio sessions (mapped to channel count >= 2) of other apps' media players on the live outputs. */

@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "Arresto del filtro e pulizia dei file temporanei…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "Pulizia completata — ora disinstalla da Impostazioni TV → App",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "Controllo silenzioso di API >= 29, HAL DynamicsProcessing e benchmark CPU di 5 s",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ Compatibile — Bassa Latenza K=1 (%.1f ms p95) · premi OK per il report completo",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ Compatibile — Modalità Lite K=4 (%.1f ms/passo) · premi OK per il report completo",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ Incompatibile o CPU TV troppo lenta per il filtro in tempo reale — premi OK per i dettagli",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "Attiva — riduce le app in cache inattive (am kill-all + trim-memory su gms/systemui) solo quando la RAM libera scarseggia",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "Scansiona il codice QR col telefono, poi apri Impostazioni TV",
   "Pairing port detected automatically (%d)": "Porta di abbinamento rilevata automaticamente (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "Consiglio Soundbar (HDMI ARC / Ottico)",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Se usi una soundbar esterna: Impostazioni audio → Uscita audio digitale → PCM (Dolby/DTS aggira il filtro). Solo promemoria fisso — Android TV non comunica questa impostazione alle app."
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Se usi una soundbar esterna: Impostazioni audio → Uscita audio digitale → PCM (Dolby/DTS aggira il filtro). Solo promemoria fisso — Android TV non comunica questa impostazione alle app.",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ Compatibile — Bassa Latenza K=1 (%.1f ms p90) · premi OK per il report completo",
+  "Native Check Halted Safely": "Controllo nativo interrotto in sicurezza",
+  "Previous Local Error Report": "Rapporto di errore locale precedente",
+  "Stopped Safely": "Fermato in sicurezza",
+  "AI engine stopped safely during hardware check": "Il motore IA si è arrestato in sicurezza durante il controllo hardware",
+  "Update download already in progress — please wait": "Download dell'aggiornamento già in corso — attendere"
 }

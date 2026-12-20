@@ -416,6 +416,7 @@ final class AdbTlsClient {
         final NsdManager nsd = (NsdManager) ctx.getSystemService(Context.NSD_SERVICE);
         if (nsd == null) return null;
         final AtomicReference<Endpoint> found = new AtomicReference<>();
+        final java.util.concurrent.atomic.AtomicBoolean closed = new java.util.concurrent.atomic.AtomicBoolean(false);
         final CountDownLatch latch = new CountDownLatch(1);
         final java.util.List<NsdManager.ServiceInfoCallback> api34Callbacks = new java.util.ArrayList<>();
         final java.util.concurrent.ExecutorService api34Exec = Build.VERSION.SDK_INT >= 34
@@ -427,7 +428,7 @@ final class AdbTlsClient {
         drainRef[0] = () -> {
             NsdServiceInfo next;
             synchronized (resolveQueue) {
-                if (resolving[0] || found.get() != null) return;
+                if (closed.get() || resolving[0] || found.get() != null) return;
                 next = resolveQueue.poll();
                 if (next == null) return;
                 resolving[0] = true;
@@ -441,6 +442,7 @@ final class AdbTlsClient {
 
                     @Override public void onServiceResolved(NsdServiceInfo si) {
                         try {
+                            if (closed.get()) return;
                             int port = si.getPort();
                             if (port > 0 && (skipPorts == null || !skipPorts.contains(port))) {
                                 String ip = pickLocalHost(si, ownAddresses());
@@ -468,12 +470,13 @@ final class AdbTlsClient {
             @Override public void onServiceLost(NsdServiceInfo info) {}
 
             @Override public void onServiceFound(NsdServiceInfo info) {
-                if (found.get() != null) return;
+                if (closed.get() || found.get() != null) return;
                 if (Build.VERSION.SDK_INT >= 34 && api34Exec != null) {
                     try {
                         NsdManager.ServiceInfoCallback cb = new NsdManager.ServiceInfoCallback() {
                             @Override public void onServiceInfoCallbackRegistrationFailed(int err) {}
                             @Override public void onServiceUpdated(NsdServiceInfo si) {
+                                if (closed.get()) return;
                                 int port = si.getPort();
                                 if (port <= 0) return;
                                 if (skipPorts != null && skipPorts.contains(port)) return;
@@ -485,12 +488,18 @@ final class AdbTlsClient {
                             @Override public void onServiceLost() {}
                             @Override public void onServiceInfoCallbackUnregistered() {}
                         };
-                        synchronized (api34Callbacks) { api34Callbacks.add(cb); }
-                        nsd.registerServiceInfoCallback(info, api34Exec, cb);
+                        synchronized (api34Callbacks) {
+                            if (closed.get()) return;
+                            nsd.registerServiceInfoCallback(info, api34Exec, cb);
+                            api34Callbacks.add(cb);
+                        }
                     } catch (Throwable ignored) { }
                     return;
                 }
-                synchronized (resolveQueue) { resolveQueue.add(info); }
+                synchronized (resolveQueue) {
+                    if (closed.get()) return;
+                    resolveQueue.add(info);
+                }
                 drainRef[0].run();
             }
         };
@@ -501,6 +510,8 @@ final class AdbTlsClient {
         } catch (Throwable t) {
             Log.w(TAG, "NSD discover " + serviceType + ": " + t);
         } finally {
+            closed.set(true);
+            synchronized (resolveQueue) { resolveQueue.clear(); }
             try { nsd.stopServiceDiscovery(listener); } catch (Throwable ignored) { }
             if (Build.VERSION.SDK_INT >= 34) {
                 synchronized (api34Callbacks) {

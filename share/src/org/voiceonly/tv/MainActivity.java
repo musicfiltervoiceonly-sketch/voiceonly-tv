@@ -15,6 +15,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.Locale;
@@ -66,7 +67,6 @@ public class MainActivity extends Activity {
     private boolean initialFocusPending;
     private View pendingInitialFocus;
     private boolean needsSetupAction;
-    private final Runnable delayedEnsure = () -> Keeper.ensure(this, true, () -> postShow(false));
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
             if (isFinishing() || isDestroyed()) return;
@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        CrashLog.install(this);
         int dir = TvOsUi.layoutDir(this);
         if (b != null) {
             activeTab = Math.max(0, Math.min(TAB_TOOLS, b.getInt(STATE_TAB, TAB_HOME)));
@@ -208,7 +209,13 @@ public class MainActivity extends Activity {
 
         wireFocusRouting();
 
-        setContentView(TvOsUi.stageRoot(this, centerWrap));
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setClipChildren(false);
+        scroll.setClipToPadding(false);
+        scroll.addView(centerWrap, new FrameLayout.LayoutParams(-1, -2));
+        setContentView(TvOsUi.stageRoot(this, scroll));
 
         show(false);
         final boolean focusLang = b != null && b.getBoolean(STATE_FOCUS_LANG, false);
@@ -254,9 +261,7 @@ public class MainActivity extends Activity {
             Keeper.status = nextOn ? "Starting" : "Off";
             Keeper.set(this, nextOn);
             if (nextOn) KeeperJob.schedule(this);
-            ui.removeCallbacks(delayedEnsure);
             Keeper.ensure(this, true, () -> postShow(false));
-            ui.postDelayed(delayedEnsure, 700);
             show(true);
         });
         pane.addView(masterToggle, rowLp(TvOsUi.dp(this, 8)));
@@ -633,6 +638,10 @@ public class MainActivity extends Activity {
             String reason = !sc.apiOk
                     ? Lang.t(this, "النظام أقدم من Android 10 (API 29) ولا يدعم التقاط الصوت.",
                              "TV OS is older than Android 10 (API 29) and lacks audio capture.")
+                    : !sc.nativeCrashStage.isEmpty()
+                    ? Lang.t(this, "تعذّر تشغيل محرك الذكاء الاصطناعي على هذا التلفزيون",
+                             "AI engine stopped safely during hardware check")
+                            + " (stage=" + sc.nativeCrashStage + " · " + CrashLog.deviceTag() + ")"
                     : !sc.dynamicsOk
                     ? Lang.t(this, "التلفزيون يفتقد مكوّن الصوت DynamicsProcessing المطلوب لكتم الموسيقى.",
                              "TV is missing the DynamicsProcessing audio HAL required to mute music.")
@@ -837,13 +846,25 @@ public class MainActivity extends Activity {
                     engineCard.setData(TvOsUi.STATE_ACTIVE, modeLabel, detail);
                     selfCheckTile.setSubtitleText(detail);
                 }
+            } else if (!sc.nativeCrashStage.isEmpty()) {
+                String diag = "stage=" + sc.nativeCrashStage + " · " + CrashLog.deviceTag();
+                engineCard.setData(TvOsUi.STATE_DANGER,
+                        Lang.t(this, "توقّف الفحص الأصلي بأمان", "Native Check Halted Safely"),
+                        diag);
+                selfCheckTile.setSubtitleText(diag);
             } else {
-                engineCard.setData(TvOsUi.TEXT_SECONDARY,
+                engineCard.setData(TvOsUi.STATE_IDLE,
                         "clean_v5_75k",
                         Lang.t(this, "سيُفحص تلقائيًا خلال 5 ثوانٍ", "Auto-calibrates in ~5 s"));
                 selfCheckTile.setSubtitleText(Lang.t(this, "اختبار صامت لسرعة معالج التلفزيون",
                         "5 s silent CPU & audio compatibility test"));
             }
+        }
+        String lastJavaCrash = CrashLog.lastCrash(this);
+        if (!lastJavaCrash.isEmpty() && !healthy && !on && setupCard != null) {
+            setupCard.setData(TvOsUi.STATE_WARN,
+                    Lang.t(this, "تقرير خطأ سابق (محلي فقط)", "Previous Local Error Report"),
+                    lastJavaCrash);
         }
 
         if (langWheel != null) langWheel.refreshLabels(this);
@@ -852,8 +873,14 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         Keeper.setUiForeground(true);
-        KeeperJob.schedule(this);
-        SelfCheck.runIfNeeded(this, r -> postShow(false));
+        if (Keeper.isOn(this) || Keeper.isLowRamGuardEnabled(this)) {
+            KeeperJob.schedule(this);
+        }
+        try {
+            SelfCheck.runIfNeeded(this, r -> postShow(false));
+        } catch (Throwable t) {
+            android.util.Log.w(Keeper.TAG, "SelfCheck.runIfNeeded error", t);
+        }
         if (Keeper.isOn(this) || FilterService.active || Keeper.adbReady || Keeper.isAdbAuthorized(this)) {
             Keeper.ensure(this, false, () -> postShow(false));
         }
@@ -863,7 +890,6 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         Keeper.setUiForeground(false);
         ui.removeCallbacks(refresh);
-        ui.removeCallbacks(delayedEnsure);
         super.onPause();
     }
 

@@ -109,8 +109,10 @@ public class AdvancedActivity extends Activity {
                 Lang.t(this, "حماية الذاكرة المنخفضة (اختياري)", "Low-RAM Guard (Optional)"),
                 "", true, false);
         lowRamRow.setOnClickListener(v -> {
-            Keeper.setLowRamGuardEnabled(this, !Keeper.isLowRamGuardEnabled(this));
-            Keeper.ensure(this, false, () -> ui.post(() -> {
+            boolean next = !Keeper.isLowRamGuardEnabled(this);
+            Keeper.setLowRamGuardEnabled(this, next);
+            if (next) KeeperJob.schedule(this);
+            Keeper.ensure(this, next, () -> ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 show(false);
             }));
@@ -392,7 +394,7 @@ public class AdvancedActivity extends Activity {
         } else if (SelfCheck.MODE_K1.equals(sc.mode)) {
             selfCheckRow.setSubtitleText(String.format(Locale.US,
                     Lang.t(this, "✓ متوافق — وضع منخفض التأخير K=1 (%.1f ms) · اضغط لعرض التقرير الكامل",
-                            "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report"),
+                            "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report"),
                     sc.k1P95Ms));
         } else if (SelfCheck.MODE_K4.equals(sc.mode)) {
             selfCheckRow.setSubtitleText(String.format(Locale.US,

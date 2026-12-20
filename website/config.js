@@ -1,15 +1,15 @@
 /* Single-file release & domain configuration for Music Filter TV website.
  * Update version, versionCode, and apkSha256 when cutting a new release. */
 window.VOICEONLY_CONFIG = {
-  version: "2.3",
-  versionCode: 7,
+  version: "2.3.1",
+  versionCode: 8,
   domain: "musicfilter.org",
   supportEmail: "support@musicfilter.org",
   githubOrg: "musicfiltervoiceonly-sketch",
   githubRepo: "voiceonly-tv",
-  apkFilename: "MusicFilter-TV-v2.3.apk",
-  apkSha256: "e97568375e838677ef83bed438a592b36dc7073e9e2a56887177638952a882d2",
-  usbKitFilename: "MusicFilter-TV-v2.3-USB-Kit.zip",
+  apkFilename: "MusicFilter-TV-v2.3.1.apk",
+  apkSha256: "ab58e5adebe8817cbb0c372eb6d3da9da27471feea96588595c660789009c4e8",
+  usbKitFilename: "MusicFilter-TV-v2.3.1-USB-Kit.zip",
   signingFingerprint: "3F:CF:42:6F:CB:DC:8E:29:5D:E7:9C:78:6E:2E:9B:B7:9A:31:63:C5:9D:70:05:CA:B5:3B:4B:E1:C9:3A:73:0B",
   get repoUrl() {
     return "https://github.com/" + this.githubOrg + "/" + this.githubRepo;

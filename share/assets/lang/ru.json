@@ -28,7 +28,6 @@
   "Stopping filter and cleaning temporary files…": "Остановка фильтра и очистка временных файлов…",
   "Cleanup complete — now uninstall from TV Settings → Apps": "Очистка завершена — теперь удалите приложение в Настройки ТВ → Приложения",
   "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark": "Тихая проверка API >= 29, DynamicsProcessing HAL и 5-секундный тест скорости CPU",
-  "✓ Compatible — Low-Latency K=1 (%.1f ms p95) · press OK for full report": "✓ Совместим — Низкая задержка K=1 (%.1f ms p95) · нажмите OK для полного отчёта",
   "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report": "✓ Совместим — Облегчённый режим K=4 (%.1f ms/шаг) · нажмите OK для полного отчёта",
   "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details": "⚠ Несовместим или процессор ТВ слишком медленный для фильтрации в реальном времени — нажмите OK для подробностей",
   "Enabled — trims idle cached apps (am kill-all + trim-memory on gms/systemui) only when free RAM drops low": "Включена — очищает фоновые кэшированные приложения (am kill-all + trim-memory для gms/systemui) только при нехватке RAM",
@@ -277,5 +276,11 @@
   "Scan the QR code with your phone, then open TV Settings": "Отсканируйте QR-код телефоном, затем откройте Настройки ТВ",
   "Pairing port detected automatically (%d)": "Порт подключения определён автоматически (%d)",
   "Soundbar Tip (HDMI ARC / Optical)": "Совет для саундбара (HDMI ARC / Оптика)",
-  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Если используется саундбар: Настройки звука ТВ → Цифровой выход звука → PCM (Dolby/DTS обходит фильтр). Только памятка — Android TV не сообщает эту настройку приложениям."
+  "If using an external soundbar: TV Sound Settings → Digital Audio Output → PCM (Dolby/DTS bitstream bypasses filtering). Static tip only — Android TV doesn't report this setting to apps.": "Если используется саундбар: Настройки звука ТВ → Цифровой выход звука → PCM (Dolby/DTS обходит фильтр). Только памятка — Android TV не сообщает эту настройку приложениям.",
+  "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report": "✓ Совместим — Низкая задержка K=1 (%.1f ms p90) · нажмите OK для полного отчёта",
+  "Native Check Halted Safely": "Нативная проверка безопасно остановлена",
+  "Previous Local Error Report": "Предыдущий локальный отчёт об ошибке",
+  "Stopped Safely": "Безопасно остановлено",
+  "AI engine stopped safely during hardware check": "ИИ-движок безопасно остановлен во время проверки оборудования",
+  "Update download already in progress — please wait": "Загрузка обновления уже идёт — подождите"
 }

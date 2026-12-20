@@ -10,10 +10,12 @@ public class BootReceiver extends BroadcastReceiver {
         String action = i != null ? i.getAction() : null;
         if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             try { UpdateFileProvider.apkFile(c).delete(); } catch (Throwable ignored) { }
+        } else if (!Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            return;
         }
         if (Keeper.isOn(c) || Keeper.isLowRamGuardEnabled(c)) {
             if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
-                c.getSharedPreferences("switch", Context.MODE_PRIVATE).edit().putBoolean("boot_recovery", true).apply();
+                c.getSharedPreferences("switch", Context.MODE_PRIVATE).edit().putBoolean("boot_recovery", true).commit();
                 AdbConnector.enableWirelessDebuggingIfPermitted(c);
             }
             KeeperJob.schedule(c);
