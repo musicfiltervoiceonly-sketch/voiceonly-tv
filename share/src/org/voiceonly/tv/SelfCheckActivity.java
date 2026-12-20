@@ -216,15 +216,15 @@ public class SelfCheckActivity extends Activity {
                             "This TV's audio system is missing the required DynamicsProcessing component"));
         }
 
+        if (!r.nativeCrashStage.isEmpty()) {
+            badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "توقّف الفحص بأمان", "Stopped Safely"));
+            cpuCard.setData(TvOsUi.STATE_DANGER,
+                    Lang.t(this, "تعذّر تشغيل محرك الذكاء الاصطناعي على هذا التلفزيون",
+                            "AI engine stopped safely during hardware check"),
+                    "stage=" + r.nativeCrashStage + " · " + CrashLog.deviceTag());
+            return;
+        }
         if (!r.completed) {
-            if (!r.nativeCrashStage.isEmpty()) {
-                badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "توقّف الفحص بأمان", "Stopped Safely"));
-                cpuCard.setData(TvOsUi.STATE_DANGER,
-                        Lang.t(this, "تعذّر تشغيل محرك الذكاء الاصطناعي على هذا التلفزيون",
-                                "AI engine stopped safely during hardware check"),
-                        "stage=" + r.nativeCrashStage + " · " + CrashLog.deviceTag());
-                return;
-            }
             badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "لم يُفحص بعد", "Not Checked"));
             String prevErr = CrashLog.lastCrash(this);
             cpuCard.setData(TvOsUi.STATE_IDLE,
@@ -235,9 +235,12 @@ public class SelfCheckActivity extends Activity {
 
         String xnnLabel = r.xnnpack ? "XNNPACK" : (SelfCheck.isXnnpackDisabled(this) ? "CPU Safe" : "CPU");
         if (SelfCheck.MODE_K1.equals(r.mode)) {
+            String detail = r.k4P95Ms > 0f
+                    ? String.format(Locale.US, "K=1 p90: %.1f ms · K=4 p90: %.1f ms/step (%s)", r.k1P95Ms, r.k4P95Ms, xnnLabel)
+                    : String.format(Locale.US, "K=1 p90: %.1f ms (%s)", r.k1P95Ms, xnnLabel);
             cpuCard.setData(TvOsUi.STATE_ACTIVE,
                     Lang.t(this, "سريع — الوضع الفوري (منخفض التأخير K=1)", "Fast — Low-Latency Mode (K=1)"),
-                    String.format(Locale.US, "K=1 p90: %.1f ms · K=4 p90: %.1f ms/step (%s)", r.k1P95Ms, r.k4P95Ms, xnnLabel));
+                    detail);
         } else if (SelfCheck.MODE_K4.equals(r.mode)) {
             cpuCard.setData(TvOsUi.STATE_ACTIVE,
                     Lang.t(this, "متوافق — الوضع الخفيف (Lite K=4)", "Compatible — Lite Mode (K=4)"),

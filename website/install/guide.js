@@ -19,11 +19,11 @@
       ],
       t1VidTitle: "ثانياً: تحميل وتثبيت فلتر الموسيقى (فيديو حقيقي + اللقطات)",
       t1VidTag: "فيديو ١٠٨٠p · 30fps · ١:٠١ د · صامت",
-      t1VidLead: "افتح TV Bro ← ادخل إلى musicfilter.org ← حمّل MusicFilter-TV-v2.3.apk ← افتح مدير الملفات + ← اسمح بالتثبيت ← اضغط تثبيت.",
+      t1VidLead: "افتح TV Bro ← ادخل إلى musicfilter.org ← حمّل {APK} ← افتح مدير الملفات + ← اسمح بالتثبيت ← اضغط تثبيت.",
       t1VidMeta: "<strong>تسجيل شاشة حقيقي (Google TV 14)</strong><span>متصفح TV Bro ← musicfilter.org ← مدير الملفات + ← تثبيت</span>",
       t1Shots: [
-        { file: "t1-03-tvbro-download.webp", title: "١. تحميل APK من متصفح TV Bro", desc: "افتح musicfilter.org واضغط Download لتحميل MusicFilter-TV-v2.3.apk (20.8 MB)." },
-        { file: "t1-04-fm-downloads.webp", title: "٢. فتح «التحميلات» في مدير الملفات +", desc: "بعد منح صلاحية الملفات، افتح مجلد التحميلات واضغط على MusicFilter-TV-v2.3.apk." },
+        { file: "t1-03-tvbro-download.webp", title: "١. تحميل APK من متصفح TV Bro", desc: "افتح musicfilter.org واضغط Download لتحميل {APK} (22 MB)." },
+        { file: "t1-04-fm-downloads.webp", title: "٢. فتح «التحميلات» في مدير الملفات +", desc: "بعد منح صلاحية الملفات، افتح مجلد التحميلات واضغط على {APK}." },
         { file: "t1-05-unknown-apps.webp", title: "٣. السماح بتثبيت التطبيقات غير المعروفة", desc: "اضغط الإعدادات ← فعّل خيار «مدير الملفات +» للسماح بتثبيت التطبيقات." },
         { file: "t1-06-install-apk.webp", title: "٤. تثبيت «فلتر الموسيقى»", desc: "اضغط «تثبيت» ليظهر تطبيق فلتر الموسيقى فوراً ضمن تطبيقات التلفزيون." }
       ],
@@ -84,11 +84,11 @@
       ],
       t1VidTitle: "Part 2: Download & Install Music Filter (Live Video + Screenshots)",
       t1VidTag: "1080p 30fps · 1:01 · Silent",
-      t1VidLead: "Open TV Bro → visit musicfilter.org → download MusicFilter-TV-v2.3.apk → open File Manager+ → allow Install unknown apps → tap Install.",
+      t1VidLead: "Open TV Bro → visit musicfilter.org → download {APK} → open File Manager+ → allow Install unknown apps → tap Install.",
       t1VidMeta: "<strong>Real Screen Recording (Google TV 14)</strong><span>TV Bro → musicfilter.org → File Manager+ → Install</span>",
       t1Shots: [
-        { file: "t1-03-tvbro-download.webp", title: "1. Download in TV Bro Browser", desc: "Visit musicfilter.org and press Download to save MusicFilter-TV-v2.3.apk (20.8 MB)." },
-        { file: "t1-04-fm-downloads.webp", title: "2. Open Downloads in File Manager+", desc: "Allow All files access, open Downloads, and select MusicFilter-TV-v2.3.apk." },
+        { file: "t1-03-tvbro-download.webp", title: "1. Download in TV Bro Browser", desc: "Visit musicfilter.org and press Download to save {APK} (22 MB)." },
+        { file: "t1-04-fm-downloads.webp", title: "2. Open Downloads in File Manager+", desc: "Allow All files access, open Downloads, and select {APK}." },
         { file: "t1-05-unknown-apps.webp", title: "3. Allow Install Unknown Apps", desc: "Press Settings → toggle File Manager+ ON so it is allowed to install APKs." },
         { file: "t1-06-install-apk.webp", title: "4. Install Music Filter", desc: "Press Install so Music Filter appears immediately as an installed TV app." }
       ],
@@ -154,12 +154,20 @@
     return l === "ar" ? "ar" : "en";
   }
 
+  function apkFilename() {
+    return (window.VOICEONLY_CONFIG && window.VOICEONLY_CONFIG.apkFilename) || "MusicFilter-TV-v2.3.2.apk";
+  }
+
+  function fillApk(str) {
+    return String(str || "").replace(/\{APK\}/g, apkFilename());
+  }
+
   function shotHtml(ml, s) {
     var src = GUIDE_BASE + "media/google-tv-14/" + ml + "/shots/" + s.file;
     var plainAlt = s.title.replace(/<[^>]+>/g, "");
     return '<figure class="shot-card">' +
       '<img src="' + src + '" alt="' + plainAlt.replace(/"/g, "&quot;") + '" decoding="async">' +
-      '<figcaption><strong>' + s.title + '</strong><span>' + s.desc + '</span></figcaption>' +
+      '<figcaption><strong>' + fillApk(s.title) + '</strong><span>' + fillApk(s.desc) + '</span></figcaption>' +
       '</figure>';
   }
 
@@ -216,7 +224,7 @@
     setHtml("g-t1-play-shots", c.t1PlayShots.map(function (s) { return shotHtml(ml, s); }).join(""));
     setText("g-t1-vid-title", c.t1VidTitle);
     setText("g-t1-vid-tag", c.t1VidTag);
-    setText("g-t1-vid-lead", c.t1VidLead);
+    setText("g-t1-vid-lead", fillApk(c.t1VidLead));
     setHtml("g-t1-vid-meta", c.t1VidMeta);
     setHtml("g-t1-shots", c.t1Shots.map(function (s) { return shotHtml(ml, s); }).join(""));
     setText("g-t1-alt-summary", c.t1AltSummary);

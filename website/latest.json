@@ -1,9 +1,9 @@
 {
-  "versionCode": 8,
-  "versionName": "2.3.1",
+  "versionCode": 9,
+  "versionName": "2.3.2",
   "minSdk": 29,
-  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3.1/MusicFilter-TV-v2.3.1.apk",
-  "sha256": "ab58e5adebe8817cbb0c372eb6d3da9da27471feea96588595c660789009c4e8",
-  "notesEn": "Music Filter v2.3.1: Upgrades ONNX Runtime to v1.23.2 (full 16 KB ELF alignment), runs Hardware Self-Check in an isolated :bench process with automatic plain-CPU fallback if XNNPACK crashes on Android 14 TVs, adds guarded job scheduling & offline CrashLog diagnostics, and ships 24 audio, wireless-pairing, and stability hardening fixes across Android TV 10–16.",
-  "notesAr": "الإصدار 2.3.1: ترقية ONNX Runtime إلى v1.23.2 (بمحاذاة 16 KB كاملة)، تشغيل الفحص الذاتي للعتاد في عملية معزولة (:bench) مع التراجع التلقائي إلى المعالج العادي إذا تعطل XNNPACK على بعض تلفزيونات Android 14، حماية جدولة المهام مع سجل تشخيصي محلي بدون إنترنت، و24 إصلاحاً للاستقرار والصوت والاقتران اللاسلكي على Android TV 10–16."
+  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3.2/MusicFilter-TV-v2.3.2.apk",
+  "sha256": "9c8c76c6650185d022e159329979844a1d2086bc859842d8df9f03aa2f4e55a8",
+  "notesEn": "Music Filter v2.3.2 (Featherweight Low-RAM & Stability Release): Cuts peak launch memory by up to 63% (~31 MB on 1–1.5 GB Android TVs) and idle UI CPU to 0.0% via on-demand :bench Self-Check (with fast K=1 short-circuit and OOM fallback), zero-polling event-driven UI updates, and lightweight zero-shadow rendering. Includes 6 targeted reliability fixes across :bench rebinding, Self-Check incompatibility reporting, Route B Wireless Debugging toggling, API 34+ MediaProjection output-change handoff, recreated StartActivity cleanup, and background UI refresh guards.",
+  "notesAr": "الإصدار 2.3.2 (النسخة الخفيفة للتلفزيونات محدودة الذاكرة والاستقرار): خفض استهلاك الذاكرة عند التشغيل حتى 63% (~31 MB على تلفزيونات 1–1.5 GB) وخفض معالج الواجهة الخاملة إلى 0.0% عبر تشغيل الفحص الذاتي المعزول (:bench) عند الطلب فقط (مع اختصار K=1 السريع والتراجع الآمن عند نقص الذاكرة)، وتحديث الواجهة بالاستجابة للأحداث دون استطلاع متكرر، ورسم خفيف بلا ظلال ثقيلة. يشمل 6 إصلاحات دقيقة لثبات :bench، وعرض عدم التوافق، والتصحيح اللاسلكي، وتجديد MediaProjection على Android 14+، وإغلاق StartActivity المعاد إنشاؤها، ومنع مؤقتات الخلفية."
 }

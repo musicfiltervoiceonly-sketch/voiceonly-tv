@@ -37,8 +37,8 @@ public class SelfCheckService extends Service {
     static final String KEY_ERR = "err";
 
     private final Messenger incoming = new Messenger(new IncomingHandler(Looper.getMainLooper()));
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Runnable killSelf = () -> android.os.Process.killProcess(android.os.Process.myPid());
+    private static final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final Runnable killSelf = () -> android.os.Process.killProcess(android.os.Process.myPid());
     private volatile boolean busy;
 
     @Override public void onCreate() {
@@ -75,21 +75,28 @@ public class SelfCheckService extends Service {
 
             SelfCheck.writeStage(this, SelfCheck.STAGE_EXTRACT);
             File k1 = SelfCheck.extractAsset(this, "gtcrn_k1.onnx");
-            File k4 = SelfCheck.extractAsset(this, "gtcrn_simple.onnx");
 
             SelfCheck.writeStage(this, SelfCheck.STAGE_ORT_INIT);
             OrtEnvironment.getEnvironment();
 
-            SelfCheck.BenchOut b1 = SelfCheck.benchmarkModelWithStage(this, k1, 1, 2500L, 150, 20, allowXnn);
-            boolean useXnnForK4 = allowXnn && b1.xnnpack;
-            SelfCheck.BenchOut b4 = SelfCheck.benchmarkModelWithStage(this, k4, 4, 2500L, 60, 20, useXnnForK4);
+            SelfCheck.BenchOut b1 = SelfCheck.benchmarkModelWithStage(this, k1, 1, 1200L, 45, 12, allowXnn);
+            float k4Ms = -1f;
+            boolean usedXnn = b1.xnnpack;
+            if (b1.p95PerStepMs >= 10.5f) {
+                SelfCheck.writeStage(this, SelfCheck.STAGE_EXTRACT);
+                File k4 = SelfCheck.extractAsset(this, "gtcrn_simple.onnx");
+                boolean useXnnForK4 = allowXnn && b1.xnnpack;
+                SelfCheck.BenchOut b4 = SelfCheck.benchmarkModelWithStage(this, k4, 4, 1200L, 25, 10, useXnnForK4);
+                k4Ms = b4.p95PerStepMs;
+                usedXnn = usedXnn || b4.xnnpack;
+            }
 
             SelfCheck.writeStage(this, SelfCheck.STAGE_DONE);
             out.putBoolean(KEY_OK, true);
             out.putBoolean(KEY_DP_OK, dpOk);
             out.putFloat(KEY_K1_MS, b1.p95PerStepMs);
-            out.putFloat(KEY_K4_MS, b4.p95PerStepMs);
-            out.putBoolean(KEY_XNNPACK, b1.xnnpack || b4.xnnpack);
+            out.putFloat(KEY_K4_MS, k4Ms);
+            out.putBoolean(KEY_XNNPACK, usedXnn);
         } catch (Throwable t) {
             Log.w(TAG, "bench-worker failed", t);
             SelfCheck.writeStage(this, SelfCheck.STAGE_DONE);

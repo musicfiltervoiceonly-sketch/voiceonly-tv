@@ -86,15 +86,12 @@ public class CreditsActivity extends Activity {
                 Lang.t(this,
                         "تتم معالجة الصوت لحظيًا في الذاكرة فقط · لا يُفتح ميكروفون التلفزيون أبدًا (صلاحية RECORD_AUDIO مطلوبة لالتقاط صوت Android 11+ بالخلفية فقط) · لا حسابات أو تتبّع · الشبكة فقط للتحديث اليدوي أو اقتران QR المحلي.",
                         "Audio is processed transiently in memory only · TV microphone is NEVER opened (RECORD_AUDIO is required by Android 11+ for background audio capture only) · No accounts or tracking · Network used only for manual updates or local QR pairing."));
+        final android.graphics.drawable.GradientDrawable focusCardBg = TvOsUi.pill(
+                TvOsUi.CARD_QUIET_FOCUS, TvOsUi.dp(this, 14), Math.max(2, TvOsUi.dp(this, 1.5f)), TvOsUi.SIGNAL_GOLD);
+        final android.graphics.drawable.GradientDrawable restCardBg = TvOsUi.pill(
+                TvOsUi.CARD_INSET, TvOsUi.dp(this, 14), Math.max(1, TvOsUi.dp(this, 1)), TvOsUi.CARD_RIM_SUBTLE);
         privacy.setFocusable(true);
-        privacy.setOnFocusChangeListener((v, focused) -> {
-            float rad = TvOsUi.dp(this, 14);
-            if (focused) {
-                v.setBackground(TvOsUi.pill(TvOsUi.CARD_QUIET_FOCUS, rad, Math.max(2, TvOsUi.dp(this, 1.5f)), TvOsUi.SIGNAL_GOLD));
-            } else {
-                v.setBackground(TvOsUi.pill(TvOsUi.CARD_INSET, rad, Math.max(1, TvOsUi.dp(this, 1)), TvOsUi.CARD_RIM_SUBTLE));
-            }
-        });
+        privacy.setOnFocusChangeListener((v, focused) -> v.setBackground(focused ? focusCardBg : restCardBg));
         LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(-1, -2);
         pLp.bottomMargin = TvOsUi.dp(this, 8);
         col.addView(privacy, pLp);
@@ -108,15 +105,12 @@ public class CreditsActivity extends Activity {
                 Lang.t(this,
                         "يُوزَّع «كما هو» دون ضمانات · جودة العزل بأفضل جهد ممكن وتعتمد على المحتوى وسياسة كل تطبيق · مشروع مجتمعي مستقل · للمساعدة: musicfilter.org/support",
                         "Provided \"as-is\" without warranty · Best-effort live filtering depends on audio mix and each app's capture policy · Independent project · Help: musicfilter.org/support"));
+        final android.graphics.drawable.GradientDrawable focusTermsBg = TvOsUi.pill(
+                TvOsUi.CARD_QUIET_FOCUS, TvOsUi.dp(this, 14), Math.max(2, TvOsUi.dp(this, 1.5f)), TvOsUi.SIGNAL_GOLD);
+        final android.graphics.drawable.GradientDrawable restTermsBg = TvOsUi.pill(
+                TvOsUi.CARD_INSET, TvOsUi.dp(this, 14), Math.max(1, TvOsUi.dp(this, 1)), TvOsUi.CARD_RIM_SUBTLE);
         terms.setFocusable(true);
-        terms.setOnFocusChangeListener((v, focused) -> {
-            float rad = TvOsUi.dp(this, 14);
-            if (focused) {
-                v.setBackground(TvOsUi.pill(TvOsUi.CARD_QUIET_FOCUS, rad, Math.max(2, TvOsUi.dp(this, 1.5f)), TvOsUi.SIGNAL_GOLD));
-            } else {
-                v.setBackground(TvOsUi.pill(TvOsUi.CARD_INSET, rad, Math.max(1, TvOsUi.dp(this, 1)), TvOsUi.CARD_RIM_SUBTLE));
-            }
-        });
+        terms.setOnFocusChangeListener((v, focused) -> v.setBackground(focused ? focusTermsBg : restTermsBg));
         LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-1, -2);
         tLp.bottomMargin = TvOsUi.dp(this, 12);
         col.addView(terms, tLp);

@@ -71,11 +71,12 @@ final class AdbConnector {
     }
 
     private static AdbClient openRouteB(Context app, boolean bootRecovery) throws IOException, GeneralSecurityException {
+        boolean shouldEnableWifiAdb = Keeper.isOn(app) || Keeper.isLowRamGuardEnabled(app);
         long discoverBudgetMs = 6_500L;
-        if (bootRecovery && hasWriteSecureSettings(app)) {
+        if (bootRecovery && shouldEnableWifiAdb && hasWriteSecureSettings(app)) {
             enableWirelessDebuggingIfPermitted(app);
             discoverBudgetMs = 45_000L;
-        } else if (hasWriteSecureSettings(app) && isWirelessAdbDisabled(app)) {
+        } else if (shouldEnableWifiAdb && hasWriteSecureSettings(app) && isWirelessAdbDisabled(app)) {
             enableWirelessDebuggingIfPermitted(app);
             discoverBudgetMs = 8_000L;
         }
@@ -84,11 +85,12 @@ final class AdbConnector {
         java.util.Map<Integer, Integer> portFails = new java.util.HashMap<>();
         IOException last = null;
         long deadlineNs = System.nanoTime() + discoverBudgetMs * 1_000_000L;
-        int skipThreshold = bootRecovery ? 2 : 1;
+        int skipThreshold = 2;
         while (true) {
             long remMs = (deadlineNs - System.nanoTime()) / 1_000_000L;
             if (remMs <= 0) break;
-            if (hasWriteSecureSettings(app) && isWirelessAdbDisabled(app)) {
+            if ((Keeper.isOn(app) || Keeper.isLowRamGuardEnabled(app))
+                    && hasWriteSecureSettings(app) && isWirelessAdbDisabled(app)) {
                 enableWirelessDebuggingIfPermitted(app);
             }
             AdbTlsClient.Endpoint ep = AdbTlsClient.discoverLocalService(

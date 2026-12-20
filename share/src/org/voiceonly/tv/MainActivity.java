@@ -2,7 +2,6 @@ package org.voiceonly.tv;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Outline;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -10,7 +9,6 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -63,15 +61,16 @@ public class MainActivity extends Activity {
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean firstRender = true;
+    private boolean resumed;
     private boolean refocusLang;
     private boolean initialFocusPending;
     private View pendingInitialFocus;
     private boolean needsSetupAction;
+    private final Runnable onStateChanged = () -> postShow(false);
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
-            if (isFinishing() || isDestroyed()) return;
+            if (!resumed || isFinishing() || isDestroyed()) return;
             show(false);
-            ui.postDelayed(this, 600);
         }
     };
 
@@ -116,12 +115,6 @@ public class MainActivity extends Activity {
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(getPackageManager().getApplicationIcon(getApplicationInfo()));
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        icon.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) {
-                o.setOval(0, 0, v.getWidth(), v.getHeight());
-            }
-        });
-        icon.setClipToOutline(true);
         iconBox.addView(icon, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout.LayoutParams ibLp = new LinearLayout.LayoutParams(iconBoxSz, iconBoxSz);
         ibLp.setMarginEnd(TvOsUi.dp(this, 12));
@@ -507,13 +500,13 @@ public class MainActivity extends Activity {
         if (animate) {
             boolean forward = nextTab > prevTab;
             if (Lang.isRtl(this)) forward = !forward;
-            float slidePx = TvOsUi.dp(this, 24) * (forward ? 1f : -1f);
+            float slidePx = TvOsUi.dp(this, 16) * (forward ? 1f : -1f);
             nextPane.setAlpha(0f);
             nextPane.setTranslationX(slidePx);
             nextPane.animate()
                     .alpha(1f)
                     .translationX(0f)
-                    .setDuration(220)
+                    .setDuration(90)
                     .setInterpolator(new DecelerateInterpolator(2f))
                     .start();
         } else {
@@ -565,7 +558,7 @@ public class MainActivity extends Activity {
 
     private void postShow(boolean anim) {
         ui.post(() -> {
-            if (isFinishing() || isDestroyed()) return;
+            if (!resumed || isFinishing() || isDestroyed()) return;
             show(anim);
         });
     }
@@ -814,8 +807,8 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Window 2 (Tools) live memory & AI engine telemetry
-        if (memoryCard != null) {
+        // Window 2 (Tools) live memory & AI engine telemetry (only read /proc/meminfo when Tools tab is visible)
+        if (memoryCard != null && activeTab == TAB_TOOLS) {
             long[] mem = memory();
             long totalMb = Keeper.totalRamMb();
             int memState = (mem[0] > 0 && mem[0] < 320) ? TvOsUi.STATE_WARN : TvOsUi.STATE_ACTIVE;
@@ -868,26 +861,37 @@ public class MainActivity extends Activity {
         }
 
         if (langWheel != null) langWheel.refreshLabels(this);
+
+        // Zero-polling idle: only schedule a slow tick while actively connecting or viewing live Tools RAM.
+        ui.removeCallbacks(refresh);
+        if (resumed) {
+            boolean transitioning = on && !healthy && !hwBlocked && !cantReach && !stuckPopup && !refusedCap && !hardErr;
+            if (transitioning) {
+                ui.postDelayed(refresh, 1000);
+            } else if (activeTab == TAB_TOOLS) {
+                ui.postDelayed(refresh, 2500);
+            }
+        }
     }
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
         Keeper.setUiForeground(true);
+        Keeper.setUiListener(onStateChanged);
         if (Keeper.isOn(this) || Keeper.isLowRamGuardEnabled(this)) {
             KeeperJob.schedule(this);
         }
-        try {
-            SelfCheck.runIfNeeded(this, r -> postShow(false));
-        } catch (Throwable t) {
-            android.util.Log.w(Keeper.TAG, "SelfCheck.runIfNeeded error", t);
-        }
+        // Featherweight launch: zero ONNX loading and zero :bench process until user starts filter or runs Self-Check.
         if (Keeper.isOn(this) || FilterService.active || Keeper.adbReady || Keeper.isAdbAuthorized(this)) {
             Keeper.ensure(this, false, () -> postShow(false));
         }
-        ui.post(refresh);
+        show(false);
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        Keeper.clearUiListener(onStateChanged);
         Keeper.setUiForeground(false);
         ui.removeCallbacks(refresh);
         super.onPause();

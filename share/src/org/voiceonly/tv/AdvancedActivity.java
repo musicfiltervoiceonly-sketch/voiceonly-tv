@@ -35,14 +35,18 @@ public class AdvancedActivity extends Activity {
     private AlertDialog activeDialog;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean firstRender = true;
+    private boolean resumed;
     private boolean uninstalling;
     private boolean updating;
     private Updater.Release readyRelease;
+    private final Runnable onStateChanged = () -> ui.post(() -> {
+        if (resumed && !isFinishing() && !isDestroyed()) show(false);
+    });
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
-            if (isFinishing() || isDestroyed()) return;
+            if (!resumed || isFinishing() || isDestroyed()) return;
             show(false);
-            ui.postDelayed(this, 1000);
+            if (resumed) ui.postDelayed(this, 3000);
         }
     };
 
@@ -113,7 +117,7 @@ public class AdvancedActivity extends Activity {
             Keeper.setLowRamGuardEnabled(this, next);
             if (next) KeeperJob.schedule(this);
             Keeper.ensure(this, next, () -> ui.post(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (!resumed || isFinishing() || isDestroyed()) return;
                 show(false);
             }));
             show(true);
@@ -387,24 +391,24 @@ public class AdvancedActivity extends Activity {
                         "Free %d MB · Swap %d MB", m[1], m[3]));
 
         SelfCheck.Result sc = SelfCheck.loadCached(this);
-        if (!sc.completed) {
+        if (!sc.completed && sc.nativeCrashStage.isEmpty()) {
             selfCheckRow.setSubtitleText(Lang.t(this,
                     "تحقق صامت من API ≥ 29 و DynamicsProcessing وسرعة المعالج (5 ثوانٍ)",
                     "Silent check of API >= 29, DynamicsProcessing HAL & 5 s CPU speed benchmark"));
+        } else if (!sc.isCompatible()) {
+            selfCheckRow.setSubtitleText(Lang.t(this,
+                    "⚠ غير متوافق أو المعالج أبطأ من العزل الفوري — اضغط لعرض التقرير التفصيلي",
+                    "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details"));
         } else if (SelfCheck.MODE_K1.equals(sc.mode)) {
             selfCheckRow.setSubtitleText(String.format(Locale.US,
                     Lang.t(this, "✓ متوافق — وضع منخفض التأخير K=1 (%.1f ms) · اضغط لعرض التقرير الكامل",
                             "✓ Compatible — Low-Latency K=1 (%.1f ms p90) · press OK for full report"),
                     sc.k1P95Ms));
-        } else if (SelfCheck.MODE_K4.equals(sc.mode)) {
+        } else {
             selfCheckRow.setSubtitleText(String.format(Locale.US,
                     Lang.t(this, "✓ متوافق — الوضع الخفيف K=4 (%.1f ms/خطوة) · اضغط لعرض التقرير الكامل",
                             "✓ Compatible — Lite Mode K=4 (%.1f ms/step) · press OK for full report"),
                     sc.k4P95Ms));
-        } else {
-            selfCheckRow.setSubtitleText(Lang.t(this,
-                    "⚠ غير متوافق أو المعالج أبطأ من العزل الفوري — اضغط لعرض التقرير التفصيلي",
-                    "⚠ Incompatible or TV CPU too slow for real-time filtering — press OK for details"));
         }
 
         boolean guard = Keeper.isLowRamGuardEnabled(this);
@@ -432,10 +436,15 @@ public class AdvancedActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
+        Keeper.setUiListener(onStateChanged);
+        ui.removeCallbacks(refresh);
         ui.post(refresh);
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        Keeper.clearUiListener(onStateChanged);
         ui.removeCallbacks(refresh);
         super.onPause();
     }

@@ -33,6 +33,7 @@ final class Lang {
     };
 
     private static final Object CACHE_LOCK = new Object();
+    private static volatile String activeMode = null;
     private static String cachedCode = null;
     private static Map<String, String> cachedMap = null;
 
@@ -65,10 +66,16 @@ final class Lang {
      * If unset (first run) or legacy "auto", detects TV language once and persists it.
      */
     static String mode(Context c) {
+        String cached = activeMode;
+        if (cached != null) return cached;
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String saved = sp.getString(KEY, null);
-        if (isSupported(saved)) return saved;
+        if (isSupported(saved)) {
+            activeMode = saved;
+            return saved;
+        }
         String detected = detectSystemLang();
+        activeMode = detected;
         sp.edit().putString(KEY, detected).apply();
         return detected;
     }
@@ -95,6 +102,7 @@ final class Lang {
 
     static void step(Context c, int delta) {
         String next = modeAt(modeIndex(c) + delta);
+        activeMode = next;
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, next).commit();
     }
 

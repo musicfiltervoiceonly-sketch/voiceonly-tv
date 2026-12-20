@@ -30,6 +30,7 @@ public class FilterService extends Service {
     }
     private volatile Filter filter;
     private volatile boolean stopping;
+    private volatile boolean requestFreshProjection;
     private Thread worker;
     private MediaProjection projection;
     private Handler handler;
@@ -111,6 +112,7 @@ public class FilterService extends Service {
         }
         projection = mp;
         stopping = false;
+        requestFreshProjection = false;
         mp.registerCallback(new MediaProjection.Callback() {
             @Override public void onStop() {
                 Log.i(TAG, "permission ended");
@@ -122,6 +124,7 @@ public class FilterService extends Service {
         }, new Handler(getMainLooper()));
         active = true;
         Keeper.status = "Starting…";
+        Keeper.notifyUi();
         lastKeeperAt = System.currentTimeMillis();
         handler = new Handler(getMainLooper());
         worker = new Thread(() -> startAndRun(mp), "music-filter");
@@ -155,6 +158,7 @@ public class FilterService extends Service {
             Log.e(TAG, "cannot start", e);
             Keeper.status = "Can't start: " + e.getMessage();
             active = false;
+            Keeper.notifyUi();
             try { mp.stop(); } catch (Throwable ignored) { }
             stopSelf();
             return;
@@ -162,8 +166,10 @@ public class FilterService extends Service {
         filter = f;
         currentFilter = f;
         Keeper.status = "On";
+        Keeper.notifyUi();
         lastKeeperAt = System.currentTimeMillis();
         f.onLinkLost = () -> handler.postDelayed(() -> {
+            Keeper.notifyUi();
             if (active && filter != null && !filter.isHelperLinked()) {
                 lastKeeperAt = System.currentTimeMillis();
                 Keeper.ensure(FilterService.this, false, null);
@@ -182,7 +188,6 @@ public class FilterService extends Service {
     /** Filters in rounds: a soundbar/speaker change or the TV sleeping ends a round with normal sound. */
     private void rounds(Filter f) {
         android.os.PowerManager pm = getSystemService(android.os.PowerManager.class);
-        boolean requestFreshProjection = false;
         while (!f.stopped && !stopping) {
             long began = System.currentTimeMillis();
             f.run();
@@ -206,15 +211,13 @@ public class FilterService extends Service {
             Log.i(TAG, "outputs settled " + last + ": next round");
         }
         stopSelf();
-        if (requestFreshProjection && Keeper.isOn(this)) {
-            final android.content.Context app = getApplicationContext();
-            new Handler(getMainLooper()).postDelayed(() -> Keeper.ensure(app, false, true, null), 600);
-        }
     }
 
     private static void pause(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) {} }
 
     @Override public void onDestroy() {
+        boolean restartProjection = requestFreshProjection;
+        requestFreshProjection = false;
         stopping = true;
         active = false;
         currentFilter = null;
@@ -227,7 +230,12 @@ public class FilterService extends Service {
         }
         if (projection != null) try { projection.stop(); } catch (Throwable ignored) {}
         if (!Keeper.isOn(this)) Keeper.status = "Off";
+        Keeper.notifyUi();
         super.onDestroy();
+        if (restartProjection && Keeper.isOn(this)) {
+            final android.content.Context app = getApplicationContext();
+            new Handler(getMainLooper()).postDelayed(() -> Keeper.ensure(app, false, true, null), 600);
+        }
     }
 
     /** Automatically picks Low-Latency K=1 on fast TVs (< 10.5 ms), Lite K=4 (<= 14 ms), or fail-safely blocks. */

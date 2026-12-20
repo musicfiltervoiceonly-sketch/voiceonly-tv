@@ -24,11 +24,14 @@ public class SetupGuideActivity extends Activity {
     private TvOsUi.SettingRow connectRow;
     private String defaultConnectSub;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private boolean resumed;
+    private final Runnable onStateChanged = () -> ui.post(() -> {
+        if (resumed) updateBadge();
+    });
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
-            if (isFinishing() || isDestroyed()) return;
+            if (!resumed || isFinishing() || isDestroyed()) return;
             updateBadge();
-            ui.postDelayed(this, 600);
         }
     };
 
@@ -109,7 +112,7 @@ public class SetupGuideActivity extends Activity {
             }
             Keeper.status = "Starting";
             Keeper.ensure(this, true, () -> ui.post(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (!resumed || isFinishing() || isDestroyed()) return;
                 updateBadge();
             }));
             updateBadge();
@@ -237,6 +240,12 @@ public class SetupGuideActivity extends Activity {
                 connectRow.setSubtitleText(defaultConnectSub);
             }
         }
+        ui.removeCallbacks(refresh);
+        if (resumed && Keeper.isOn(this) && !healthy && !raw.contains("Can't reach") && !"STUCK_ADB_PROMPT".equals(raw)
+                && !raw.contains("refused audio capture") && !raw.startsWith("Set-up failed:")
+                && !raw.startsWith("Can't start") && !raw.startsWith("The helper didn't start:")) {
+            ui.postDelayed(refresh, 1000);
+        }
     }
 
     private static LinearLayout.LayoutParams rowLp(int bottomMargin) {
@@ -247,11 +256,15 @@ public class SetupGuideActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
         Keeper.setUiForeground(true);
-        ui.post(refresh);
+        Keeper.setUiListener(onStateChanged);
+        updateBadge();
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        Keeper.clearUiListener(onStateChanged);
         Keeper.setUiForeground(false);
         ui.removeCallbacks(refresh);
         super.onPause();

@@ -152,7 +152,8 @@ final class SelfCheck {
             ed.remove(KEY_NATIVE_CRASH_STAGE).remove(KEY_NATIVE_CRASH_VER);
         } else {
             ed.putString(KEY_NATIVE_CRASH_STAGE, stage)
-              .putLong(KEY_NATIVE_CRASH_VER, Updater.currentVersionCode(c));
+              .putLong(KEY_NATIVE_CRASH_VER, Updater.currentVersionCode(c))
+              .remove("selfcheck_ver");
         }
         ed.commit();
     }
@@ -407,7 +408,10 @@ final class SelfCheck {
 
             if (rep.disconnected) {
                 String stage = readStage(app);
-                if (stage.isEmpty()) stage = "process_exit";
+                if (stage.isEmpty()) {
+                    Log.w(TAG, "selfcheck :bench exited before stage marker (likely low-RAM/OEM kill); falling back in-process");
+                    return runInProcessFallback(app, priorStage);
+                }
                 Log.e(TAG, "selfcheck :bench died natively at stage=" + stage + " (allowXnn=" + allowXnn + ", skipDp=" + skipDp + ")");
                 if (STAGE_XNNPACK.equals(stage) && allowXnn) {
                     Log.w(TAG, "Disabling XNNPACK permanently for this build and retrying on plain CPU");
@@ -442,7 +446,7 @@ final class SelfCheck {
 
         if (k1Ms < 10.5f) {
             mode = MODE_K1;
-        } else if (k4Ms <= 14.0f) {
+        } else if (k4Ms > 0f && k4Ms <= 14.0f) {
             mode = MODE_K4;
         } else {
             mode = MODE_BLOCKED;
@@ -480,18 +484,23 @@ final class SelfCheck {
             }
             writeStage(app, STAGE_EXTRACT);
             File k1 = extractAsset(app, "gtcrn_k1.onnx");
-            File k4 = extractAsset(app, "gtcrn_simple.onnx");
             writeStage(app, STAGE_ORT_INIT);
             OrtEnvironment.getEnvironment();
             boolean allowXnn = !isXnnpackDisabled(app);
-            BenchOut b1 = benchmarkModelWithStage(app, k1, 1, 2500L, 150, 20, allowXnn);
-            BenchOut b4 = benchmarkModelWithStage(app, k4, 4, 2500L, 60, 20, allowXnn && b1.xnnpack);
-            writeStage(app, STAGE_DONE);
+            BenchOut b1 = benchmarkModelWithStage(app, k1, 1, 1200L, 45, 12, allowXnn);
             k1Ms = b1.p95PerStepMs;
-            k4Ms = b4.p95PerStepMs;
-            xnn = b1.xnnpack || b4.xnnpack;
+            k4Ms = -1f;
+            xnn = b1.xnnpack;
+            if (k1Ms >= 10.5f) {
+                writeStage(app, STAGE_EXTRACT);
+                File k4 = extractAsset(app, "gtcrn_simple.onnx");
+                BenchOut b4 = benchmarkModelWithStage(app, k4, 4, 1200L, 25, 10, allowXnn && b1.xnnpack);
+                k4Ms = b4.p95PerStepMs;
+                xnn = xnn || b4.xnnpack;
+            }
+            writeStage(app, STAGE_DONE);
             if (k1Ms < 10.5f) mode = MODE_K1;
-            else if (k4Ms <= 14.0f) mode = MODE_K4;
+            else if (k4Ms > 0f && k4Ms <= 14.0f) mode = MODE_K4;
             else mode = MODE_BLOCKED;
         } catch (Throwable t) {
             writeStage(app, STAGE_DONE);

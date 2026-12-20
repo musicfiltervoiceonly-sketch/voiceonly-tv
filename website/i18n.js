@@ -5,7 +5,7 @@
  * native Share / Copy actions, and full accessibility announcements. */
 (function () {
   var KEY = "voiceonly_lang";
-  var LOCALE_VER = "9";
+  var LOCALE_VER = "10";
 
   var LANGUAGES = [
     { code: "ar", label: "العربية",          dir: "rtl" },

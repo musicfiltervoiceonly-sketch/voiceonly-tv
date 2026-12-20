@@ -36,6 +36,15 @@ final class Keeper {
     private static boolean pendingForceRestart;
     private static final java.util.List<Runnable> pendingCallbacks = new java.util.ArrayList<>();
     private static volatile boolean uninstalling;
+    private static volatile long cachedTotalRamMb = -1L;
+    private static volatile Runnable uiListener;
+
+    static void setUiListener(Runnable r) { uiListener = r; }
+    static void clearUiListener(Runnable r) { if (uiListener == r) uiListener = null; }
+    static void notifyUi() {
+        Runnable r = uiListener;
+        if (r != null) try { r.run(); } catch (Throwable ignored) { }
+    }
 
     static void setUiForeground(boolean fg) { uiForeground = fg; }
 
@@ -51,17 +60,24 @@ final class Keeper {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("on", false);
     }
 
-    /** Reads total physical RAM in MB from /proc/meminfo (0 if unreadable). */
+    /** Reads total physical RAM in MB from /proc/meminfo once per process (0 if unreadable). */
     static long totalRamMb() {
+        long cached = cachedTotalRamMb;
+        if (cached >= 0) return cached;
+        long parsed = 0;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/meminfo"))) {
             for (String line; (line = r.readLine()) != null; ) {
                 if (line.startsWith("MemTotal:")) {
                     String[] p = line.trim().split("\\s+");
-                    if (p.length >= 2) return Long.parseLong(p[1]) / 1024L;
+                    if (p.length >= 2) {
+                        parsed = Long.parseLong(p[1]) / 1024L;
+                        break;
+                    }
                 }
             }
         } catch (Throwable ignored) { }
-        return 0;
+        if (parsed > 0) cachedTotalRamMb = parsed;
+        return parsed;
     }
 
     static boolean isLowRamTv() {
@@ -81,6 +97,7 @@ final class Keeper {
     static void set(Context c, boolean on) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("on", on).commit();
         if (!on) c.stopService(new Intent(c, FilterService.class));
+        notifyUi();
     }
 
     /**
@@ -128,6 +145,7 @@ final class Keeper {
                 for (Runnable r : curDone) {
                     try { r.run(); } catch (Throwable ignored) { }
                 }
+                notifyUi();
                 curDone.clear();
                 synchronized (ENSURE_LOCK) {
                     if (pendingEnsure && !uninstalling) {
@@ -180,7 +198,10 @@ final class Keeper {
         Log.i(TAG, "check: on=" + on + " fromUser=" + fromUser + " forceRestart=" + forceRestart + " boot=" + bootRecovery + " allowPrompt=" + allowPrompt);
         try (AdbClient a = AdbConnector.open(app, bootRecovery)) {
             Log.i(TAG, "connected to the debug service");
-            if (allowPrompt) status = "Waiting for you to allow debugging on the TV (tick \"Always allow\")…";
+            if (allowPrompt) {
+                status = "Waiting for you to allow debugging on the TV (tick \"Always allow\")…";
+                notifyUi();
+            }
             long t0 = android.os.SystemClock.elapsedRealtime();
             if (!a.handshake(allowPrompt ? 60_000 : 5_000, allowPrompt)) {
                 long elapsed = android.os.SystemClock.elapsedRealtime() - t0;

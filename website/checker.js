@@ -18,7 +18,7 @@
       name: "TCL / iFFALCON (Google TV / Android TV 11–12)",
       os: "Google TV / Android TV 11–12 (C645/C745/C845, P/C/S-series)",
       route: "Route A (Standard :5555) — Verified live on TCL Android 11",
-      notes: "Works out of the box and survives reboots. If your 2024–2026 TCL updated to Android 14 (e.g., C6K/C7K/C8K or Pentonic v590+ OTA), choose Route B (Wireless Debugging QR Pairing) in v2.3.1."
+      notes: "Works out of the box and survives reboots. If your 2024–2026 TCL updated to Android 14 (e.g., C6K/C7K/C8K or Pentonic v590+ OTA), choose Route B (Wireless Debugging QR Pairing) in v2.3.2."
     },
     {
       id: "skyworth-metz",
@@ -53,8 +53,8 @@
       brands: ["xiaomi", "mi box", "tv box s", "stick 4k 2nd", "redmi", "شاومي", "сяоми", "小米", "샤오미"],
       name: "Xiaomi TV Box S (2nd / 3rd Gen) · Xiaomi Stick 4K (2nd Gen) · Xiaomi TV (Android 14)",
       os: "Google TV — Android TV 14",
-      route: "Route B — Built-in Wireless Debugging + Phone QR Pairing (v2.3.1)",
-      notes: "Fully supported in v2.3.1. Pair once with your phone via QR code; Music Filter auto-grants WRITE_SECURE_SETTINGS for unattended reboot recovery. Set audio output to Stereo PCM."
+      route: "Route B — Built-in Wireless Debugging + Phone QR Pairing (v2.3.2)",
+      notes: "Fully supported in v2.3.2. Pair once with your phone via QR code; Music Filter auto-grants WRITE_SECURE_SETTINGS for unattended reboot recovery. Set audio output to Stereo PCM."
     },
     {
       id: "google-streamer",
@@ -62,7 +62,7 @@
       brands: ["google", "streamer", "chromecast", "onn", "walmart", "قوقل", "جوجل", "كروم كاست", "гугл", "谷歌", "グーグル", "구글"],
       name: "Google TV Streamer 4K · Chromecast with Google TV (Android 14) · Walmart Onn 4K / Pro / Plus",
       os: "Google TV — Android TV 14 (32-bit & 64-bit fully bundled)",
-      route: "Route B — Wireless Debugging + Phone QR Pairing (v2.3.1)",
+      route: "Route B — Wireless Debugging + Phone QR Pairing (v2.3.2)",
       notes: "Ethernet tip: on Android TV 14, Wireless Debugging shuts down if Wi-Fi is switched OFF — keep Wi-Fi toggled ON even while using an Ethernet cable. (Walmart Onn boxes require US-region initial activation once.)"
     },
     {
@@ -71,8 +71,8 @@
       brands: ["tcl 14", "sony 14", "bravia 2", "bravia 3", "x75l", "philips", "mecool", "homatics", "thomson", "strong", "فيليبس", "филипс", "飞利浦"],
       name: "Android TV 14 TVs & Boxes (TCL C6K/C7K/C8K · Sony BRAVIA 2/3/X75L · Philips OLED · Homatics/Mecool)",
       os: "Google TV — Android TV 14 / 15 / 16",
-      route: "Route B — Wireless Debugging + Phone QR Pairing (v2.3.1)",
-      notes: "Use Route B QR Pairing in v2.3.1. Leave Wi-Fi toggled ON if using Ethernet. Note: entry/mid Philips TVs (PUS/PML/OLED760) run Titan OS (Tier 4), not Google TV."
+      route: "Route B — Wireless Debugging + Phone QR Pairing (v2.3.2)",
+      notes: "Use Route B QR Pairing in v2.3.2. Leave Wi-Fi toggled ON if using Ethernet. Note: entry/mid Philips TVs (PUS/PML/OLED760) run Titan OS (Tier 4), not Google TV."
     },
     {
       id: "firetv-os8",
@@ -89,8 +89,8 @@
       brands: ["aosp", "krypton", "super general", "aftron", "elekta", "star track", "general gold", "kmc", "x96", "t95", "mxq", "tanix", "huawei", "harmony", "سوبر جنرال", "كريبتون", "اليكتا", "هواوي", "华为"],
       name: "Uncertified Budget Android TVs / Generic Boxes (X96/T95, HarmonyOS 2–4, Generic AOSP)",
       os: "Uncertified AOSP Android (varies widely)",
-      route: "Test with v2.3.1 Built-in Hardware Self-Check first",
-      notes: "Many budget AOSP TVs advertise Android 13/14 while actually running Android 9 (API 28), or omit the DynamicsProcessing audio HAL. Install v2.3.1 — its 5-second silent Self-Check tells you immediately if your TV passes or needs an HDMI box."
+      route: "Test with v2.3.2 Built-in Hardware Self-Check first",
+      notes: "Many budget AOSP TVs advertise Android 13/14 while actually running Android 9 (API 28), or omit the DynamicsProcessing audio HAL. Install v2.3.2 — its 5-second silent Self-Check tells you immediately if your TV passes or needs an HDMI box."
     },
     {
       id: "samsung-tizen",
@@ -155,7 +155,7 @@
 
     var badgeMap = {
       1: { cls: "green", text: tr("checker.tier1Badge", "Tier 1 — Works Out of the Box (Route A)") },
-      2: { cls: "blue",  text: tr("checker.tier2Badge", "Tier 2 — Works with v2.3.1 (Wireless QR Pairing)") },
+      2: { cls: "blue",  text: tr("checker.tier2Badge", "Tier 2 — Works with v2.3.2 (Wireless QR Pairing)") },
       3: { cls: "amber", text: tr("checker.tier3Badge", "Tier 3 — Special Case / Verify with Self-Check") },
       4: { cls: "coral", text: tr("checker.tier4Badge", "Tier 4 — Not Native (100% Solvable via HDMI Box!)") }
     };
@@ -166,8 +166,8 @@
       hdmiHtml =
         '<div class="box-picks"><strong>' + escHtml(tr("checker.hdmiTitle", "Best HDMI Google TV Box Picks (Works on Any TV Ever Made):")) + '</strong>' +
         '<ul class="step-list">' +
-        '<li>' + tr("checker.hdmiItem1Html", "<strong>Xiaomi TV Box S (3rd Gen, 2025)</strong> — Best value worldwide (Android 14, full v2.3.1 support).") + '</li>' +
-        '<li>' + tr("checker.hdmiItem2Html", "<strong>Google TV Streamer 4K</strong> — Flagship pick (4 GB RAM, Android 14, full v2.3.1 support).") + '</li>' +
+        '<li>' + tr("checker.hdmiItem1Html", "<strong>Xiaomi TV Box S (3rd Gen, 2025)</strong> — Best value worldwide (Android 14, full v2.3.2 support).") + '</li>' +
+        '<li>' + tr("checker.hdmiItem2Html", "<strong>Google TV Streamer 4K</strong> — Flagship pick (4 GB RAM, Android 14, full v2.3.2 support).") + '</li>' +
         '<li>' + tr("checker.hdmiItem3Html", "<strong>Walmart Onn 4K / 4K Plus / 4K Pro</strong> — Budget pick in North America (note: initial US-region activation required).") + '</li>' +
         '<li>' + tr("checker.hdmiItem4Html", "<strong>EQ KM7 Plus / QVWi LEAP S3 / Homatics Box R</strong> — Certified Google TV 11/14 streaming boxes available internationally.") + '</li>' +
         '</ul><p>' + tr("checker.hdmiTipHtml", "<strong>One-remote tip:</strong> Enable HDMI-CEC (Anynet+ / Simplink) and set both box &amp; TV audio output to <strong>Stereo PCM</strong>.") + '</p></div>';
