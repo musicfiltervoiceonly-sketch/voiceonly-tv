@@ -5,6 +5,8 @@ window.VOICEONLY_CONFIG = {
   versionCode: 8,
   domain: "musicfilter.org",
   supportEmail: "support@musicfilter.org",
+  instagramHandle: "@musicfilter.voiceonly",
+  instagramUrl: "https://www.instagram.com/musicfilter.voiceonly/",
   githubOrg: "musicfiltervoiceonly-sketch",
   githubRepo: "voiceonly-tv",
   apkFilename: "MusicFilter-TV-v2.3.1.apk",

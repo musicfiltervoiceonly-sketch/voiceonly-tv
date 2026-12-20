@@ -5,7 +5,7 @@
  * native Share / Copy actions, and full accessibility announcements. */
 (function () {
   var KEY = "voiceonly_lang";
-  var LOCALE_VER = "8";
+  var LOCALE_VER = "9";
 
   var LANGUAGES = [
     { code: "ar", label: "العربية",          dir: "rtl" },
@@ -203,7 +203,8 @@
       apkSha256: cfg.apkSha256,
       signingFingerprint: cfg.signingFingerprint,
       domain: cfg.domain,
-      supportEmail: cfg.supportEmail
+      supportEmail: cfg.supportEmail,
+      instagramHandle: cfg.instagramHandle
     };
     Object.keys(map).forEach(function (k) {
       var els = document.querySelectorAll('[data-cfg="' + k + '"]');
@@ -216,7 +217,8 @@
       shortApkUrl: cfg.shortApkUrl,
       supportMailto: cfg.supportMailto,
       issuesUrl: cfg.issuesUrl,
-      discussionsUrl: cfg.discussionsUrl
+      discussionsUrl: cfg.discussionsUrl,
+      instagramUrl: cfg.instagramUrl
     };
     Object.keys(hrefMap).forEach(function (k) {
       var links = document.querySelectorAll('[data-cfg-href="' + k + '"]');

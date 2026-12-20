@@ -1003,6 +1003,75 @@ html[lang="ko"] .story-eyebrow {
   animation: mfConfirmPulse 360ms var(--ease-tv);
 }
 
+.follow-ig-card {
+  margin-top: 10px;
+  padding: 13px 16px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(140, 102, 32, 0.14) 0%, rgba(29, 80, 61, 0.08) 100%);
+  border: 1px solid rgba(140, 102, 32, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.follow-ig-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(140, 102, 32, 0.16);
+  border: 1px solid rgba(140, 102, 32, 0.36);
+  color: #5e410d;
+}
+.follow-ig-icon svg {
+  width: 19px;
+  height: 19px;
+}
+.follow-ig-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ig-handle {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5e410d;
+  background: rgba(140, 102, 32, 0.14);
+  border: 1px solid rgba(140, 102, 32, 0.28);
+  padding: 1px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+.btn-ig {
+  background: var(--text);
+  color: #f7f3ea;
+  border: 1px solid rgba(25, 21, 16, 0.85);
+  box-shadow: 0 4px 12px rgba(25, 21, 16, 0.16);
+}
+.btn-ig:hover {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.follow-ig-btn {
+  padding: 9px 16px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.follow-ig-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
 .signal-failsafe {
   margin: 14px auto 0;
   padding: 12px 16px;
@@ -1940,6 +2009,16 @@ footer {
 }
 .footer-links a { color: var(--muted); font-weight: 600; font-size: 12.5px; }
 .footer-links a:hover { color: var(--signal-light); }
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.footer-social-link svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
 
 /* ==========================================================================
  * Responsive Polish (Tablet & Mobile — Centered Brand Preserved Everywhere)
@@ -1981,8 +2060,8 @@ footer {
 
 @media (max-width: 960px) {
   .grid-3, .pipeline-strip, .signal-visual, .story-grid { grid-template-columns: 1fr; }
-  .share-good-card { flex-direction: column; align-items: stretch; text-align: start; }
-  .share-good-btn { width: 100%; justify-content: center; }
+  .share-good-card, .follow-ig-card { flex-direction: column; align-items: stretch; text-align: start; }
+  .share-good-btn, .follow-ig-btn { width: 100%; justify-content: center; }
   .pipeline-step:not(:last-child)::after {
     top: auto; bottom: 0; inset-inline-start: 0; inset-inline-end: 0;
     width: auto; height: 1px;
