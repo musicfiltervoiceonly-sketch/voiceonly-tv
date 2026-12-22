@@ -155,7 +155,7 @@
   }
 
   function apkFilename() {
-    return (window.VOICEONLY_CONFIG && window.VOICEONLY_CONFIG.apkFilename) || "MusicFilter-TV-v2.3.2.apk";
+    return (window.VOICEONLY_CONFIG && window.VOICEONLY_CONFIG.apkFilename) || "MusicFilter-TV-v2.3.3.apk";
   }
 
   function fillApk(str) {

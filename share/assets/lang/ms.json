@@ -282,5 +282,11 @@
   "Previous Local Error Report": "Laporan Ralat Tempatan Terdahulu",
   "Stopped Safely": "Dihentikan Selamat",
   "AI engine stopped safely during hardware check": "Enjin AI berhenti dengan selamat semasa semakan perkakasan",
-  "Update download already in progress — please wait": "Muat turun kemas kini sedang berjalan — sila tunggu"
+  "Update download already in progress — please wait": "Muat turun kemas kini sedang berjalan — sila tunggu",
+  "Report Error / Get Help": "Lapor Ralat / Bantuan",
+  "Scan QR or share short anonymous code": "Imbas QR atau kongsi kod tanpa nama ringkas",
+  "Close": "Tutup",
+  "Clear Report": "Padam Laporan",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "Imbas QR dengan telefon untuk langkah & salin kod pilihan — sifar data peribadi, sifar audio, dan sifar bait keluar dari TV ini.",
+  "Error Report": "Laporan Ralat"
 }

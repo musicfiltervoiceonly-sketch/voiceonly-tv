@@ -282,5 +282,11 @@
   "Previous Local Error Report": "گزارش خطای محلی قبلی",
   "Stopped Safely": "با ایمنی متوقف شد",
   "AI engine stopped safely during hardware check": "موتور هوش مصنوعی هنگام بررسی سخت‌افزار با ایمنی متوقف شد",
-  "Update download already in progress — please wait": "دانلود به‌روزرسانی هم‌اکنون در حال انجام است — لطفاً صبر کنید"
+  "Update download already in progress — please wait": "دانلود به‌روزرسانی هم‌اکنون در حال انجام است — لطفاً صبر کنید",
+  "Report Error / Get Help": "گزارش خطا / راهنما",
+  "Scan QR or share short anonymous code": "QR را اسکن کنید یا کد کوتاه ناشناس را بفرستید",
+  "Close": "بستن",
+  "Clear Report": "پاک کردن گزارش",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "برای دیدن راه‌حل و کپی اختیاری کد، QR را با گوشی اسکن کنید — هیچ داده شخصی، صدا یا بایتی از این تلویزیون خارج نمی‌شود.",
+  "Error Report": "گزارش خطا"
 }

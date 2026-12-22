@@ -7,11 +7,11 @@
 
 ---
 
-## Highlights (v2.3.2)
+## Highlights (v2.3.3)
 
 - **Real-time on-device neural filtering:** Runs a compact streaming GTCRN model (`clean_v5_75k`, `16 ch`, `2`-frame look-ahead) locally via ONNX Runtime `v1.23.2` + XNNPACK (1 thread, no busy-spinning, automatic plain-CPU fallback).
 - **Featherweight low-RAM architecture & zero-polling UI:** Launches cleanly in ~31 MB RAM with `0.0%` idle UI CPU (even on 1–1.5 GB TVs) using event-driven UI updates, zero per-frame shadow/canvas redraws, and instant screen transitions.
-- **On-demand crash-isolated TV speed detection (`SelfCheck`):** Runs on first filter start or Hardware Self-Check inside an isolated `:bench` process to probe Android API (`>= 29`), `DynamicsProcessing` HAL support, and CPU p90 latency (short-circuiting `K=4` on fast `K=1` TVs) — automatically picking **Low-Latency (`K=1`)** or **Lite (`K=4`)**, falling back cleanly to plain CPU if a TV's XNNPACK driver crashes natively (keeping the main UI open), or failing safe on underpowered hardware.
+- **On-demand crash-isolated TV speed detection & privacy-safe local diagnostics (`SelfCheck`, `CrashLog`, `ErrorCode`):** Runs on first filter start or Hardware Self-Check inside an isolated `:bench` process (`BIND_IMPORTANT` + retry) to probe Android API (`>= 29`), `DynamicsProcessing` HAL support, and CPU p90 latency (short-circuiting `K=4` on fast `K=1` TVs) — automatically picking **Low-Latency (`K=1`)** or **Lite (`K=4`)**, falling back cleanly to plain CPU if a TV's XNNPACK driver crashes natively (keeping the main UI open), and surfacing privacy-safe `MF-101`–`MF-504` local QR error codes (`#`-fragment only, zero TV network calls) if an error occurs.
 - **Works on Android TV 10–16 (Route A & Route B):**
   - **Route A (Android TV 10–12):** One-time local ADB (`127.0.0.1:5555`).
   - **Route B (Android TV 11–16 / Google TV 14+):** Built-in pure-Java TLS 1.3 + Ed25519 SPAKE2 Wireless Debugging with **Phone QR Pairing** and unattended reboot recovery (`WRITE_SECURE_SETTINGS`).

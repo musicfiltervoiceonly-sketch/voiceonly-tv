@@ -49,6 +49,11 @@ public class FilterService extends Service {
         }
     };
 
+    @Override public void onCreate() {
+        super.onCreate();
+        CrashLog.install(this);
+    }
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     private void enterForeground(boolean includeMic) {
@@ -102,11 +107,22 @@ public class FilterService extends Service {
             return START_NOT_STICKY;
         }
         StartActivity.notifyForegroundStarted();
-        MediaProjection mp = ((MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE))
-                .getMediaProjection(intent.getIntExtra("code", 0), data);
+        MediaProjection mp;
+        try {
+            mp = ((MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE))
+                    .getMediaProjection(intent.getIntExtra("code", 0), data);
+        } catch (Throwable t) {
+            Log.e(TAG, "getMediaProjection failed", t);
+            CrashLog.recordHandled(this, t);
+            Keeper.status = "Can't start: " + t.getMessage();
+            Keeper.notifyUi();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (mp == null) {
             Log.e(TAG, "getMediaProjection returned null");
             Keeper.status = "The TV refused audio capture. Run set-up again.";
+            Keeper.notifyUi();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -140,8 +156,13 @@ public class FilterService extends Service {
             SelfCheck.Result sc = SelfCheck.ensureCompleted(this);
             if (stopping) return;
             if (!sc.isCompatible() || SelfCheck.isHardwareBlocked(this)) {
+                String benchErr = SelfCheck.lastBenchError();
                 throw new IllegalStateException(!sc.nativeCrashStage.isEmpty()
                         ? "AI engine stopped safely during hardware check (stage=" + sc.nativeCrashStage + ")"
+                        : (!sc.completed && !benchErr.isEmpty())
+                        ? "Hardware check failed: " + benchErr
+                        : !sc.completed
+                        ? "Hardware check was interrupted before finishing — press Reconnect to retry"
                         : sc.isSlowBlocked()
                         ? "TV processor is too slow for real-time filtering"
                         : "TV hardware is not compatible (run Hardware Self-Check for details)");

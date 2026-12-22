@@ -65,7 +65,7 @@ final class PairingServer implements java.io.Closeable {
     private volatile String discoveredServiceName;
     private NsdManager nsd;
     private NsdManager.DiscoveryListener nsdListener;
-    private final List<NsdManager.ServiceInfoCallback> api34Callbacks = new ArrayList<>();
+    private final List<Object> api34Callbacks = new ArrayList<>();
     private final ExecutorService nsdExec = Build.VERSION.SDK_INT >= 34 ? Executors.newSingleThreadExecutor() : null;
     private final ArrayDeque<NsdServiceInfo> resolveQueue = new ArrayDeque<>();
     private boolean resolving;
@@ -174,6 +174,8 @@ final class PairingServer implements java.io.Closeable {
                 @Override public void onServiceResolved(NsdServiceInfo si) {
                     try {
                         onResolvedPairing(si);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "pairing resolve callback error: " + t);
                     } finally {
                         synchronized (resolveQueue) { resolving = false; }
                         drainResolveQueue();
@@ -196,37 +198,38 @@ final class PairingServer implements java.io.Closeable {
                 @Override public void onDiscoveryStarted(String t) {}
                 @Override public void onDiscoveryStopped(String t) {}
                 @Override public void onServiceLost(NsdServiceInfo info) {
-                    String ours = discoveredServiceName;
-                    String lost = info != null ? info.getServiceName() : null;
-                    if (ours == null || ours.equals(lost)) {
-                        discoveredPort = 0;
-                        discoveredServiceName = null;
-                        Callback cb = callback;
-                        if (cb != null) cb.onPairingPortSeen(0);
+                    try {
+                        String ours = discoveredServiceName;
+                        String lost = info != null ? info.getServiceName() : null;
+                        if (ours == null || ours.equals(lost)) {
+                            discoveredPort = 0;
+                            discoveredServiceName = null;
+                            Callback cb = callback;
+                            if (cb != null) cb.onPairingPortSeen(0);
+                        }
+                    } catch (Throwable t) {
+                        Log.w(TAG, "pairing lost callback error: " + t);
                     }
                 }
                 @Override public void onServiceFound(NsdServiceInfo info) {
-                    if (!running) return;
+                    if (!running || info == null) return;
                     if (Build.VERSION.SDK_INT >= 34 && nsdExec != null) {
                         try {
-                            NsdManager.ServiceInfoCallback cb = new NsdManager.ServiceInfoCallback() {
-                                private volatile boolean isLocal;
-                                @Override public void onServiceInfoCallbackRegistrationFailed(int err) {}
-                                @Override public void onServiceUpdated(NsdServiceInfo si) {
-                                    if (onResolvedPairing(si)) isLocal = true;
-                                }
-                                @Override public void onServiceLost() {
-                                    if (!isLocal) return;
-                                    discoveredPort = 0;
-                                    discoveredServiceName = null;
-                                    Callback c = callback;
-                                    if (c != null) c.onPairingPortSeen(0);
-                                }
-                                @Override public void onServiceInfoCallbackUnregistered() {}
-                            };
                             synchronized (api34Callbacks) {
                                 if (!running) return;
-                                nsd.registerServiceInfoCallback(info, nsdExec, cb);
+                                final java.util.concurrent.atomic.AtomicBoolean isLocal = new java.util.concurrent.atomic.AtomicBoolean(false);
+                                Object cb = AdbTlsClient.Api34Nsd.register(nsd, info, nsdExec, new AdbTlsClient.Api34Nsd.ServiceListener() {
+                                    @Override public void onUpdated(NsdServiceInfo si) {
+                                        if (onResolvedPairing(si)) isLocal.set(true);
+                                    }
+                                    @Override public void onLost() {
+                                        if (!isLocal.get()) return;
+                                        discoveredPort = 0;
+                                        discoveredServiceName = null;
+                                        Callback c = callback;
+                                        if (c != null) c.onPairingPortSeen(0);
+                                    }
+                                });
                                 api34Callbacks.add(cb);
                             }
                         } catch (Throwable ignored) { }
@@ -596,10 +599,7 @@ final class PairingServer implements java.io.Closeable {
         synchronized (api34Callbacks) {
             running = false;
             if (Build.VERSION.SDK_INT >= 34 && nsd != null) {
-                for (NsdManager.ServiceInfoCallback cb : api34Callbacks) {
-                    try { nsd.unregisterServiceInfoCallback(cb); } catch (Throwable ignored) { }
-                }
-                api34Callbacks.clear();
+                AdbTlsClient.Api34Nsd.unregisterAll(nsd, api34Callbacks);
             }
         }
         synchronized (resolveQueue) { resolveQueue.clear(); }

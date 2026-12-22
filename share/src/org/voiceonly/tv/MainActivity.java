@@ -45,6 +45,8 @@ public class MainActivity extends Activity {
     private TvOsUi.MetricCard statusCard;
     private TvOsUi.MetricCard setupCard;
     private TvOsUi.TileCard reconnectTile;
+    private TvOsUi.TileCard reportTile;
+    private android.app.AlertDialog activeDialog;
 
     // Window 1: Set Up
     private TvOsUi.MetricCard ethWarnCard;
@@ -259,7 +261,7 @@ public class MainActivity extends Activity {
         });
         pane.addView(masterToggle, rowLp(TvOsUi.dp(this, 8)));
 
-        // Clickable 2 (Above non-clickables): Smart Quick Action (Reconnect / Fix / Set Up)
+        // Clickable 2 (Above non-clickables): Smart Quick Action + On-Demand Error Report Tile (hidden when healthy)
         reconnectTile = new TvOsUi.TileCard(this,
                 Lang.t(this, "إجراء سريع", "Quick Action"),
                 Lang.t(this, "إصلاح أو إعادة ربط الفلتر", "Reconnect & Verify Permissions"),
@@ -283,7 +285,31 @@ public class MainActivity extends Activity {
             Keeper.ensure(this, true, () -> postShow(false));
             show(false);
         });
-        pane.addView(reconnectTile, rowLp(TvOsUi.dp(this, 10)));
+
+        reportTile = new TvOsUi.TileCard(this,
+                "MF",
+                Lang.t(this, "الإبلاغ عن خطأ / المساعدة", "Report Error / Get Help"),
+                Lang.t(this, "امسح QR أو انسخ رمز الخطأ المختصر", "Scan QR or share short anonymous code"),
+                false);
+        reportTile.setId(View.generateViewId());
+        reportTile.setVisibility(View.GONE);
+        reportTile.setOnClickListener(v -> {
+            ErrorCode.Report err = ErrorCode.detect(this);
+            if (err == null) return;
+            dismissActiveDialog();
+            activeDialog = ErrorCode.showReportDialog(this, err, () -> show(false));
+        });
+
+        LinearLayout actionRow = new LinearLayout(this);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        actionRow.setLayoutDirection(dir);
+        actionRow.setClipChildren(false);
+        actionRow.setClipToPadding(false);
+        actionRow.addView(reconnectTile, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.35f));
+        LinearLayout.LayoutParams repLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        repLp.setMarginStart(TvOsUi.dp(this, 10));
+        actionRow.addView(reportTile, repLp);
+        pane.addView(actionRow, rowLp(TvOsUi.dp(this, 10)));
 
         // Non-Clickable Live Telemetry & Diagnostic Strip (BELOW all clickables)
         statusCard = new TvOsUi.MetricCard(this, Lang.t(this, "حالة الفلتر الآن", "Filter Status"));
@@ -481,6 +507,14 @@ public class MainActivity extends Activity {
         masterToggle.setNextFocusUpId(windowDock.getTabView(TAB_HOME).getId());
         masterToggle.setNextFocusDownId(reconnectTile.getId());
         reconnectTile.setNextFocusUpId(masterToggle.getId());
+        reportTile.setNextFocusUpId(masterToggle.getId());
+    }
+
+    private void dismissActiveDialog() {
+        if (activeDialog != null) {
+            try { activeDialog.dismiss(); } catch (Throwable ignored) { }
+            activeDialog = null;
+        }
     }
 
     private void switchWindow(int nextTab, boolean animate) {
@@ -853,11 +887,22 @@ public class MainActivity extends Activity {
                         "5 s silent CPU & audio compatibility test"));
             }
         }
-        String lastJavaCrash = CrashLog.lastCrash(this);
-        if (!lastJavaCrash.isEmpty() && !healthy && !on && setupCard != null) {
+        if (healthy) CrashLog.markHealthy(this);
+        ErrorCode.Report activeErr = ErrorCode.detect(this);
+        if (reportTile != null) {
+            if (activeErr != null) {
+                reportTile.setBadgeText(activeErr.code);
+                reportTile.setVisibility(View.VISIBLE);
+            } else {
+                if (reportTile.hasFocus() && masterToggle != null) masterToggle.requestFocus();
+                reportTile.setVisibility(View.GONE);
+            }
+        }
+        String lastReport = CrashLog.lastReport(this);
+        if (!lastReport.isEmpty() && !healthy && !hwBlocked && !cantReach && !stuckPopup && !waitPopup && !ethWifiOff && !refusedCap && !hardErr && setupCard != null) {
             setupCard.setData(TvOsUi.STATE_WARN,
                     Lang.t(this, "تقرير خطأ سابق (محلي فقط)", "Previous Local Error Report"),
-                    lastJavaCrash);
+                    lastReport);
         }
 
         if (langWheel != null) langWheel.refreshLabels(this);
@@ -898,6 +943,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        dismissActiveDialog();
         ui.removeCallbacksAndMessages(null);
         super.onDestroy();
     }

@@ -44,6 +44,7 @@ public class SelfCheckService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         mainHandler.removeCallbacks(killSelf);
+        SelfCheck.writeStage(this, SelfCheck.STAGE_INIT);
     }
 
     private final class IncomingHandler extends Handler {

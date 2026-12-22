@@ -282,5 +282,11 @@
   "Previous Local Error Report": "前回のローカルエラー報告",
   "Stopped Safely": "安全に停止",
   "AI engine stopped safely during hardware check": "ハードウェア検査中にAIエンジンを安全に停止しました",
-  "Update download already in progress — please wait": "アップデートのダウンロードは既に進行中です — しばらくお待ちください"
+  "Update download already in progress — please wait": "アップデートのダウンロードは既に進行中です — しばらくお待ちください",
+  "Report Error / Get Help": "エラー報告 / ヘルプ",
+  "Scan QR or share short anonymous code": "QRをスキャンまたは短い匿名コードを共有",
+  "Close": "閉じる",
+  "Clear Report": "レポートを消去",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "スマホでQRをスキャンして対処手順とコードコピーを確認 — 個人データ・音声・通信バイトは一切テレビ外へ送信されません。",
+  "Error Report": "エラー報告"
 }

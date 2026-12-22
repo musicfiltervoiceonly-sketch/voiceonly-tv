@@ -55,6 +55,7 @@ final class SelfCheck {
     static final String MODE_K4 = "k4";
     static final String MODE_BLOCKED = "blocked";
 
+    static final String STAGE_INIT = "init";
     static final String STAGE_DP = "dp";
     static final String STAGE_EXTRACT = "extract";
     static final String STAGE_ORT_INIT = "ort_init";
@@ -71,6 +72,9 @@ final class SelfCheck {
     private static final Object BENCH_LOCK = new Object();
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
     private static final java.util.List<Listener> LISTENERS = new java.util.ArrayList<>();
+    private static volatile String lastBenchErr = "";
+
+    static String lastBenchError() { return lastBenchErr; }
 
     static final class Result {
         final boolean completed;
@@ -361,7 +365,7 @@ final class SelfCheck {
         boolean bound = false;
         try {
             Intent intent = new Intent(app, SelfCheckService.class);
-            bound = app.bindService(intent, conn, Context.BIND_AUTO_CREATE);
+            bound = app.bindService(intent, conn, Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT);
             if (!bound) {
                 res.err = "bindService returned false";
                 return res;
@@ -392,7 +396,9 @@ final class SelfCheck {
         String nativeCrash = "";
 
         String priorStage = readStage(app);
-        for (int attempt = 0; attempt < 3; attempt++) {
+        lastBenchErr = "";
+        int earlyDeaths = 0;
+        for (int attempt = 0; attempt < 4; attempt++) {
             boolean allowXnn = !isXnnpackDisabled(app);
             boolean skipDp = isDpProbeSkipped(app);
             IsolatedReply rep = runInIsolatedBench(app, allowXnn, skipDp);
@@ -408,9 +414,16 @@ final class SelfCheck {
 
             if (rep.disconnected) {
                 String stage = readStage(app);
-                if (stage.isEmpty()) {
-                    Log.w(TAG, "selfcheck :bench exited before stage marker (likely low-RAM/OEM kill); falling back in-process");
-                    return runInProcessFallback(app, priorStage);
+                if (stage.isEmpty() || STAGE_INIT.equals(stage)) {
+                    earlyDeaths++;
+                    Log.w(TAG, "selfcheck :bench exited early (stage='" + stage + "', try=" + earlyDeaths + ")");
+                    if (earlyDeaths < 2) {
+                        try { Thread.sleep(250); } catch (InterruptedException ignored) { break; }
+                        continue;
+                    }
+                    // Never fall back into the main process after :bench dies (could kill MainActivity natively);
+                    // also avoid permanently blocking the TV so low-RAM transient kills remain retryable.
+                    break;
                 }
                 Log.e(TAG, "selfcheck :bench died natively at stage=" + stage + " (allowXnn=" + allowXnn + ", skipDp=" + skipDp + ")");
                 if (STAGE_XNNPACK.equals(stage) && allowXnn) {
@@ -434,6 +447,10 @@ final class SelfCheck {
             }
 
             Log.w(TAG, "selfcheck attempt " + attempt + " failed: " + rep.err);
+            if (rep.gotReply && rep.err != null && !rep.err.isEmpty()) {
+                lastBenchErr = rep.err;
+                CrashLog.recordBenchError(app, rep.err);
+            }
             break;
         }
 

@@ -282,5 +282,11 @@
   "Previous Local Error Report": "上次本地错误报告",
   "Stopped Safely": "已安全停止",
   "AI engine stopped safely during hardware check": "硬件检测期间 AI 引擎已安全停止",
-  "Update download already in progress — please wait": "更新下载已在进行中 — 请稍候"
+  "Update download already in progress — please wait": "更新下载已在进行中 — 请稍候",
+  "Report Error / Get Help": "报告错误 / 获取帮助",
+  "Scan QR or share short anonymous code": "扫描二维码或分享简短匿名代码",
+  "Close": "关闭",
+  "Clear Report": "清除报告",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "用手机扫描二维码查看步骤并可选一键复制代码 — 零个人数据、零音频、零字节离开此电视。",
+  "Error Report": "错误报告"
 }

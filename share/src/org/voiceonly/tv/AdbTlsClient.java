@@ -382,6 +382,23 @@ final class AdbTlsClient {
     static String pickLocalHost(NsdServiceInfo si, Set<String> own) {
         if (si == null) return null;
         if (Build.VERSION.SDK_INT >= 34) {
+            String v34 = Api34Nsd.pickLocalHost(si, own);
+            if (v34 != null) return v34;
+        }
+        InetAddress addr = si.getHost();
+        if (addr == null) return null;
+        String raw = addr.getHostAddress();
+        return raw != null && own.contains(stripScope(raw)) ? raw : null;
+    }
+
+    /** Isolated API 34+ NsdManager helper so Android 10–13 ART never loads ServiceInfoCallback references. */
+    static final class Api34Nsd {
+        interface ServiceListener {
+            void onUpdated(NsdServiceInfo si);
+            void onLost();
+        }
+
+        static String pickLocalHost(NsdServiceInfo si, Set<String> own) {
             try {
                 java.util.List<InetAddress> addrs = si.getHostAddresses();
                 if (addrs != null && !addrs.isEmpty()) {
@@ -394,14 +411,45 @@ final class AdbTlsClient {
                             if (firstMatch == null) firstMatch = raw;
                         }
                     }
-                    if (firstMatch != null) return firstMatch;
+                    return firstMatch;
                 }
             } catch (Throwable ignored) { }
+            return null;
         }
-        InetAddress addr = si.getHost();
-        if (addr == null) return null;
-        String raw = addr.getHostAddress();
-        return raw != null && own.contains(stripScope(raw)) ? raw : null;
+
+        static Object register(NsdManager nsd, NsdServiceInfo info,
+                               java.util.concurrent.Executor exec, ServiceListener listener) {
+            NsdManager.ServiceInfoCallback cb = new NsdManager.ServiceInfoCallback() {
+                @Override public void onServiceInfoCallbackRegistrationFailed(int err) {}
+                @Override public void onServiceUpdated(NsdServiceInfo si) {
+                    try {
+                        if (listener != null) listener.onUpdated(si);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "NSD api34 update callback error: " + t);
+                    }
+                }
+                @Override public void onServiceLost() {
+                    try {
+                        if (listener != null) listener.onLost();
+                    } catch (Throwable t) {
+                        Log.w(TAG, "NSD api34 lost callback error: " + t);
+                    }
+                }
+                @Override public void onServiceInfoCallbackUnregistered() {}
+            };
+            nsd.registerServiceInfoCallback(info, exec, cb);
+            return cb;
+        }
+
+        static void unregisterAll(NsdManager nsd, java.util.List<Object> callbacks) {
+            if (nsd == null || callbacks == null) return;
+            for (Object o : callbacks) {
+                if (o instanceof NsdManager.ServiceInfoCallback) {
+                    try { nsd.unregisterServiceInfoCallback((NsdManager.ServiceInfoCallback) o); } catch (Throwable ignored) { }
+                }
+            }
+            callbacks.clear();
+        }
     }
 
     /**
@@ -418,7 +466,7 @@ final class AdbTlsClient {
         final AtomicReference<Endpoint> found = new AtomicReference<>();
         final java.util.concurrent.atomic.AtomicBoolean closed = new java.util.concurrent.atomic.AtomicBoolean(false);
         final CountDownLatch latch = new CountDownLatch(1);
-        final java.util.List<NsdManager.ServiceInfoCallback> api34Callbacks = new java.util.ArrayList<>();
+        final java.util.List<Object> api34Callbacks = new java.util.ArrayList<>();
         final java.util.concurrent.ExecutorService api34Exec = Build.VERSION.SDK_INT >= 34
                 ? java.util.concurrent.Executors.newSingleThreadExecutor() : null;
         final java.util.ArrayDeque<NsdServiceInfo> resolveQueue = new java.util.ArrayDeque<>();
@@ -442,7 +490,7 @@ final class AdbTlsClient {
 
                     @Override public void onServiceResolved(NsdServiceInfo si) {
                         try {
-                            if (closed.get()) return;
+                            if (closed.get() || si == null) return;
                             int port = si.getPort();
                             if (port > 0 && (skipPorts == null || !skipPorts.contains(port))) {
                                 String ip = pickLocalHost(si, ownAddresses());
@@ -450,6 +498,8 @@ final class AdbTlsClient {
                                     latch.countDown();
                                 }
                             }
+                        } catch (Throwable t) {
+                            Log.w(TAG, "NSD resolve callback error: " + t);
                         } finally {
                             synchronized (resolveQueue) { resolving[0] = false; }
                             drainRef[0].run();
@@ -470,27 +520,24 @@ final class AdbTlsClient {
             @Override public void onServiceLost(NsdServiceInfo info) {}
 
             @Override public void onServiceFound(NsdServiceInfo info) {
-                if (closed.get() || found.get() != null) return;
+                if (closed.get() || found.get() != null || info == null) return;
                 if (Build.VERSION.SDK_INT >= 34 && api34Exec != null) {
                     try {
-                        NsdManager.ServiceInfoCallback cb = new NsdManager.ServiceInfoCallback() {
-                            @Override public void onServiceInfoCallbackRegistrationFailed(int err) {}
-                            @Override public void onServiceUpdated(NsdServiceInfo si) {
-                                if (closed.get()) return;
-                                int port = si.getPort();
-                                if (port <= 0) return;
-                                if (skipPorts != null && skipPorts.contains(port)) return;
-                                String ip = pickLocalHost(si, ownAddresses());
-                                if (ip != null && found.compareAndSet(null, new Endpoint(ip, port))) {
-                                    latch.countDown();
-                                }
-                            }
-                            @Override public void onServiceLost() {}
-                            @Override public void onServiceInfoCallbackUnregistered() {}
-                        };
                         synchronized (api34Callbacks) {
                             if (closed.get()) return;
-                            nsd.registerServiceInfoCallback(info, api34Exec, cb);
+                            Object cb = Api34Nsd.register(nsd, info, api34Exec, new Api34Nsd.ServiceListener() {
+                                @Override public void onUpdated(NsdServiceInfo si) {
+                                    if (closed.get() || si == null) return;
+                                    int port = si.getPort();
+                                    if (port <= 0) return;
+                                    if (skipPorts != null && skipPorts.contains(port)) return;
+                                    String ip = pickLocalHost(si, ownAddresses());
+                                    if (ip != null && found.compareAndSet(null, new Endpoint(ip, port))) {
+                                        latch.countDown();
+                                    }
+                                }
+                                @Override public void onLost() {}
+                            });
                             api34Callbacks.add(cb);
                         }
                     } catch (Throwable ignored) { }
@@ -515,10 +562,7 @@ final class AdbTlsClient {
             try { nsd.stopServiceDiscovery(listener); } catch (Throwable ignored) { }
             if (Build.VERSION.SDK_INT >= 34) {
                 synchronized (api34Callbacks) {
-                    for (NsdManager.ServiceInfoCallback cb : api34Callbacks) {
-                        try { nsd.unregisterServiceInfoCallback(cb); } catch (Throwable ignored) { }
-                    }
-                    api34Callbacks.clear();
+                    Api34Nsd.unregisterAll(nsd, api34Callbacks);
                 }
             }
             if (api34Exec != null) api34Exec.shutdownNow();

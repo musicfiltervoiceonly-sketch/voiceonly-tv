@@ -282,5 +282,11 @@
   "Previous Local Error Report": "Предыдущий локальный отчёт об ошибке",
   "Stopped Safely": "Безопасно остановлено",
   "AI engine stopped safely during hardware check": "ИИ-движок безопасно остановлен во время проверки оборудования",
-  "Update download already in progress — please wait": "Загрузка обновления уже идёт — подождите"
+  "Update download already in progress — please wait": "Загрузка обновления уже идёт — подождите",
+  "Report Error / Get Help": "Сообщить об ошибке / Помощь",
+  "Scan QR or share short anonymous code": "Сканируйте QR или передайте короткий анонимный код",
+  "Close": "Закрыть",
+  "Clear Report": "Очистить отчёт",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "Отсканируйте QR телефоном для шагов и копирования кода — никаких личных данных, звука и байт не покидает этот ТВ.",
+  "Error Report": "Отчёт об ошибке"
 }

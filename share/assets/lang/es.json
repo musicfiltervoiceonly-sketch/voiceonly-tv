@@ -282,5 +282,11 @@
   "Previous Local Error Report": "Informe de error local anterior",
   "Stopped Safely": "Detenido de forma segura",
   "AI engine stopped safely during hardware check": "El motor de IA se detuvo de forma segura durante la comprobación de hardware",
-  "Update download already in progress — please wait": "Ya hay una descarga de actualización en curso — espera un momento"
+  "Update download already in progress — please wait": "Ya hay una descarga de actualización en curso — espera un momento",
+  "Report Error / Get Help": "Reportar error / Ayuda",
+  "Scan QR or share short anonymous code": "Escanea el QR o comparte el código anónimo",
+  "Close": "Cerrar",
+  "Clear Report": "Borrar reporte",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "Escanea el QR con tu teléfono para ver pasos y copiar el código opcionalmente — cero datos personales, cero audio y cero bytes salen del TV.",
+  "Error Report": "Reporte de error"
 }

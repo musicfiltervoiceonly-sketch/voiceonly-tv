@@ -12,6 +12,6 @@ Free, open-source (MIT) real-time on-device music-removal app for **Android TV &
 ```bash
 share/build.sh newkey   # once (creates ~/.config/voiceonly/signing.properties outside the repo)
 share/build.sh          # runs public-safety audit and builds share/voiceonly.apk
-share/pack_usb.sh       # packages dist/MusicFilter-TV-v2.3.2-USB-Kit/ with manuals & SHA256SUMS.txt
+share/pack_usb.sh       # packages dist/MusicFilter-TV-v2.3.3-USB-Kit/ with manuals & SHA256SUMS.txt
 TV=<ip>:5555 share/build.sh install
 ```

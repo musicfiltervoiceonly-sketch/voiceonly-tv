@@ -25,6 +25,8 @@ public class SelfCheckActivity extends Activity {
     private TvOsUi.MetricCard cpuCard;
     private TvOsUi.MetricCard pcmCard;
     private TvOsUi.SettingRow rerunRow;
+    private TvOsUi.SettingRow reportRow;
+    private android.app.AlertDialog activeDialog;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle b) {
@@ -92,7 +94,20 @@ public class SelfCheckActivity extends Activity {
                         "Silently re-measures CPU speed to select Low-Latency (K=1), Lite (K=4), or fail-safe block"),
                 false, true);
         rerunRow.setOnClickListener(v -> startCheck());
-        col.addView(rerunRow, rowLp(TvOsUi.dp(this, 10)));
+        col.addView(rerunRow, rowLp(TvOsUi.dp(this, 8)));
+
+        reportRow = new TvOsUi.SettingRow(this,
+                Lang.t(this, "الإبلاغ عن خطأ / المساعدة", "Report Error / Get Help"),
+                Lang.t(this, "امسح QR أو انسخ رمز الخطأ المختصر", "Scan QR or share short anonymous code"),
+                false, false);
+        reportRow.setVisibility(android.view.View.GONE);
+        reportRow.setOnClickListener(v -> {
+            ErrorCode.Report err = ErrorCode.detect(this);
+            if (err == null) return;
+            dismissActiveDialog();
+            activeDialog = ErrorCode.showReportDialog(this, err, () -> render(SelfCheck.loadCached(this)));
+        });
+        col.addView(reportRow, rowLp(TvOsUi.dp(this, 10)));
 
         // ---- Non-Clickable Diagnostic Cards BELOW clickable action ----
         LinearLayout row1 = new LinearLayout(this);
@@ -216,6 +231,7 @@ public class SelfCheckActivity extends Activity {
                             "This TV's audio system is missing the required DynamicsProcessing component"));
         }
 
+        renderReportRow();
         if (!r.nativeCrashStage.isEmpty()) {
             badge.setStatus(TvOsUi.STATE_DANGER, Lang.t(this, "توقّف الفحص بأمان", "Stopped Safely"));
             cpuCard.setData(TvOsUi.STATE_DANGER,
@@ -226,7 +242,7 @@ public class SelfCheckActivity extends Activity {
         }
         if (!r.completed) {
             badge.setStatus(TvOsUi.STATE_WARN, Lang.t(this, "لم يُفحص بعد", "Not Checked"));
-            String prevErr = CrashLog.lastCrash(this);
+            String prevErr = CrashLog.lastReport(this);
             cpuCard.setData(TvOsUi.STATE_IDLE,
                     Lang.t(this, "اضغط إعادة فحص لقياس سرعة المعالج", "Press Re-Run to benchmark CPU speed"),
                     prevErr.isEmpty() ? CrashLog.deviceTag() : prevErr);
@@ -263,6 +279,26 @@ public class SelfCheckActivity extends Activity {
         }
     }
 
+    private void renderReportRow() {
+        if (reportRow == null) return;
+        ErrorCode.Report err = ErrorCode.detect(this);
+        if (err != null) {
+            reportRow.title.setText(Lang.t(this, "الإبلاغ عن خطأ / المساعدة", "Report Error / Get Help") + " · " + err.code);
+            reportRow.setSubtitleText(err.summaryLine);
+            reportRow.setVisibility(android.view.View.VISIBLE);
+        } else {
+            if (reportRow.hasFocus() && rerunRow != null) rerunRow.requestFocus();
+            reportRow.setVisibility(android.view.View.GONE);
+        }
+    }
+
+    private void dismissActiveDialog() {
+        if (activeDialog != null) {
+            try { activeDialog.dismiss(); } catch (Throwable ignored) { }
+            activeDialog = null;
+        }
+    }
+
     private static LinearLayout.LayoutParams rowLp(int bottomMargin) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.bottomMargin = bottomMargin;
@@ -270,6 +306,7 @@ public class SelfCheckActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        dismissActiveDialog();
         ui.removeCallbacksAndMessages(null);
         super.onDestroy();
     }

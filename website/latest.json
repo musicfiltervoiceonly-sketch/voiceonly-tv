@@ -1,9 +1,9 @@
 {
-  "versionCode": 9,
-  "versionName": "2.3.2",
+  "versionCode": 10,
+  "versionName": "2.3.3",
   "minSdk": 29,
-  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3.2/MusicFilter-TV-v2.3.2.apk",
-  "sha256": "9c8c76c6650185d022e159329979844a1d2086bc859842d8df9f03aa2f4e55a8",
-  "notesEn": "Music Filter v2.3.2 (Featherweight Low-RAM & Stability Release): Cuts peak launch memory by up to 63% (~31 MB on 1–1.5 GB Android TVs) and idle UI CPU to 0.0% via on-demand :bench Self-Check (with fast K=1 short-circuit and OOM fallback), zero-polling event-driven UI updates, and lightweight zero-shadow rendering. Includes 6 targeted reliability fixes across :bench rebinding, Self-Check incompatibility reporting, Route B Wireless Debugging toggling, API 34+ MediaProjection output-change handoff, recreated StartActivity cleanup, and background UI refresh guards.",
-  "notesAr": "الإصدار 2.3.2 (النسخة الخفيفة للتلفزيونات محدودة الذاكرة والاستقرار): خفض استهلاك الذاكرة عند التشغيل حتى 63% (~31 MB على تلفزيونات 1–1.5 GB) وخفض معالج الواجهة الخاملة إلى 0.0% عبر تشغيل الفحص الذاتي المعزول (:bench) عند الطلب فقط (مع اختصار K=1 السريع والتراجع الآمن عند نقص الذاكرة)، وتحديث الواجهة بالاستجابة للأحداث دون استطلاع متكرر، ورسم خفيف بلا ظلال ثقيلة. يشمل 6 إصلاحات دقيقة لثبات :bench، وعرض عدم التوافق، والتصحيح اللاسلكي، وتجديد MediaProjection على Android 14+، وإغلاق StartActivity المعاد إنشاؤها، ومنع مؤقتات الخلفية."
+  "apkUrl": "https://github.com/musicfiltervoiceonly-sketch/voiceonly-tv/releases/download/v2.3.3/MusicFilter-TV-v2.3.3.apk",
+  "sha256": "8d2b97d53c1be790f2dc82bd0cf07527de887b338696af1e897b6a7b45d8b0a2",
+  "notesEn": "Music Filter v2.3.3 (Android 16 Live Filtering Fix, Crash Hardening & Privacy-Safe QR Error Reporting): Fixes Android 16 (API 36) dumpsys media.audio_flinger Client(pid/uid) track parsing in voiceonly-quiet so -60 dB music muting and live voice filtering work seamlessly across Android TV 10–16, hardens isolated :bench hardware checks (BIND_IMPORTANT + retry + clean JNI/UnsatisfiedLinkError surfacing), isolates Android 14 NSD APIs for Android 10–13 safety, guards MediaProjection startup, captures Android 11+ OS exit diagnostics locally, and adds privacy-safe MF-101..MF-504 local QR error reports (#-fragment only, zero TV network calls).",
+  "notesAr": "الإصدار 2.3.3 (إصلاح العزل المباشر على Android 16، تعزيز الاستقرار، ورموز الأخطاء المحلية الآمنة): إصلاح قراءة مسارات الصوت Client(pid/uid) في Android 16 (API 36) داخل مساعد الصوت ليتم كتم الموسيقى (-60 dB) وتشغيل الصوت المعزول بسلاسة على Android TV 10–16، وتقوية الفحص الذاتي المعزول (:bench) وعزل واجهات Android 14 NSD، وحماية MediaProjection، وإضافة تقارير أخطاء محلية آمنة للخصوصية برموز MF-101..MF-504 عبر رمز QR (معرّف # محلي فقط دون أي اتصال شبكي من التلفزيون)."
 }

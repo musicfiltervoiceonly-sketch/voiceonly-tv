@@ -392,13 +392,14 @@ public class Quiet {
                             .replace("L dB", "LdB")
                             .replace("R dB", "RdB")
                             .replace("VS dB", "VSdB")
+                            .replace("PortVol dB", "PortVol")
                             .replace("Main buf", "MainBuf")
                             .replace("Aux Buf", "AuxBuf");
                     String[] hdr = norm.split("\\s+");
                     int idIdx = -1, cIdx = -1, sIdx = -1, chIdx = -1, uIdx = -1;
                     for (int k = 0; k < hdr.length; k++) {
                         if ("Id".equals(hdr[k]) && idIdx < 0) idIdx = k;
-                        else if ("Client".equals(hdr[k])) cIdx = k;
+                        else if ("Client".equals(hdr[k]) || hdr[k].startsWith("Client(")) cIdx = k;
                         else if ("Session".equals(hdr[k])) sIdx = k;
                         else if ("ChnMask".equals(hdr[k])) chIdx = k;
                         else if ("Usg".equals(hdr[k])) uIdx = k;
@@ -412,12 +413,17 @@ public class Quiet {
                     continue;
                 }
                 try {
-                    String[] f = line.trim().split("\\s+");
+                    // Android 16+ prints Client(pid/uid) as "672/   1000" (with whitespace after '/');
+                    // collapse "pid / uid" into one token so every subsequent column index stays aligned.
+                    String[] f = line.trim().replaceAll("(\\d+)\\s*/\\s*(\\d+)", "$1/$2").split("\\s+");
                     int i = 0;
                     while (i < f.length && !f[i].matches("\\d+")) i++; // skip all leading non-numeric type tokens
                     int need = Math.max(Math.max(colClient, colSession), Math.max(colChnMask, colUsg));
                     if (i >= f.length || f.length <= i + need) continue;
-                    int client = Integer.parseInt(f[i + colClient]);
+                    String clientTok = f[i + colClient];
+                    int slash = clientTok.indexOf('/');
+                    if (slash > 0) clientTok = clientTok.substring(0, slash);
+                    int client = Integer.parseInt(clientTok);
                     int session = Integer.parseInt(f[i + colSession]);
                     String usage = f[i + colUsg].toLowerCase(java.util.Locale.US);
                     if (usage.startsWith("0x")) usage = usage.substring(2);

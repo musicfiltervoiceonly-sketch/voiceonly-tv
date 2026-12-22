@@ -282,5 +282,11 @@
   "Previous Local Error Report": "Önceki Yerel Hata Raporu",
   "Stopped Safely": "Güvenle Durduruldu",
   "AI engine stopped safely during hardware check": "Donanım kontrolü sırasında yapay zeka motoru güvenle durduruldu",
-  "Update download already in progress — please wait": "Güncelleme indirme zaten sürüyor — lütfen bekleyin"
+  "Update download already in progress — please wait": "Güncelleme indirme zaten sürüyor — lütfen bekleyin",
+  "Report Error / Get Help": "Hata Bildir / Yardım",
+  "Scan QR or share short anonymous code": "QR tarayın veya kısa anonim kodu paylaşın",
+  "Close": "Kapat",
+  "Clear Report": "Raporu Temizle",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "Adımlar ve isteğe bağlı tek dokunuşla kod kopyalama için telefonla QR tarayın — hiçbir kişisel veri, ses veya bayt bu TV'den çıkmaz.",
+  "Error Report": "Hata Raporu"
 }

@@ -282,5 +282,11 @@
   "Previous Local Error Report": "पिछली स्थानीय त्रुटि रिपोर्ट",
   "Stopped Safely": "सुरक्षित रूप से रुका",
   "AI engine stopped safely during hardware check": "हार्डवेयर जांच के दौरान AI इंजन सुरक्षित रूप से रुक गया",
-  "Update download already in progress — please wait": "अपडेट डाउनलोड पहले से जारी है — कृपया प्रतीक्षा करें"
+  "Update download already in progress — please wait": "अपडेट डाउनलोड पहले से जारी है — कृपया प्रतीक्षा करें",
+  "Report Error / Get Help": "त्रुटि रिपोर्ट / सहायता",
+  "Scan QR or share short anonymous code": "QR स्कैन करें या छोटा गुमनाम कोड साझा करें",
+  "Close": "बंद करें",
+  "Clear Report": "रिपोर्ट साफ़ करें",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "समाधान और वैकल्पिक कोड कॉपी के लिए फ़ोन से QR स्कैन करें — इस टीवी से कोई निजी डेटा, ऑडियो या बाइट बाहर नहीं जाता।",
+  "Error Report": "त्रुटि रिपोर्ट"
 }

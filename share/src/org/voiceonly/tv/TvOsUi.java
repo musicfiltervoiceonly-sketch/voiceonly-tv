@@ -77,8 +77,34 @@ final class TvOsUi {
 
     static void applyDialogDirection(AlertDialog d, Context c) {
         if (d == null || d.getWindow() == null) return;
+        int dir = layoutDir(c);
+        int tdir = textDir(c);
         View decor = d.getWindow().getDecorView();
-        if (decor != null) decor.setLayoutDirection(layoutDir(c));
+        if (decor != null) {
+            decor.setLayoutDirection(dir);
+            int titleId = c.getResources().getIdentifier("alertTitle", "id", "android");
+            if (titleId != 0) {
+                View tv = decor.findViewById(titleId);
+                if (tv instanceof TextView) {
+                    TextView t = (TextView) tv;
+                    t.setLayoutDirection(dir);
+                    t.setTextDirection(tdir);
+                    t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+                    t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                }
+            }
+            View msg = decor.findViewById(android.R.id.message);
+            if (msg instanceof TextView) {
+                TextView m = (TextView) msg;
+                m.setLayoutDirection(dir);
+                m.setTextDirection(tdir);
+                m.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            }
+            View b1 = decor.findViewById(android.R.id.button1);
+            if (b1 != null && b1.getParent() instanceof View) {
+                ((View) b1.getParent()).setLayoutDirection(dir);
+            }
+        }
     }
 
     static int layoutDir(Context c) {

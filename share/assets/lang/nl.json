@@ -282,5 +282,11 @@
   "Previous Local Error Report": "Vorig lokaal foutrapport",
   "Stopped Safely": "Veilig gestopt",
   "AI engine stopped safely during hardware check": "AI-engine veilig gestopt tijdens hardwarecontrole",
-  "Update download already in progress — please wait": "Update wordt al gedownload — even geduld"
+  "Update download already in progress — please wait": "Update wordt al gedownload — even geduld",
+  "Report Error / Get Help": "Fout melden / Hulp",
+  "Scan QR or share short anonymous code": "Scan QR of deel korte anonieme code",
+  "Close": "Sluiten",
+  "Clear Report": "Rapport wissen",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "Scan QR met je telefoon voor stappen en optioneel kopiëren — geen persoonlijke gegevens, geen audio en nul bytes verlaten deze TV.",
+  "Error Report": "Foutrapport"
 }

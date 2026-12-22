@@ -282,5 +282,11 @@
   "Previous Local Error Report": "이전 로컬 오류 보고서",
   "Stopped Safely": "안전하게 중지됨",
   "AI engine stopped safely during hardware check": "하드웨어 검사 중 AI 엔진이 안전하게 중지되었습니다",
-  "Update download already in progress — please wait": "업데이트 다운로드가 이미 진행 중입니다 — 잠시 기다려 주세요"
+  "Update download already in progress — please wait": "업데이트 다운로드가 이미 진행 중입니다 — 잠시 기다려 주세요",
+  "Report Error / Get Help": "오류 신고 / 도움말",
+  "Scan QR or share short anonymous code": "QR 스캔 또는 짧은 익명 코드 공유",
+  "Close": "닫기",
+  "Clear Report": "보고서 지우기",
+  "Scan QR with your phone for steps & optional 1-tap code copy — zero personal data, zero audio, and zero bytes leave this TV.": "휴대폰으로 QR을 스캔해 해결 방법과 선택적 코드 복사를 확인하세요 — 개인정보·오디오·데이터는 TV 밖으로 전혀 전송되지 않습니다.",
+  "Error Report": "오류 보고서"
 }
